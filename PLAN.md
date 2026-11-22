@@ -208,6 +208,25 @@ Profiles (HTML, Vue, …) are plain YAML, not code branches inside
 config format is as much a public API surface as the Rust function signature
 is.
 
+### Profile composition (under consideration)
+
+How profiles build on each other (`extends`) is **not settled**. The current
+`extends` implementation is provisional and may change or be replaced.
+
+Direction being considered:
+
+- The Rust core ships a set of **presets** (built-in profiles, currently
+  hard-coded).
+- An external **rule YAML** is loaded on top of them and **overrides the
+  presets it names**, in order.
+- Rule YAML comes in two kinds: one written by whoever **defines** rules (a
+  library or framework), and one the **project** that uses them writes.
+
+Decided so far: only the split between the defining side and the using side.
+Still open: the file format of each side, how presets are named and selected,
+merge semantics, and how files are resolved (Rust CLI, Node.js CLI, and the
+WebAssembly API, which has no file system of its own).
+
 ## Category tables
 
 ### HTML profile (baseline)
@@ -366,4 +385,5 @@ classes go to `start` or `end`; whitespace is kept in place.
   Tailwind's order) or `end`; whitespace inside a `class` value is preserved.
   A class order is its own profile, so it combines with any attribute profile
   without `extends`.
-- Profile composition (`extends`) for library-specific attribute rules.
+- Profile composition (`extends`) for library-specific attribute rules —
+  under consideration; see "Profile composition (under consideration)".

@@ -12,6 +12,8 @@ annealer has three entry points that share the same Rust core:
 
 ## CLI
 
+The npm package also includes `anyl` as a Node.js command with the same options. Once installed, run it with `pnpm exec anyl`.
+
 Build the CLI from the repository (the npm package and crate are not published yet):
 
 ```bash

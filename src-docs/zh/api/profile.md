@@ -61,6 +61,10 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 
 ## `extends` {#extends}
 
+:::warning 考虑中
+`extends` 的规范尚未确定。目前考虑的方案是：由 annealer 提供预设，外部的规则 YAML 覆盖其中列出的预设。规则 YAML 分为两类：定义规则的一方使用的，以及项目使用方使用的。以下行为是暂定的，可能会更改。
+:::
+
 以其他配置文件为基础：内置配置文件名（`html`、`vue`）、相对于继承方文件的路径（仅 CLI），或它们的列表。
 
 ```yaml

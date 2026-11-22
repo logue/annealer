@@ -97,11 +97,6 @@ const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
  */
 define.lib({
   plugins: [pluginTypeCheck()],
-  banner: {
-    css: bannerText,
-    dts: bannerText,
-    js: bannerText
-  },
   bundle: true,
   syntax: 'esnext',
   source: {
@@ -115,6 +110,7 @@ define.lib({
   lib: [
     {
       format: 'esm',
+      banner: { dts: bannerText, js: bannerText },
       dts: {
         // isolated: true,  // SWC fast_dts
         bundle: false,
@@ -134,9 +130,30 @@ define.lib({
       }
     },
     {
+      // `anyl` command. No banner, so the shebang stays on the first line.
+      format: 'esm',
+      dts: false,
+      source: {
+        entry: {
+          cli: './src/cli.ts'
+        },
+        tsconfigPath: './tsconfig.cli.json'
+      },
+      output: {
+        cleanDistPath: false,
+        // Import the library through the package's own entry so the
+        // WebAssembly binary is not bundled twice.
+        externals: { '@/index': 'annealer' },
+        filename: {
+          js: '[name].js'
+        }
+      }
+    },
+    {
       // Compatibility-only browser build. npm consumers should prefer the ESM entry
       // above, which is the default package export and the primary distribution target.
       format: 'umd',
+      banner: { js: bannerText },
       output: {
         cleanDistPath: false,
         filename: {
@@ -304,6 +321,7 @@ define.lint(
             './tsconfig.node.json',
             './tsconfig.rsbuild.json',
             './tsconfig.rslib.json',
+            './tsconfig.cli.json',
             './tsconfig.rspress.json',
             './tsconfig.rstest.json'
           ]
@@ -410,6 +428,7 @@ define.lint(
               './tsconfig.rsbuild.json',
               './tsconfig.rspress.json',
               './tsconfig.rslib.json',
+              './tsconfig.cli.json',
               './tsconfig.rstest.json'
             ]
           }

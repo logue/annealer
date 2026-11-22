@@ -8,6 +8,8 @@ description: コマンドラインツール anyl のオプション、入力言�
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
 
+`anyl` には同じオプションを持つ 2 つの形態があります。Rust のバイナリ（`cargo install`）と、npm パッケージ `annealer` に含まれる Node.js 版のコマンド（`pnpm exec anyl`）です。Node.js 版は WebAssembly のコアで動きます。
+
 各ファイルを整形して結果を出力します。引数がなければ標準入力を読みます。引数に指定できるものは[ファイル](#files)を参照してください。
 
 ## ファイル {#files}

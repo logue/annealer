@@ -66,17 +66,19 @@ The command-line tool is distributed as a Rust crate only. You need a
 cargo install annealer --version 0.1.0-alpha.1
 ```
 
-The npm package does **not** include the `anyl` command, so
-`pnpm add -D annealer` will not give you a CLI.
+The npm package also ships an `anyl` command with the same options (see
+below), running on the WebAssembly core.
 
 ### JavaScript API — npm package (WebAssembly)
 
-For build tools, scripts and editors. This is a library only; there is no
-binary.
+For build tools, scripts and editors.
 
 ```sh
 pnpm add -D annealer@0.1.0-alpha.1
+pnpm exec anyl --write "src/**/*.vue"   # the Node.js CLI
 ```
+
+The Node.js `anyl` takes the same arguments as the Rust one.
 
 Pre-release versions are not picked up by ranges such as `^0.1.0`, so name the
 version in both cases.

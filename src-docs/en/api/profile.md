@@ -61,6 +61,10 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 
 ## `extends`
 
+:::warning Under consideration
+The design of `extends` is not settled. The plan is for annealer to ship presets and for an external rule YAML to override the presets it names; rule YAML will come in two kinds, one for whoever defines rules and one for the project that uses them. The behavior below is provisional and may change.
+:::
+
 Builds a profile on other profiles: a built-in profile name (`html`, `vue`), a path relative to the extending file (CLI only), or a list of them.
 
 ```yaml

@@ -8,6 +8,8 @@ description: anyl 命令行工具的选项、输入语言和退出码。
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
 
+`anyl` 有两种形式，选项相同：Rust 二进制（`cargo install`）和 npm 包 `annealer` 附带的 Node.js 命令（`pnpm exec anyl`），后者运行在 WebAssembly 核心上。
+
 格式化每个文件并输出结果。未指定参数时从标准输入读取。参数的写法参见[文件](#files)。
 
 ## 文件 {#files}

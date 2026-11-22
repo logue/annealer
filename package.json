@@ -34,6 +34,9 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "anyl": "./dist/cli.js"
+  },
   "files": [
     "dist/**/*",
     "README.md",
@@ -64,6 +67,10 @@
     "skills:update": "npx skills update",
     "prepare": "rs hooks && pnpm run skills:install"
   },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "ignore": "^7.0.16"
+  },
   "devDependencies": {
     "@carbon/styles": "^1.120.0",
     "@carbon/type": "^11.71.0",
@@ -81,7 +88,7 @@
     "cross-env": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
     "happy-dom": "^21.0.4",
-    "npm-run-all2": "^9.0.4",
+    "npm-run-all2": "^9.1.0",
     "prettier-plugin-yaml": "^1.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

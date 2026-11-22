@@ -8,6 +8,8 @@ description: Options, input languages and exit codes of the anyl command-line to
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
 
+`anyl` is available in two forms with the same options: the Rust binary (`cargo install`) and a Node.js command shipped in the `annealer` npm package (`pnpm exec anyl`), which runs on the WebAssembly core.
+
 Formats each file and prints the result. Reads stdin when no argument is given. See [Files](#files) for what the arguments can be.
 
 ## Files

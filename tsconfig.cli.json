@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.rslib.json",
+  "include": ["env.d.ts", "src/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
+  "compilerOptions": {
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "tsBuildInfoFile": "./.rstack/tsconfig.cli.tsbuildinfo"
+  }
+}

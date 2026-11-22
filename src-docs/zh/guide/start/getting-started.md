@@ -12,6 +12,8 @@ annealer 有三个入口，共用同一个 Rust 核心：
 
 ## CLI
 
+npm 包也包含选项相同的 Node.js 版 `anyl`。安装后可通过 `pnpm exec anyl` 运行。
+
 从仓库构建 CLI（npm 包和 crate 尚未发布）：
 
 ```bash
