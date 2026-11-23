@@ -156,23 +156,20 @@
       "type": "array"
     },
     "stylesheet": {
-      "description": "Declaration ordering for `<style>` blocks and standalone stylesheets. Only the order changes: declarations are moved as written, and whitespace, quotes and other formatting are left to a formatter. Omit this key to leave stylesheets untouched.",
+      "description": "How `<style>` blocks and static `style` attributes are treated. Only the order of declarations changes. Omit this key to leave them untouched. Standalone stylesheets (`.css`, `.scss`, `.sass`, `.less`) use a stylesheet order directly and don't need this.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "declarationOrder": {
-          "description": "Property order. `smacss`: most important, flow-affecting properties first. `concentric`: from outside the box model inward. `alphabetical`: a-z.",
-          "enum": ["smacss", "concentric", "alphabetical"]
-        },
-        "declarationOrderGroupBy": {
-          "description": "How declarations are split into independently sorted runs. Other statements and comments always end a run. `non-declaration-and-empty-line` (default): a blank line also ends a run. `non-declaration`: declarations are sorted across blank lines, which stay where they are.",
-          "enum": ["non-declaration", "non-declaration-and-empty-line"],
-          "default": "non-declaration-and-empty-line"
-        },
-        "vendorPrefix": {
-          "description": "Where vendor-prefixed declarations (`-webkit-…`, `-moz-…`) go when `declarationOrder` is set. `alongside`: next to the unprefixed property (malva's behavior). `start`: before the other declarations of the same run, in simple alphabetical order, so the standard property is declared last and wins where the prefixed one is an alias.",
-          "enum": ["alongside", "start"],
-          "default": "alongside"
+        "order": {
+          "description": "Stylesheet order: a built-in name (`default`) or an inline stylesheet order. Defaults to `default`.",
+          "anyOf": [
+            {
+              "enum": ["default"]
+            },
+            {
+              "$ref": "stylesheet-order.schema.json"
+            }
+          ]
         },
         "styleAttribute": {
           "description": "Also order the declarations of static `style` attributes (bound `:style` is never touched). Declarations are moved as written. Values that don't parse as plain declarations (template syntax, character references) are left as written.",

@@ -47,8 +47,8 @@
   .todo {
     -webkit-user-select: none;
     display: grid;
-    margin: 0 auto;
     gap: 0.5rem;
+    margin: 0 auto;
     color: var(--text);
     user-select: none;
 

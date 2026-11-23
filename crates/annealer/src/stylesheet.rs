@@ -4,19 +4,25 @@
 //! else (whitespace, quotes, colors, numbers, comments, blank lines) is kept
 //! byte for byte. Formatting is left to a formatter such as Prettier or Oxfmt.
 //!
-//! The order itself comes from `malva`'s `declarationOrder`. malva is a
-//! formatter, so its output is not used; annealer only asks it how a run of
-//! property names sorts and applies that permutation to the source.
+//! The order comes from a [`StylesheetOrder`]: declarations are moved group
+//! by group and keep their source order within a group. Sorting within groups
+//! is off by default; `declarationOrder` turns it on, in one of malva's
+//! orders. malva is a formatter, so its output is not used; annealer only asks
+//! it how a run of property names sorts.
+//!
+//! Only declarations with a literal property name move. In SCSS, Sass and
+//! Less, variables (`$x:`, `@x:`), `@include`, `@extend`, mixin calls, nested
+//! rules and nested properties are other statements: they stay in place and
+//! end the run of declarations around them.
 
-use malva::Syntax;
 use malva::config::{DeclarationOrder, FormatOptions, LayoutOptions};
 use raffia::ast::Stylesheet;
 use raffia::token::{Comment, CommentKind};
-use raffia::{ParserBuilder, ParserOptions};
+use raffia::{ParserBuilder, ParserOptions, Syntax};
 use serde_json::Value;
 
 use crate::directive::{self, Disabled};
-use crate::profile::{StylesheetOptions, VendorPrefix};
+use crate::stylesheet_order::{StylesheetOrder, VendorPrefix};
 
 /// Stylesheet syntaxes annealer formats.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,12 +60,8 @@ impl StyleLang {
 pub(crate) fn format(
     input: &str,
     lang: StyleLang,
-    options: &StylesheetOptions,
+    options: &StylesheetOrder,
 ) -> Result<String, String> {
-    let Some(order) = &options.declaration_order else {
-        return Ok(input.to_owned());
-    };
-
     let mut comments = Vec::new();
     let mut parser = ParserBuilder::new(input)
         .syntax(lang.syntax())
@@ -98,10 +100,13 @@ pub(crate) fn format(
     .visit(&ast);
     runs.retain(|run| run.len() > 1);
 
-    let orders = sorted_orders(&runs, order);
     let mut edits = Vec::new();
-    for (run, order) in runs.iter().zip(orders) {
-        let Some(mut order) = order else { continue };
+    let within: Vec<Option<Vec<usize>>> = match &options.declaration_order {
+        Some(declaration_order) => sorted_orders(&runs, declaration_order),
+        None => vec![None; runs.len()],
+    };
+    for (run, within) in runs.iter().zip(within) {
+        let mut order = group_order(run, options, within.as_deref());
         if options.vendor_prefix == VendorPrefix::Start {
             move_vendor_prefixed_first(run, &mut order);
         }
@@ -267,6 +272,29 @@ fn contains_block(node: &Value) -> bool {
     }
 }
 
+/// Orders a run by the stylesheet order's property groups. Within a group,
+/// declarations keep their source order, unless `within` (malva's order for
+/// the run, from `declarationOrder`) is given.
+fn group_order(
+    run: &[Declaration<'_>],
+    groups: &StylesheetOrder,
+    within: Option<&[usize]>,
+) -> Vec<usize> {
+    let ranks: Vec<usize> = run
+        .iter()
+        .map(|declaration| groups.classify(&unprefixed(declaration.name)))
+        .collect();
+    let mut position: Vec<usize> = (0..run.len()).collect();
+    if let Some(within) = within {
+        for (rank, &i) in within.iter().enumerate() {
+            position[i] = rank;
+        }
+    }
+    let mut order: Vec<usize> = (0..run.len()).collect();
+    order.sort_by_key(|&i| (ranks[i], position[i]));
+    order
+}
+
 /// Asks malva how each run sorts. Returns, per run, the source indices in
 /// sorted order, or `None` to leave the run as written.
 ///
@@ -336,6 +364,18 @@ fn sorted_orders(
         .collect()
 }
 
+/// Lowercased property name without a vendor prefix: `-WebKit-Box` → `box`.
+fn unprefixed(name: &str) -> String {
+    let name = name.to_ascii_lowercase();
+    if is_vendor_prefixed(&name) {
+        name[1..]
+            .split_once('-')
+            .map_or(name.clone(), |(_, rest)| rest.to_owned())
+    } else {
+        name
+    }
+}
+
 /// `-webkit-foo`, `-moz-foo`, … but not custom properties (`--foo`).
 fn is_vendor_prefixed(name: &str) -> bool {
     name.strip_prefix('-')
@@ -348,7 +388,6 @@ fn is_vendor_prefixed(name: &str) -> bool {
 }
 
 /// Moves vendor-prefixed declarations before the others, alphabetically.
-/// malva sorts them by the unprefixed name, next to the standard property.
 fn move_vendor_prefixed_first(run: &[Declaration<'_>], order: &mut Vec<usize>) {
     let (mut vendor, standard): (Vec<usize>, Vec<usize>) = order
         .iter()
@@ -393,7 +432,7 @@ fn apply(css: &str, mut edits: Vec<(usize, usize, String)>) -> String {
 /// Orders the declarations of a static `style` attribute value. Returns
 /// `None` to leave the value as written: nothing moves, or it doesn't parse
 /// as plain declarations (e.g. it holds template syntax).
-pub(crate) fn format_style_attribute(value: &str, options: &StylesheetOptions) -> Option<String> {
+pub(crate) fn format_style_attribute(value: &str, options: &StylesheetOrder) -> Option<String> {
     if value.trim().is_empty() || value.contains(['{', '}', '<', '&']) {
         return None;
     }
@@ -407,7 +446,7 @@ pub(crate) fn format_style_attribute(value: &str, options: &StylesheetOptions) -
 pub(crate) fn format_embedded(
     content: &str,
     lang: StyleLang,
-    options: &StylesheetOptions,
+    options: &StylesheetOrder,
 ) -> Result<String, String> {
     if lang != StyleLang::Sass {
         return format(content, lang, options);
@@ -461,6 +500,37 @@ pub(crate) fn format_embedded(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn orders_by_profile_groups_keeping_source_order() {
+        let yaml = "schemaVersion: 1\nname: x\ngroups:\n  - name: box\n    match: [display, width]\n  - name: border\n    match: [border, border-*]\n  - name: other\n    fallback: true\n";
+        let options = StylesheetOrder::from_yaml(yaml).unwrap();
+        let css = "a{color:red;border:0;width:1px;-webkit-border-radius:2px;border-color:blue;display:block}";
+        assert_eq!(
+            format(css, StyleLang::Css, &options).unwrap(),
+            "a{width:1px;display:block;border:0;-webkit-border-radius:2px;border-color:blue;color:red}"
+        );
+    }
+
+    #[test]
+    fn sorts_within_groups_only_with_declaration_order() {
+        let groups = "groups:\n  - name: box\n    match: [display, position, width]\n  - name: other\n    fallback: true\n";
+        let css = "a{color:red;width:1px;display:block;position:absolute}";
+        let source =
+            StylesheetOrder::from_yaml(&format!("schemaVersion: 1\nname: x\n{groups}")).unwrap();
+        assert_eq!(
+            format(css, StyleLang::Css, &source).unwrap(),
+            "a{width:1px;display:block;position:absolute;color:red}"
+        );
+        let sorted = StylesheetOrder::from_yaml(&format!(
+            "schemaVersion: 1\nname: x\ndeclarationOrder: smacss\n{groups}"
+        ))
+        .unwrap();
+        assert_eq!(
+            format(css, StyleLang::Css, &sorted).unwrap(),
+            "a{display:block;position:absolute;width:1px;color:red}"
+        );
+    }
 
     #[test]
     fn detects_vendor_prefixes() {

@@ -23,7 +23,7 @@ features:
     icon: 🧩
     link: /guide/concepts/attribute-order
   - title: Stylesheet declaration order
-    details: Declarations in CSS, SCSS, Sass and Less are reordered in malva's property order, with vendor-prefixed declarations placed first. Only the order changes.
+    details: Declarations in CSS, SCSS, Sass and Less are grouped by property (border, font, …) from a stylesheet order of their own, keeping source order within each group. Only the order changes.
     icon: 🎨
     link: /guide/concepts/stylesheets
   - title: Swappable YAML profiles

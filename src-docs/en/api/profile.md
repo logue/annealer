@@ -33,8 +33,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip Editor support
@@ -139,14 +138,12 @@ Patterns are matched against **normalized, lowercased keys**: `foo` for `foo`/`:
 
 See [Stylesheets](../guide/concepts/stylesheets.md) for details.
 
-| Key                       | Type                                                  | Default                          | Description                                                                                                                                                           |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | Property order. Without it, declarations are not reordered.                                                                                                           |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | How declarations are split into runs that are sorted separately. By default a blank line ends a run; `non-declaration` sorts across blank lines, which stay in place. |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` puts vendor-prefixed declarations first in each run, alphabetically.                                                                                          |
-| `styleAttribute`          | boolean                                               | `false`                          | Also order declarations in static `style` attributes.                                                                                                                 |
+| Key              | Type             | Default   | Description                                                                                                                                                                                           |
+| ---------------- | ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](../guide/concepts/stylesheets.md#stylesheet-orders). |
+| `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                 |
 
-Only the order of declarations changes; whitespace, quotes and other formatting are left to a formatter. malva's formatting options are therefore not accepted.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 

@@ -33,8 +33,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip 编辑器支持
@@ -139,14 +138,12 @@ JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文
 
 详情参见[样式表](../guide/concepts/stylesheets.md)。
 
-| 键                        | 类型                                                  | 默认                             | 说明                                                                                                           |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | 属性顺序。未设置时不对声明排序。                                                                               |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 如何将声明划分为分别排序的连续段。默认情况下，空行会结束一段；`non-declaration` 会跨空行排序，但保留空行位置。 |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` 会将带厂商前缀的声明按字母顺序放在每段的开头。                                                         |
-| `styleAttribute`          | boolean                                               | `false`                          | 同时对静态 `style` 属性中的声明排序。                                                                          |
+| 键               | 类型             | 默认      | 说明                                                                                                                                                       |
+| ---------------- | ---------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](../guide/concepts/stylesheets.md#stylesheet-orders)。 |
+| `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                                      |
 
-只会改变声明顺序；空白、引号和其他格式交由格式化工具处理。因此不接受 malva 的格式化选项。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。独立样式表文件不使用此部分，而是直接使用样式表顺序。
 
 ## `classOrder` {#classorder}
 

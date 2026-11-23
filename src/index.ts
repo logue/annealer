@@ -3,6 +3,7 @@ import { Language } from '@/types/Language';
 import initWasm, {
   builtinClassOrder as builtinClassOrderWasm,
   builtinProfile as builtinProfileWasm,
+  builtinStylesheetOrder as builtinStylesheetOrderWasm,
   format as formatWasm,
   initSync
 } from '@/wasm/annealer.js';
@@ -17,6 +18,9 @@ export type BuiltinProfile = 'html' | 'vue';
 
 /** Built-in class order names. */
 export type BuiltinClassOrder = 'tailwind' | 'bootstrap';
+
+/** Built-in stylesheet order names. */
+export type BuiltinStylesheetOrder = 'default';
 
 let ready = false;
 
@@ -60,7 +64,8 @@ export const format = (input: string, options: FormatOptions = {}): string => {
     input,
     options.language ?? FormatOptions.language,
     options.profile,
-    options.classOrder
+    options.classOrder,
+    options.stylesheetOrder
   );
 };
 
@@ -89,6 +94,19 @@ export const builtinClassOrder = (name: BuiltinClassOrder): string => {
   const yaml = builtinClassOrderWasm(name);
   if (yaml === undefined) {
     throw new Error(`unknown built-in class order \`${name}\``);
+  }
+  return yaml;
+};
+
+/**
+ * The YAML text of a built-in stylesheet order, as a starting point for a
+ * custom one.
+ */
+export const builtinStylesheetOrder = (name: BuiltinStylesheetOrder): string => {
+  ensureReady();
+  const yaml = builtinStylesheetOrderWasm(name);
+  if (yaml === undefined) {
+    throw new Error(`unknown built-in stylesheet order \`${name}\``);
   }
   return yaml;
 };

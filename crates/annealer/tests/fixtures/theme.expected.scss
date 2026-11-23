@@ -9,13 +9,13 @@ $radius: 4px;
 
 .button {
   -webkit-appearance: none;
-  display: inline-flex;
-  appearance: none;
   position: relative;
+  display: inline-flex;
   padding: math.div($radius, 2) $radius;
   border-radius: $radius;
   background: var(--accent);
   color: white;
+  appearance: none;
 
   &:focus-visible {
     @include focus-ring;

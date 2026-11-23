@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../schema/stylesheet-order.schema.json
+# annealer built-in stylesheet order: CSS, SCSS, Sass and Less.
+#
+# Used directly for standalone stylesheets, and by the `html` and `vue`
+# profiles for `<style>` blocks and `style` attributes.
+#
+# Groups are listed in output order. Each property goes to the group whose
+# `match` fits it most specifically (exact name > longest `prefix*`); vendor
+# prefixes are ignored. Declarations are NOT sorted within a group (no
+# `declarationOrder`): they keep their source order, since reordering e.g.
+# `border` and `border-color` can change the result. Add
+# `declarationOrder: smacss` (or `concentric`, `alphabetical`) to sort within
+# groups in one of malva's orders.
+#
+# Only declarations with a literal property name move. Sass/SCSS/Less
+# variables (`$x:`, `@x:`), `@include`/`@extend`, mixin calls, nested rules
+# and nested properties (`font: { … }`) stay where they are and end the run
+# of declarations around them, as do comments and blank lines.
+schemaVersion: 1
+name: default
+description: Groups declarations by property family, keeping source order within each group.
+
+# Vendor-prefixed declarations go first, alphabetically (no grouping), so the
+# standard property is declared last and wins where the prefixed one is an alias.
+vendorPrefix: start
+
+groups:
+  - name: custom-properties
+    match: [--*]
+  - name: positioning
+    match: [position, inset, inset-*, top, right, bottom, left, z-index, float, clear]
+  - name: display
+    match: [display, box-sizing, visibility]
+  - name: flex-grid
+    match:
+      [flex, flex-*, grid, grid-*, gap, row-gap, column-gap, place-*, align-*, justify-*, order]
+  - name: sizing
+    match: [width, height, inline-size, block-size, min-*, max-*, aspect-ratio]
+  - name: margin
+    match: [margin, margin-*]
+  - name: padding
+    match: [padding, padding-*]
+  - name: overflow
+    match: [overflow, overflow-*]
+  - name: border
+    match: [border, border-*, outline, outline-*]
+  - name: background
+    match: [background, background-*]
+  - name: font
+    match: [font, font-*, line-height, letter-spacing]
+  - name: text
+    match: [color, text-*, white-space, word-*, vertical-align, list-style, list-style-*]
+  - name: other
+    fallback: true
+  - name: effects
+    match: [opacity, box-shadow, filter, backdrop-filter, transform, transform-*, mix-blend-mode]
+  - name: motion
+    match: [transition, transition-*, animation, animation-*]

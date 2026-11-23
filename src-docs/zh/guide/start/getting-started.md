@@ -157,4 +157,4 @@ pnpm add -D npm-run-all2
 - 请像上例一样显式写出步骤名。`run-s format:*` 也可以，但它按 package.json 中的书写顺序运行匹配的脚本，编辑时容易打乱顺序。
 - 在 package.json 中给 glob 模式加引号（`\"src/**/*.vue\"`），让 `anyl` 自己展开。关于目录、glob、排除和忽略文件，参见[文件](../../api/cli.md#files)。
 - 在 CI 中运行 `check`：只要有一个工具会做出修改，它就会失败。
-- 请关闭对同一内容排序的规则和插件，否则工具之间会互相改写：使用[类顺序](../features/class-order.md)时关闭 `prettier-plugin-tailwindcss` 和 `eslint-plugin-tailwindcss`（`classnames-order`）；配置文件设置了 `stylesheet.declarationOrder` 时关闭 CSS 属性顺序规则。`vue/attributes-order` 与内置的 `vue` 配置文件一致，后者细化了它的层级。
+- 请关闭对同一内容排序的规则和插件，否则工具之间会互相改写：使用[类顺序](../features/class-order.md)时关闭 `prettier-plugin-tailwindcss` 和 `eslint-plugin-tailwindcss`（`classnames-order`）；由于 annealer 也会排列样式表声明，请关闭 CSS 属性顺序规则（如 `stylelint-order`）。`vue/attributes-order` 与内置的 `vue` 配置文件一致，后者细化了它的层级。

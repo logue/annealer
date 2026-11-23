@@ -157,4 +157,4 @@ Prettier と Rslint で、対象を `src/` に絞る場合:
 - 段階は上の例のように名前で明示してください。`run-s format:*` でも動きますが、一致したスクリプトを package.json に書かれた順に実行するため、編集の際に順序が崩れやすくなります。
 - package.json ではグロブパターンをクォートし（`\"src/**/*.vue\"`）、`anyl` 自身に展開させてください。ディレクトリ、グロブ、除外、無視ファイルについては[ファイル](../../api/cli.md#files)を参照してください。
 - CI では `check` を実行します。どれか 1 つのツールが変更を加えそうな時点で失敗します。
-- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](../features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、プロファイルに `stylesheet.declarationOrder` があるなら CSS プロパティ順のルールが該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。
+- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](../features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、annealer はスタイルシートの宣言も並べるので CSS プロパティ順のルール（`stylelint-order` など）も該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。

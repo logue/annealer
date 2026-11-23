@@ -12,12 +12,14 @@ type CliOptions = {
   check?: boolean;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
   errorOnUnmatchedPattern: boolean;
   language: Language;
 };
 
 const BUILTIN_PROFILES = new Set(['html', 'vue']);
 const BUILTIN_CLASS_ORDERS = new Set(['tailwind', 'bootstrap']);
+const BUILTIN_STYLESHEET_ORDERS = new Set(['default']);
 
 /** A built-in name as is, otherwise the YAML text of the file at `spec`. */
 const load = (spec: string, builtins: Set<string>): string => {
@@ -39,7 +41,11 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
   const shared: FormatOptions = {
     profile: options.profile === undefined ? undefined : load(options.profile, BUILTIN_PROFILES),
     classOrder:
-      options.classOrder === undefined ? undefined : load(options.classOrder, BUILTIN_CLASS_ORDERS)
+      options.classOrder === undefined ? undefined : load(options.classOrder, BUILTIN_CLASS_ORDERS),
+    stylesheetOrder:
+      options.stylesheetOrder === undefined
+        ? undefined
+        : load(options.stylesheetOrder, BUILTIN_STYLESHEET_ORDERS)
   };
 
   if (patterns.length === 0) {
@@ -113,6 +119,10 @@ const program = new Command()
   .option(
     '--class-order <order>',
     'built-in class order name (tailwind, bootstrap) or path to a class order YAML file'
+  )
+  .option(
+    '--stylesheet-order <order>',
+    'built-in stylesheet order name (default) or path to a stylesheet order YAML file'
   )
   .option(
     '--no-error-on-unmatched-pattern',

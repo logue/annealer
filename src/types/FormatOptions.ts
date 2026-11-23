@@ -15,6 +15,13 @@ export type FormatOptions = {
    * profile's `classOrder`; by default classes keep their order.
    */
   classOrder?: string;
+  /**
+   * Order of stylesheet declarations (CSS, SCSS, Sass, Less, `<style>`,
+   * `style`): a built-in stylesheet order name (`default`) or the YAML text of
+   * a stylesheet order. Overrides the profile's `stylesheet.order`;
+   * standalone stylesheets default to `default`.
+   */
+  stylesheetOrder?: string;
 };
 
 /** Default `format` options. */

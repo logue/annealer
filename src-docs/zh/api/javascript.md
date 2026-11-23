@@ -5,7 +5,14 @@ description: annealer npm 包，包含 format()、init()、languageFromPath()、
 # JavaScript API
 
 ```ts
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from 'annealer';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from 'annealer';
 ```
 
 该包是 Rust 核心的 WebAssembly 构建版本，外加一层 TypeScript 封装。它可以在 Node.js、浏览器中使用，也提供 UMD 构建。
@@ -23,6 +30,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`：输入的语言。默认：`'html'`。
 - `options.profile`：内置配置文件名（`'html'`、`'vue'`）或配置文件的 YAML 文本。默认：与 `language` 对应的内置配置文件。
 - `options.classOrder`：内置类顺序名（`'tailwind'`，或实验性、非官方的 `'bootstrap'`）或类顺序的 YAML 文本。对静态 `class` 属性中的类排序，并覆盖配置文件中的 `classOrder`。默认：类保持原有顺序。参见[类顺序](../guide/features/class-order.md)。
+- `options.stylesheetOrder`：内置样式表顺序名（`'default'`）或样式表顺序的 YAML 文本。对样式表声明（独立样式表、`<style>`、`style`）排序，并覆盖配置文件中的 `stylesheet.order`。默认：独立样式表使用 `default`，标记中使用配置文件的 `stylesheet.order`。参见[样式表](../guide/concepts/stylesheets.md#stylesheet-orders)。
 
 当输入或配置文件无效时抛出 `Error`。
 
@@ -75,6 +83,14 @@ function builtinClassOrder(name: 'tailwind' | 'bootstrap'): string;
 
 返回内置类顺序的 YAML 文本，可作为自定义类顺序的起点。
 
+## `builtinStylesheetOrder(name)`
+
+```ts
+function builtinStylesheetOrder(name: 'default'): string;
+```
+
+返回内置样式表顺序的 YAML 文本，可作为自定义样式表顺序的起点。
+
 ## 类型
 
 ```ts
@@ -84,6 +100,7 @@ type FormatOptions = {
   language?: Language;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
 };
 
 type Meta = {

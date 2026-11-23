@@ -23,7 +23,7 @@ features:
     icon: 🧩
     link: /guide/concepts/attribute-order
   - title: 样式表声明顺序
-    details: CSS、SCSS、Sass 和 Less 声明按 malva 的属性顺序重新排列，带厂商前缀的声明放在最前。只改变顺序。
+    details: CSS、SCSS、Sass 和 Less 声明按独立的样式表顺序以属性分组（border、font 等），组内保持源代码顺序。只改变顺序。
     icon: 🎨
     link: /guide/concepts/stylesheets
   - title: 可替换的 YAML 配置文件

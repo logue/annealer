@@ -4,20 +4,26 @@ use serde_json::Value;
 
 use crate::class_order::ClassOrder;
 use crate::profile::Profile;
+use crate::stylesheet_order::StylesheetOrder;
 
 const SCHEMA: &str = include_str!("../schema/profile.schema.json");
 const CLASS_ORDER_SCHEMA: &str = include_str!("../schema/class-order.schema.json");
+const STYLESHEET_ORDER_SCHEMA: &str = include_str!("../schema/stylesheet-order.schema.json");
 
 fn schema() -> Value {
     serde_json::from_str(SCHEMA).unwrap()
 }
 
-/// The profile schema, with the class order schema it references.
+/// The profile schema, with the class and stylesheet order schemas it references.
 fn validator() -> jsonschema::Validator {
     let class_order: Value = serde_json::from_str(CLASS_ORDER_SCHEMA).unwrap();
-    let id = class_order["$id"].as_str().unwrap().to_owned();
+    let class_order_id = class_order["$id"].as_str().unwrap().to_owned();
+    let stylesheet_order: Value = serde_json::from_str(STYLESHEET_ORDER_SCHEMA).unwrap();
+    let stylesheet_order_id = stylesheet_order["$id"].as_str().unwrap().to_owned();
     let registry = jsonschema::Registry::new()
-        .add(id, class_order)
+        .add(class_order_id, class_order)
+        .unwrap()
+        .add(stylesheet_order_id, stylesheet_order)
         .unwrap()
         .prepare()
         .unwrap();
@@ -78,7 +84,7 @@ fn schema_and_loader_agree() {
         ),
         (
             profile_with(
-                "stylesheet:\n  declarationOrder: concentric\n  declarationOrderGroupBy: non-declaration\n",
+                "stylesheet:\n  order: default\n",
             ),
             true,
         ),
@@ -119,14 +125,14 @@ fn schema_and_loader_agree() {
         (profile_with("extra: 1\n"), false),
         (profile_with("normalize:\n  shorthand: true\n"), false),
         (
-            profile_with("stylesheet:\n  declarationOrder: smacss\n  vendorPrefix: start\n"),
+            profile_with(
+                "stylesheet:\n  order:\n    schemaVersion: 1\n    name: own\n    groups:\n      - name: rest\n        fallback: true\n",
+            ),
             true,
         ),
-        (profile_with("stylesheet:\n  vendorPrefix: first\n"), false),
-        (
-            profile_with("stylesheet:\n  declarationOrder: random\n"),
-            false,
-        ),
+        (profile_with("stylesheet:\n  order: smacss\n"), false),
+        (profile_with("stylesheet:\n  vendorPrefix: start\n"), false),
+        (profile_with("stylesheet:\n  declarationOrder: smacss\n"), false),
         (
             profile_with("stylesheet:\n  malva:\n    printWidth: 100\n"),
             false,
@@ -251,4 +257,70 @@ fn class_order_schema_and_loader_agree() {
     let unlisted = format!("{base}rules:\n  - match: [p-*]\n    properties: [padding]\n");
     assert!(class_order_schema_accepts(&unlisted));
     assert!(ClassOrder::from_yaml(&unlisted).is_err());
+}
+
+fn stylesheet_order_validator() -> jsonschema::Validator {
+    jsonschema::validator_for(&serde_json::from_str(STYLESHEET_ORDER_SCHEMA).unwrap()).unwrap()
+}
+
+#[test]
+fn builtin_stylesheet_orders_match_schema() {
+    let yaml = include_str!("../stylesheet-orders/default.yaml");
+    let instance: Value = yaml_serde::from_str(yaml).unwrap();
+    let errors: Vec<String> = stylesheet_order_validator()
+        .iter_errors(&instance)
+        .map(|error| format!("{}: {error}", error.instance_path()))
+        .collect();
+    assert!(errors.is_empty(), "{errors:#?}");
+}
+
+#[test]
+fn stylesheet_order_schema_and_loader_agree() {
+    let base = "schemaVersion: 1\nname: x\n";
+    let cases = [
+        ("groups:\n  - name: rest\n    fallback: true\n", true),
+        (
+            "vendorPrefix: start\nrunBoundary: non-declaration\ngroups:\n  - name: font\n    match: [font, font-*]\n  - name: rest\n    fallback: true\n",
+            true,
+        ),
+        (
+            "groups:\n  - name: rest\n    fallback: true\n    sort: listed\n",
+            false,
+        ),
+        (
+            "groups:\n  - name: a\n    match: []\n  - name: rest\n    fallback: true\n",
+            false,
+        ),
+        (
+            "groups:\n  - name: a\n    match: ['*-x']\n  - name: rest\n    fallback: true\n",
+            false,
+        ),
+        (
+            "vendorPrefix: first\ngroups:\n  - name: rest\n    fallback: true\n",
+            false,
+        ),
+        (
+            "declarationOrder: smacss\ngroups:\n  - name: rest\n    fallback: true\n",
+            true,
+        ),
+        (
+            "declarationOrder: random\ngroups:\n  - name: rest\n    fallback: true\n",
+            false,
+        ),
+        ("groups: []\n", false),
+    ];
+    for (rest, valid) in cases {
+        let yaml = format!("{base}{rest}");
+        let instance: Value = yaml_serde::from_str(&yaml).unwrap();
+        assert_eq!(
+            stylesheet_order_validator().is_valid(&instance),
+            valid,
+            "schema: {yaml}"
+        );
+        assert_eq!(
+            StylesheetOrder::from_yaml(&yaml).is_ok(),
+            valid,
+            "loader: {yaml}"
+        );
+    }
 }

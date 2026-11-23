@@ -38,4 +38,4 @@ Some code must keep its exact form, for example a third-party snippet or a legac
 
 ## Implementation note (stylesheets)
 
-A covered declaration keeps its position and ends the run of declarations sorted around it, so nothing moves across it. A covered rule is left exactly as written, nested blocks included. malva's own ignore comment (`malva-ignore`) is not used: it rejects the `: reason` form.
+A covered declaration keeps its position and ends the run of declarations sorted around it, so nothing moves across it. A covered rule is left exactly as written, nested blocks included.

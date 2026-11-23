@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/logue/annealer/raw/refs/heads/main/crates/annealer/schema/stylesheet-order.schema.json",
+  "title": "annealer stylesheet order",
+  "description": "Declaration order for stylesheets (CSS, SCSS, Sass, Less): standalone files, `<style>` blocks and `style` attributes. Declarations are moved group by group, in the order the groups are listed, and keep their source order within a group, since reordering e.g. `border` and `border-color` can change the result. Only declarations with a literal property name move; variables, `@include`/`@extend`, mixin calls, nested rules and nested properties stay in place and end a run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "groups"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Stylesheet order format version.",
+      "const": 1
+    },
+    "name": {
+      "description": "Name of the stylesheet order.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "Human-readable description.",
+      "type": "string"
+    },
+    "vendorPrefix": {
+      "description": "Where vendor-prefixed declarations (`-webkit-…`, `-moz-…`) go. `alongside`: in the group of the unprefixed property, in source order. `start`: before the other declarations of the same run, in simple alphabetical order, so the standard property is declared last and wins where the prefixed one is an alias.",
+      "enum": ["alongside", "start"],
+      "default": "alongside"
+    },
+    "runBoundary": {
+      "description": "What ends a run of declarations ordered as a unit. Other statements and comments always do. `non-declaration-and-empty-line` (default): a blank line also ends a run. `non-declaration`: declarations are ordered across blank lines, which stay where they are.",
+      "enum": ["non-declaration", "non-declaration-and-empty-line"],
+      "default": "non-declaration-and-empty-line"
+    },
+    "declarationOrder": {
+      "description": "Sort declarations within each group, in one of malva's orders. Off by default: declarations keep their source order within a group, since reordering e.g. `border` and `border-color` can change the result. `smacss`: most important, flow-affecting properties first. `concentric`: from outside the box model inward. `alphabetical`: a-z.",
+      "enum": ["smacss", "concentric", "alphabetical"]
+    },
+    "groups": {
+      "description": "Property groups in output order. Exactly one group must be the fallback.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "description": "Unique group name.",
+            "type": "string",
+            "minLength": 1
+          },
+          "match": {
+            "description": "Patterns matched against lowercased property names with any vendor prefix removed: an exact name, or a prefix ending in `*` (`border-*`, `--*`). The most specific match wins.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^*]+\\*?$|^\\*$"
+            }
+          },
+          "fallback": {
+            "description": "Receives every property no pattern matches.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "if": {
+          "required": ["fallback"],
+          "properties": {
+            "fallback": {
+              "const": true
+            }
+          }
+        },
+        "then": {},
+        "else": {
+          "required": ["match"],
+          "properties": {
+            "match": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

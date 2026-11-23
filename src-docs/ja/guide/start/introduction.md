@@ -50,7 +50,7 @@ Vue.js スタイルガイドはすでに属性の優先順位を定めており�
 - **同名クラスタリング**: 同じ属性の静的形式とバインド形式をまとめます（`class` の隣に `:class`）。
 - **ARIA の細分化**: WAI-ARIA のプロパティ／ステートの区別に従い、role → 名前 → 説明 → プロパティ → ステートの順に並べます。
 - **素の HTML への対応**: Vue テンプレートを使わないプロジェクトにも使えます。
-- **スタイルシートの宣言順**: [malva](https://github.com/g-plane/malva) のプロパティ順を使います。
+- **スタイルシートの宣言順**: [スタイルシート順序](../concepts/stylesheets.md#stylesheet-orders)に従ってプロパティごとにまとめます。
 
 annealer は `vue/attributes-order` と競合するものではなく、その設計を引き継いで拡張したものです。ESLint を rslint や oxlint に置き換えるチームにとっては、この機能を引き続き使うための後継になります。
 
@@ -66,14 +66,14 @@ Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML
 | oxfmt                                | 設計上、テンプレートのマークアップを扱えない。                                                                                                                   |
 | markup_fmt                           | Vue/Svelte/Astro のテンプレートを整形できるが、属性を並べ替えるオプションはない。                                                                                |
 
-CSS のプロパティ順だけは例外で、malva がすでに設定可能な `declarationOrder` を持っているため、annealer はその順序を使います。**annealer が新たに提供するのは、意味に基づく属性のグループ化です。それ以外をゼロから作る必要はありません。**
+**annealer が新たに提供するのは、意味に基づく属性のグループ化と、スタイルシートの宣言のプロパティごとのグループ化です。並べ替えで意味が変わりうるところでは、書かれた順序を保ちます。**
 
 ## 対象範囲
 
 - HTML と Vue 3 SFC の `<template>` ブロックにおける属性の並べ替え
 - 属性名の正規化: `v-bind:` → `:`、`v-on:` → `@`、コンポーネントの props の camelCase → kebab-case
 - 複数行タグのレイアウト規則（`vue/html-closing-bracket-newline`、`vue/max-attributes-per-line`（複数行）、`vue/html-self-closing`、`vue/multiline-html-element-content-newline` 相当）
-- `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（malva のプロパティ順。変わるのは順序だけで、整形はフォーマッターに任せる）
+- `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（プロパティのグループごと。変わるのは順序だけで、整形はフォーマッターに任せる）
 - 静的な `style` 属性内の宣言順（オプトイン）
 - マークアップとスタイルシートのコメントによる[無効化ディレクティブ](../features/disable-directives.md)
 - 予定: 静的な `class` 属性の[値の並べ替え](../design/value-ordering.md)と[ライブラリプロファイル](../design/library-profiles.md)

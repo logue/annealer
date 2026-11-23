@@ -50,7 +50,7 @@ On top of that baseline, annealer adds:
 - **Same-name clustering**: the static and bound forms of one attribute stay together (`class` next to `:class`).
 - **ARIA sub-ordering**: role → name → description → property → state, following the WAI-ARIA properties/states split.
 - **Plain HTML support**, for projects without Vue templates.
-- **Stylesheet declaration order**, in the property orders of [malva](https://github.com/g-plane/malva).
+- **Stylesheet declaration order**, grouped by property with a [stylesheet order](../concepts/stylesheets.md#stylesheet-orders).
 
 annealer is not a rival to `vue/attributes-order`. It inherits its design and extends it. For teams that replace ESLint with rslint or oxlint, it keeps this one piece of functionality alive.
 
@@ -66,14 +66,14 @@ Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorder
 | oxfmt                               | Can't reach template markup by design.                                                                                                                                                                   |
 | markup_fmt                          | Formats Vue/Svelte/Astro templates, but has no option to reorder attributes.                                                                                                                             |
 
-CSS property order is the exception: malva already has a configurable `declarationOrder`, so annealer uses its orders. **What annealer adds is the semantic attribute grouping. Nothing else is built from zero.**
+**What annealer adds is the semantic grouping of attributes, and of stylesheet declarations by property, keeping the source order wherever reordering could change the meaning.**
 
 ## Scope
 
 - Attribute reordering in HTML and in Vue 3 SFC `<template>` blocks.
 - Attribute normalization: `v-bind:` → `:`, `v-on:` → `@`, camelCase → kebab-case on component props.
 - Layout rules for multiline tags, equivalent to `vue/html-closing-bracket-newline`, `vue/max-attributes-per-line` (multiline), `vue/html-self-closing` and `vue/multiline-html-element-content-newline`.
-- Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, in malva's property orders. Only the order changes; formatting is left to a formatter.
+- Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, grouped by property. Only the order changes; formatting is left to a formatter.
 - Opt-in declaration order inside static `style` attributes.
 - [Disable directives](../features/disable-directives.md) in markup and stylesheet comments.
 - Planned: [value ordering](../design/value-ordering.md) for static `class` attributes, and [library profiles](../design/library-profiles.md).

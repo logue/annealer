@@ -2,12 +2,12 @@
 
 use std::collections::HashSet;
 
-use malva::config::{DeclarationOrder, DeclarationOrderGroupBy};
 use serde::Deserialize;
 
 use crate::class_order::ClassOrder;
 use crate::error::ProfileError;
 use crate::extends::{self, Builtins, Resolver};
+use crate::stylesheet_order::StylesheetOrder;
 
 const SCHEMA_VERSION: u32 = 1;
 
@@ -151,59 +151,34 @@ struct RawProfile {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct RawStylesheet {
+    /// A built-in stylesheet order name, or an inline stylesheet order.
     #[serde(default)]
-    declaration_order: Option<DeclarationOrder>,
-    #[serde(default)]
-    declaration_order_group_by: Option<DeclarationOrderGroupBy>,
-    #[serde(default)]
-    vendor_prefix: VendorPrefix,
+    order: Option<yaml_serde::Value>,
     #[serde(default)]
     style_attribute: bool,
 }
 
-/// Where vendor-prefixed declarations (`-webkit-…`) go when declarations are sorted.
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-pub enum VendorPrefix {
-    /// Next to the unprefixed property (malva's behavior).
-    #[default]
-    Alongside,
-    /// Before all other declarations of the same run, in alphabetical order.
-    ///
-    /// Not at the end: prefixed properties are often aliases of the standard
-    /// one, and the later declaration wins. Keeping them first lets the
-    /// standard property win, as Autoprefixer's output does.
-    Start,
-}
-
-/// Stylesheet options resolved from a profile.
+/// How a profile treats `<style>` blocks and `style` attributes.
 #[derive(Clone, Debug)]
-pub(crate) struct StylesheetOptions {
-    /// Property order; without it, declarations are not reordered.
-    pub declaration_order: Option<DeclarationOrder>,
-    /// Whether a blank line also ends a run of sorted declarations.
-    pub split_on_empty_line: bool,
-    pub vendor_prefix: VendorPrefix,
+pub(crate) struct ProfileStylesheet {
+    pub order: StylesheetOrder,
     /// Also order the declarations of static `style` attributes.
     pub style_attribute: bool,
 }
 
 impl RawStylesheet {
-    fn into_options(self) -> StylesheetOptions {
-        // Unlike malva, a blank line ends a run by default: authors use blank
-        // lines to group declarations.
-        let group_by = self
-            .declaration_order_group_by
-            .unwrap_or(DeclarationOrderGroupBy::NonDeclarationAndEmptyLine);
-        StylesheetOptions {
-            declaration_order: self.declaration_order,
-            split_on_empty_line: matches!(
-                group_by,
-                DeclarationOrderGroupBy::NonDeclarationAndEmptyLine
-            ),
-            vendor_prefix: self.vendor_prefix,
+    fn resolve(self) -> Result<ProfileStylesheet, ProfileError> {
+        let order = match self.order {
+            None => StylesheetOrder::builtin("default").expect("built-in stylesheet order exists"),
+            Some(yaml_serde::Value::String(name)) => {
+                StylesheetOrder::builtin(&name).ok_or(ProfileError::UnknownStylesheetOrder(name))?
+            }
+            Some(inline) => StylesheetOrder::from_yaml(&yaml_serde::to_string(&inline)?)?,
+        };
+        Ok(ProfileStylesheet {
+            order,
             style_attribute: self.style_attribute,
-        }
+        })
     }
 }
 
@@ -264,7 +239,7 @@ pub struct Profile {
     fallback: usize,
     pub(crate) normalize: Normalize,
     pub(crate) layout: Layout,
-    pub(crate) stylesheet: Option<StylesheetOptions>,
+    pub(crate) stylesheet: Option<ProfileStylesheet>,
     pub(crate) class_order: Option<ClassOrder>,
 }
 
@@ -327,7 +302,7 @@ impl Profile {
             fallback,
             normalize: raw.normalize,
             layout: raw.layout,
-            stylesheet: raw.stylesheet.map(RawStylesheet::into_options),
+            stylesheet: raw.stylesheet.map(RawStylesheet::resolve).transpose()?,
             class_order: raw.class_order.map(class_order_of).transpose()?,
         })
     }
@@ -462,14 +437,28 @@ mod tests {
     }
 
     #[test]
-    fn builds_stylesheet_options() {
-        let yaml = "schemaVersion: 1\nname: x\ngroups:\n  - name: a\n    fallback: true\nstylesheet:\n  declarationOrder: concentric\n";
-        let options = Profile::from_yaml(yaml).unwrap().stylesheet.unwrap();
+    fn resolves_stylesheet_order() {
+        let base = "schemaVersion: 1\nname: x\ngroups:\n  - name: a\n    fallback: true\n";
+        let named = format!("{base}stylesheet:\n  order: default\n  styleAttribute: true\n");
+        let stylesheet = Profile::from_yaml(&named).unwrap().stylesheet.unwrap();
+        assert_eq!(stylesheet.order.name(), "default");
+        assert!(stylesheet.style_attribute);
+
+        let omitted = format!("{base}stylesheet: {{}}\n");
+        let stylesheet = Profile::from_yaml(&omitted).unwrap().stylesheet.unwrap();
+        assert_eq!(stylesheet.order.name(), "default");
+
+        let inline = format!(
+            "{base}stylesheet:\n  order:\n    schemaVersion: 1\n    name: mine\n    groups:\n      - name: rest\n        fallback: true\n"
+        );
+        let stylesheet = Profile::from_yaml(&inline).unwrap().stylesheet.unwrap();
+        assert_eq!(stylesheet.order.name(), "mine");
+
+        let unknown = format!("{base}stylesheet:\n  order: nope\n");
         assert!(matches!(
-            options.declaration_order,
-            Some(DeclarationOrder::Concentric)
+            Profile::from_yaml(&unknown),
+            Err(ProfileError::UnknownStylesheetOrder(_))
         ));
-        assert!(options.split_on_empty_line);
     }
 
     #[test]

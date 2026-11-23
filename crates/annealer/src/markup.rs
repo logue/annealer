@@ -10,6 +10,7 @@ use crate::error::{FormatError, line_col};
 use crate::order::attribute_order;
 use crate::profile::{Profile, SelfClosing};
 use crate::stylesheet::{self, StyleLang};
+use crate::stylesheet_order::StylesheetOrder;
 
 /// Elements that never have content or an end tag.
 const VOID_ELEMENTS: &[&str] = &[
@@ -104,6 +105,9 @@ pub(crate) struct Scanner<'a> {
     out: String,
     profile: &'a Profile,
     class_order: Option<&'a ClassOrder>,
+    /// Order for `<style>` blocks and `style` attributes; `None` leaves them
+    /// untouched (the profile has no `stylesheet` section).
+    stylesheet_order: Option<&'a StylesheetOrder>,
     vue: bool,
     disabled: Disabled,
     /// `layout.contentNewline` moved content onto a new line.
@@ -115,6 +119,7 @@ impl<'a> Scanner<'a> {
         src: &'a str,
         profile: &'a Profile,
         class_order: Option<&'a ClassOrder>,
+        stylesheet_order: Option<&'a StylesheetOrder>,
         vue: bool,
     ) -> Self {
         Self {
@@ -125,6 +130,7 @@ impl<'a> Scanner<'a> {
             out: String::with_capacity(src.len()),
             profile,
             class_order,
+            stylesheet_order,
             vue,
             disabled: Disabled::new(src),
             content_moved: false,
@@ -138,12 +144,13 @@ impl<'a> Scanner<'a> {
         src: &str,
         profile: &Profile,
         class_order: Option<&ClassOrder>,
+        stylesheet_order: Option<&StylesheetOrder>,
         vue: bool,
     ) -> Result<String, FormatError> {
         const MAX_PASSES: usize = 4;
         let mut text = src.to_owned();
         for _ in 0..MAX_PASSES {
-            let mut scanner = Scanner::new(&text, profile, class_order, vue);
+            let mut scanner = Scanner::new(&text, profile, class_order, stylesheet_order, vue);
             scanner.scan()?;
             let moved = scanner.content_moved;
             text = scanner.finish();
@@ -442,8 +449,7 @@ impl<'a> Scanner<'a> {
         self.raw_text("style");
         let end = self.pos;
 
-        let (Some(options), Some(lang)) =
-            (&self.profile.stylesheet, StyleLang::from_lang(style_lang))
+        let (Some(options), Some(lang)) = (self.stylesheet_order, StyleLang::from_lang(style_lang))
         else {
             return Ok(());
         };
@@ -727,8 +733,13 @@ impl<'a> Scanner<'a> {
 
     /// The reordered value of a static `style` attribute, when enabled.
     fn style_attribute(&self, attribute: &Attribute<'_>, key: &Key) -> Option<String> {
-        let options = self.profile.stylesheet.as_ref()?;
-        if !options.style_attribute || key.bound || !attribute.name.eq_ignore_ascii_case("style") {
+        let options = self.stylesheet_order?;
+        let enabled = self
+            .profile
+            .stylesheet
+            .as_ref()
+            .is_some_and(|stylesheet| stylesheet.style_attribute);
+        if !enabled || key.bound || !attribute.name.eq_ignore_ascii_case("style") {
             return None;
         }
         stylesheet::format_style_attribute(attribute.value?, options)

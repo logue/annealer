@@ -87,9 +87,7 @@ groups:
   - name: events
     match: [on*]
 
-# Passed to malva for <style> blocks and standalone stylesheets.
+# <style> blocks and `style` attributes use a stylesheet order, a separate
+# profile (see stylesheet-orders/), also used for standalone stylesheets.
 stylesheet:
-  declarationOrder: smacss
-  # Vendor-prefixed declarations go first, alphabetically (no grouping), so the
-  # standard property is declared last and wins where the prefixed one is an alias.
-  vendorPrefix: start
+  order: default

@@ -1,11 +1,18 @@
 ---
-description: The annealer npm package, format(), init(), languageFromPath(), builtinProfile(), builtinClassOrder() and the exported types.
+description: The annealer npm package, format(), init(), languageFromPath(), builtinProfile(), builtinClassOrder(), builtinStylesheetOrder() and the exported types.
 ---
 
 # JavaScript API
 
 ```ts
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from 'annealer';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from 'annealer';
 ```
 
 The package is a WebAssembly build of the Rust core with a TypeScript wrapper. It works in Node.js, in browsers and as a UMD build.
@@ -23,6 +30,7 @@ Reorders attributes (HTML, Vue) or declarations (CSS, SCSS, Sass, Less).
 - `options.language`: the input language. Default: `'html'`.
 - `options.profile`: a built-in profile name (`'html'`, `'vue'`) or the YAML text of a profile. Default: the built-in profile for `language`.
 - `options.classOrder`: a built-in class order name (`'tailwind'`, or the experimental, unofficial `'bootstrap'`) or the YAML text of a class order. Orders the classes of static `class` attributes and overrides the profile's `classOrder`. Default: classes keep their order. See [Class order](../guide/features/class-order.md).
+- `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: `default` for standalone stylesheets, the profile's `stylesheet.order` in markup. See [Stylesheets](../guide/concepts/stylesheets.md#stylesheet-orders).
 
 Throws an `Error` when the input or the profile is invalid.
 
@@ -75,6 +83,14 @@ function builtinClassOrder(name: 'tailwind' | 'bootstrap'): string;
 
 Returns the YAML text of a built-in class order, as a starting point for a custom one.
 
+## `builtinStylesheetOrder(name)`
+
+```ts
+function builtinStylesheetOrder(name: 'default'): string;
+```
+
+Returns the YAML text of a built-in stylesheet order, as a starting point for a custom one.
+
 ## Types
 
 ```ts
@@ -84,6 +100,7 @@ type FormatOptions = {
   language?: Language;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
 };
 
 type Meta = {

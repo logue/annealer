@@ -43,7 +43,7 @@ reasoning and how it relates to `vue/attributes-order`.
 - **Semantic attribute order** for HTML and Vue 3 templates.
 - **A superset of `vue/attributes-order`**: same tiers, plus same-name
   clustering (`class` next to `:class`) and ARIA sub-ordering.
-- **Stylesheets** (CSS, SCSS, Sass, Less) through [malva](https://github.com/g-plane/malva).
+- **Stylesheets** (CSS, SCSS, Sass, Less), grouped by property with a stylesheet order of their own.
 - **Tailwind class order** (opt-in), following Tailwind's own order.
 - **Bootstrap 6 class order** (opt-in, experimental): annealer's own proposal for
   Bootstrap 6 (alpha), derived from its CSS. Not an official Bootstrap order.

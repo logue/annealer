@@ -1,4 +1,4 @@
-use annealer::{Config, FormatError, Language, Profile, format};
+use annealer::{Config, FormatError, Language, Profile, StylesheetOrder, format};
 
 fn html(input: &str) -> String {
     run(input, Language::Html)
@@ -362,8 +362,8 @@ mod style_attribute {
 
     fn with_style_attribute(input: &str) -> String {
         let yaml = include_str!("../profiles/html.yaml").replace(
-            "  vendorPrefix: start\n",
-            "  vendorPrefix: start\n  styleAttribute: true\n",
+            "  order: default\n",
+            "  order: default\n  styleAttribute: true\n",
         );
         let config = Config::new(Language::Html, Profile::from_yaml(&yaml).unwrap());
         let once = format(input, &config).unwrap();
@@ -383,7 +383,7 @@ mod style_attribute {
             with_style_attribute(
                 r#"<p style="color: red; box-shadow:none; -webkit-box-shadow: none; display: block">"#
             ),
-            r#"<p style="-webkit-box-shadow: none; display: block; box-shadow:none; color: red">"#
+            r#"<p style="-webkit-box-shadow: none; display: block; color: red; box-shadow:none">"#
         );
     }
 
@@ -684,7 +684,7 @@ mod stylesheets {
     use super::*;
 
     #[test]
-    fn orders_declarations_in_malva_order() {
+    fn orders_declarations_by_group() {
         assert_eq!(
             run("a { color: red; display: block; }\n", Language::Css),
             "a { display: block; color: red; }\n"
@@ -711,8 +711,8 @@ mod stylesheets {
                 "a[type=text] {\n",
                 "  display:block;\n",
                 "  width: .5px;\n",
-                "  content: 'x';\n",
-                "  color:#ABC \n",
+                "  color:#ABC ;\n",
+                "  content: 'x'\n",
                 "}\n",
             )
         );
@@ -730,11 +730,12 @@ mod stylesheets {
 
     #[test]
     fn sorts_across_empty_lines_with_non_declaration_grouping() {
-        let yaml = include_str!("../profiles/html.yaml").replace(
-            "  vendorPrefix: start\n",
-            "  vendorPrefix: start\n  declarationOrderGroupBy: non-declaration\n",
+        let yaml = include_str!("../stylesheet-orders/default.yaml").replace(
+            "vendorPrefix: start\n",
+            "vendorPrefix: start\nrunBoundary: non-declaration\n",
         );
-        let config = Config::new(Language::Css, Profile::from_yaml(&yaml).unwrap());
+        let config = Config::for_language(Language::Css)
+            .with_stylesheet_order(Some(StylesheetOrder::from_yaml(&yaml).unwrap()));
         assert_eq!(
             format("a {\n  color: red;\n\n  display: block;\n}\n", &config).unwrap(),
             "a {\n  display: block;\n\n  color: red;\n}\n"
@@ -748,13 +749,13 @@ mod stylesheets {
                 "a { -webkit-transition: x; transition: x; -moz-appearance: none; appearance: none; color: red; -webkit-appearance: none; }\n",
                 Language::Css
             ),
-            "a { -moz-appearance: none; -webkit-appearance: none; -webkit-transition: x; appearance: none; color: red; transition: x; }\n"
+            "a { -moz-appearance: none; -webkit-appearance: none; -webkit-transition: x; color: red; appearance: none; transition: x; }\n"
         );
     }
 
     #[test]
     fn keeps_vendor_prefixes_within_their_run() {
-        // A nested rule splits the runs, as it does for malva's own sorting.
+        // A nested rule splits the runs.
         assert_eq!(
             run(
                 "a {\n  -webkit-user-select: none;\n  display: block;\n  &:hover { -moz-opacity: 1; color: red; }\n  --x: 1;\n  -ms-zoom: 1;\n}\n",
@@ -806,6 +807,33 @@ mod stylesheets {
 mod less_and_sass {
     use super::*;
 
+    /// Variables, `@include`/`@extend`, mixin calls, nested properties and
+    /// interpolated names stay in place and end the run around them.
+    #[test]
+    fn keeps_preprocessor_statements_in_place() {
+        assert_eq!(
+            run(
+                ".a {\n  color: red;\n  $x: 1px;\n  font-size: $x;\n  display: block;\n  @include m;\n  #{$p}-top: 0;\n  margin: 0;\n  font: {\n    family: x;\n  }\n  padding: 0;\n  position: relative;\n  @extend .b;\n}\n",
+                Language::Scss
+            ),
+            ".a {\n  color: red;\n  $x: 1px;\n  display: block;\n  font-size: $x;\n  @include m;\n  #{$p}-top: 0;\n  margin: 0;\n  font: {\n    family: x;\n  }\n  position: relative;\n  padding: 0;\n  @extend .b;\n}\n"
+        );
+        assert_eq!(
+            run(
+                ".a {\n  color: red;\n  @x: 1px;\n  font-size: @x;\n  display: block;\n  .mixin();\n  margin+: 0;\n  position: relative;\n}\n",
+                Language::Less
+            ),
+            ".a {\n  color: red;\n  @x: 1px;\n  display: block;\n  font-size: @x;\n  .mixin();\n  position: relative;\n  margin+: 0;\n}\n"
+        );
+        assert_eq!(
+            run(
+                ".a\n  color: red\n  $x: 1px\n  display: block\n  +m\n  margin: 0\n  position: relative\n",
+                Language::Sass
+            ),
+            ".a\n  color: red\n  $x: 1px\n  display: block\n  +m\n  position: relative\n  margin: 0\n"
+        );
+    }
+
     #[test]
     fn formats_less() {
         assert_eq!(
@@ -824,7 +852,7 @@ mod less_and_sass {
                 "a\n  color: red\n  -webkit-transition: x\n  display: block\n  &:hover\n    top: 0\n    position: absolute\n",
                 Language::Sass
             ),
-            "a\n  -webkit-transition: x\n  display: block\n  color: red\n  &:hover\n    position: absolute\n    top: 0\n"
+            "a\n  -webkit-transition: x\n  display: block\n  color: red\n  &:hover\n    top: 0\n    position: absolute\n"
         );
     }
 
@@ -839,7 +867,7 @@ mod less_and_sass {
             "  /* annealer-disable */\n",
             "  z-index: 1\n",
             "  /* annealer-enable */\n",
-            "  top: 0\n",
+            "  color: blue\n",
             "  position: absolute\n",
         );
         assert_eq!(
@@ -854,7 +882,7 @@ mod less_and_sass {
                 "  z-index: 1\n",
                 "  /* annealer-enable */\n",
                 "  position: absolute\n",
-                "  top: 0\n",
+                "  color: blue\n",
             )
         );
     }
@@ -885,7 +913,7 @@ mod less_and_sass {
             html(
                 "<body>\n  <style lang=\"sass\">\n    .a\n      color: red\n\n      position: absolute\n      display: block\n  </style>\n</body>\n"
             ),
-            "<body>\n  <style lang=\"sass\">\n    .a\n      color: red\n\n      display: block\n      position: absolute\n  </style>\n</body>\n"
+            "<body>\n  <style lang=\"sass\">\n    .a\n      color: red\n\n      position: absolute\n      display: block\n  </style>\n</body>\n"
         );
     }
 }

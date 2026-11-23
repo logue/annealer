@@ -14,6 +14,7 @@
 - [x] Normalization: `v-bind:` → `:`, `v-on:` → `@`, camelCase → kebab-case on component props
 - [x] Layout: closing bracket of multiline tags on its own line; one attribute per line in multiline tags
 - [x] `<style>` / `.css` / `.scss` property order via `malva` (`declarationOrder: smacss`)
+      — superseded by stylesheet orders (Phase: stylesheet order, below)
 - [x] CLI `anyl`: stdout / `--write` / `--check`, `--profile <name|path>`, stdin with `--language`
 - [x] Tests: 9 unit + 26 integration (every case checks idempotence) + doctest
 
@@ -241,3 +242,23 @@
 - `v-model` vs a plain `value`: never clustered. The key `v-model` differs from `value`.
 - Profile strictness: unknown keys are rejected at parse time (`deny_unknown_fields`).
 - `malva` pinning: loose range `0.16`.
+
+## Stylesheet order (2026-11-23)
+
+- [x] Stylesheet declaration order split out of the attribute profiles into an
+      independent **stylesheet order** profile: built-in `default`
+      (`crates/annealer/stylesheet-orders/default.yaml`), its own JSON Schema,
+      `StylesheetOrder` in the crate.
+- [x] Declarations move group by group (property families: positioning,
+      display, flex-grid, sizing, margin, padding, border, background, font,
+      text, …) and are **not sorted within a group by default**.
+      `declarationOrder` (malva's orders) opts in to sorting within groups.
+- [x] Standalone `.css`/`.scss`/`.sass`/`.less` use the stylesheet order
+      directly; `html`/`vue` refer to it with `stylesheet.order`.
+- [x] `--stylesheet-order` (Rust CLI and Node CLI), `stylesheetOrder` (JS),
+      `builtinStylesheetOrder()`.
+- [x] SCSS/Sass/Less: variables, `@include`/`@extend`, mixin calls, nested
+      properties and interpolated names stay in place (tests added).
+- [x] `declarationOrder` moved into the stylesheet order (off by default);
+      `declarationOrderGroupBy` replaced by `runBoundary`.
+- [ ] Review the built-in `default` groups (membership and order).

@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'rstack/test';
 
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from '@/index';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from '@/index';
 
 describe('format', () => {
   test('orders HTML attributes by default', () => {
@@ -65,6 +72,18 @@ describe('helpers', () => {
 
   test('builtinProfile returns YAML', () => {
     expect(builtinProfile('vue')).toMatch(/^schemaVersion: 1$/mu);
+  });
+
+  test('builtinStylesheetOrder returns YAML', () => {
+    expect(builtinStylesheetOrder('default')).toMatch(/^name: default$/mu);
+  });
+
+  test('stylesheetOrder overrides the stylesheet order', () => {
+    const order =
+      'schemaVersion: 1\nname: own\ngroups:\n  - name: color\n    match: [color]\n  - name: rest\n    fallback: true\n';
+    expect(format('a{display:block;color:red}', { language: 'css', stylesheetOrder: order })).toBe(
+      'a{color:red;display:block}'
+    );
   });
 
   test('builtinClassOrder returns YAML', () => {

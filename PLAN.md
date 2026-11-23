@@ -67,11 +67,14 @@ reorders Vue/HTML attributes by semantic meaning:
 - markup_fmt formats Vue/Svelte/Astro templates but has no attribute-reorder
   option in its configuration surface.
 
-CSS property order is the one exception: `malva` (also by the markup_fmt
-author) already ships a configurable `declarationOrder` option. `annealer`
-delegates to it rather than reimplementing property ordering from scratch.
-**The gap `annealer` fills is specifically the semantic attribute-grouping
-logic — nothing else needs to be built from zero.**
+`malva` (also by the markup_fmt author) has a configurable `declarationOrder`,
+and annealer originally delegated CSS property order to it. It no longer does:
+sorting every declaration, including within what are really groups
+(`border` and `border-color`), can change the result. annealer now groups
+stylesheet declarations itself with a **stylesheet order** (see
+"Stylesheet order" below) and keeps source order within each group.
+**The gap `annealer` fills is semantic grouping — of attributes, and of
+stylesheet declarations by property.**
 
 ### 6. Superset of `vue/attributes-order` (eslint-plugin-vue)
 
@@ -94,7 +97,7 @@ cover:
   treats all `aria-*` as an undifferentiated part of `OTHER_ATTR`.
 - **Plain HTML support**, for projects with no Vue templates at all —
   `vue/attributes-order` only operates on Vue SFCs.
-- **Stylesheet property order** (delegated to `malva`) — entirely outside
+- **Stylesheet property grouping** (its own stylesheet order) — entirely outside
   `vue/attributes-order`'s scope.
 
 `annealer` is not a replacement for `vue/attributes-order`; it inherits its
@@ -106,7 +109,8 @@ direct successor that keeps this specific piece of functionality alive.
 
 Given HTML-like markup as input, produce formatted markup with attributes
 reordered by semantic meaning, according to a swappable, YAML-defined profile.
-Given a stylesheet (CSS/SCSS/Sass/Less), delegate property ordering to `malva`.
+Given a stylesheet (CSS/SCSS/Sass/Less), group its declarations by property
+according to a swappable, YAML-defined stylesheet order.
 
 ## Scope
 
@@ -119,8 +123,9 @@ Given a stylesheet (CSS/SCSS/Sass/Less), delegate property ordering to `malva`.
   its own line, content on its own line, when a tag's attributes force it to
   wrap), following the corresponding `eslint-plugin-vue` rules rather than
   providing general-purpose indentation.
-- CSS/SCSS/Sass/Less property ordering, via delegation to `malva`
-  (`format_text`), inside `<style>` blocks and standalone stylesheets.
+- CSS/SCSS/Sass/Less declaration grouping by property (stylesheet order),
+  inside `<style>` blocks, static `style` attributes (opt-in) and standalone
+  stylesheets.
 - Value ordering (planned, after the MVP): reordering the tokens inside a
   static `class` attribute (and, opt-in, the declarations inside a static
   `style` attribute) by a profile-defined order. See "Value ordering".
@@ -168,7 +173,7 @@ Given a stylesheet (CSS/SCSS/Sass/Less), delegate property ordering to `malva`.
 annealer-core   — pure function: format(input: &str, config: &Config)
                     -> Result<String, FormatError>
                   No file I/O. WASM-compatible by construction.
-                  Depends on `malva` for CSS/SCSS/Sass/Less property order.
+                  Parses CSS/SCSS/Sass/Less with `raffia`.
 
 annealer-cli    — file I/O, CLI argument parsing, calls annealer-core.
                   Binary/command name: `anyl`.
@@ -207,6 +212,30 @@ Profiles (HTML, Vue, …) are plain YAML, not code branches inside
 `annealer-core`. Each profile carries a `schemaVersion` field, since the
 config format is as much a public API surface as the Rust function signature
 is.
+
+### Stylesheet order
+
+Stylesheet declaration order is a **profile of its own** (a stylesheet order),
+not part of the attribute profiles, in the same way as class orders:
+
+- Built-ins live in `crates/annealer/stylesheet-orders/` (`default`), with
+  their own schema (`schema/stylesheet-order.schema.json`).
+- Standalone stylesheets (`.css`, `.scss`, `.sass`, `.less`) use a stylesheet
+  order directly and never depend on the `html`/`vue` profiles.
+- Attribute profiles only refer to one (`stylesheet.order: default`) for
+  `<style>` blocks and `style` attributes. `--stylesheet-order` (CLI) and
+  `stylesheetOrder` (JS) override it everywhere.
+- **Groups like attributes, but no sort within a group by default.**
+  Declarations move group by group (`border`, `font`, …) and keep their source
+  order inside a group, since reordering there (`border` vs `border-color`) can
+  change the result. Groups have no per-group `sort`; `declarationOrder`
+  (malva's `smacss`/`concentric`/`alphabetical`) opts in to sorting within
+  every group. For attributes (HTML, Vue) sorting within groups is on; for
+  stylesheets it is off by default.
+- **SCSS, Sass and Less.** Only declarations with a literal property name move,
+  within runs of consecutive declarations. Variables (`$x`, `@x`), `@include`,
+  `@extend`, mixin calls, nested rules, nested properties and interpolated
+  names stay in place and end the run around them.
 
 ### Profile composition (under consideration)
 

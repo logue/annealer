@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-use annealer::{ClassOrder, Config, Language, Profile, format};
+use annealer::{ClassOrder, Config, Language, Profile, StylesheetOrder, format};
 
 #[path = "anyl/files.rs"]
 mod files;
@@ -36,6 +36,12 @@ struct Cli {
     /// order name (`tailwind`, `bootstrap`) or path to a class order YAML file.
     #[arg(long)]
     class_order: Option<String>,
+
+    /// Order of stylesheet declarations (CSS, SCSS, Sass, Less, `<style>`,
+    /// `style`): a built-in stylesheet order name (`default`) or path to a
+    /// stylesheet order YAML file.
+    #[arg(long)]
+    stylesheet_order: Option<String>,
 
     /// Don't fail when a file, directory or pattern matches no file.
     #[arg(long)]
@@ -103,10 +109,20 @@ fn load_class_order(spec: &str) -> Result<ClassOrder, String> {
     ClassOrder::from_yaml(&yaml).map_err(|error| format!("{spec}: {error}"))
 }
 
-/// What every file shares: the `--profile` and `--class-order` options.
+fn load_stylesheet_order(spec: &str) -> Result<StylesheetOrder, String> {
+    if let Some(order) = StylesheetOrder::builtin(spec) {
+        return Ok(order);
+    }
+    let yaml = std::fs::read_to_string(spec).map_err(|error| format!("{spec}: {error}"))?;
+    StylesheetOrder::from_yaml(&yaml).map_err(|error| format!("{spec}: {error}"))
+}
+
+/// What every file shares: the `--profile`, `--class-order` and
+/// `--stylesheet-order` options.
 struct Options {
     profile: Option<Profile>,
     class_order: Option<ClassOrder>,
+    stylesheet_order: Option<StylesheetOrder>,
 }
 
 fn config_for(language: Language, options: &Options) -> Config {
@@ -114,8 +130,12 @@ fn config_for(language: Language, options: &Options) -> Config {
         Some(profile) => Config::new(language, profile.clone()),
         None => Config::for_language(language),
     };
-    match &options.class_order {
+    let config = match &options.class_order {
         Some(class_order) => config.with_class_order(Some(class_order.clone())),
+        None => config,
+    };
+    match &options.stylesheet_order {
+        Some(order) => config.with_stylesheet_order(Some(order.clone())),
         None => config,
     }
 }
@@ -154,6 +174,11 @@ fn run(cli: &Cli) -> Result<bool, String> {
             .class_order
             .as_deref()
             .map(load_class_order)
+            .transpose()?,
+        stylesheet_order: cli
+            .stylesheet_order
+            .as_deref()
+            .map(load_stylesheet_order)
             .transpose()?,
     };
 

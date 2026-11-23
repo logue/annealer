@@ -1,6 +1,7 @@
 //! Reorders HTML and Vue template attributes by semantic meaning, following a
-//! swappable YAML profile, and reorders stylesheet declarations in the order
-//! `malva` defines. Only the order changes; formatting is left to a formatter.
+//! swappable YAML profile, and reorders stylesheet declarations (CSS, SCSS,
+//! Sass, Less) by property group, following a stylesheet order profile. Only
+//! the order changes; formatting is left to a formatter.
 //!
 //! ```
 //! use annealer::{Config, Language, format};
@@ -21,6 +22,7 @@ mod profile;
 #[cfg(test)]
 mod schema_tests;
 mod stylesheet;
+mod stylesheet_order;
 #[cfg(feature = "wasm")]
 mod wasm;
 
@@ -30,6 +32,7 @@ pub use class_order::{ClassOrder, UnknownPosition};
 pub use error::{FormatError, ProfileError};
 pub use extends::Resolver;
 pub use profile::{GroupSort, Profile};
+pub use stylesheet_order::{StylesheetOrder, VendorPrefix};
 
 /// Input language.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,6 +78,10 @@ pub struct Config {
     /// Order of the classes in static `class` attributes. Overrides the
     /// profile's `classOrder`; when both are absent, classes keep their order.
     pub class_order: Option<ClassOrder>,
+    /// Order of stylesheet declarations. Overrides the profile's
+    /// `stylesheet.order`; standalone stylesheets fall back to the built-in
+    /// `default` order.
+    pub stylesheet_order: Option<StylesheetOrder>,
 }
 
 impl Config {
@@ -83,6 +90,7 @@ impl Config {
             language,
             profile,
             class_order: None,
+            stylesheet_order: None,
         }
     }
 
@@ -90,6 +98,13 @@ impl Config {
     #[must_use]
     pub fn with_class_order(mut self, class_order: Option<ClassOrder>) -> Self {
         self.class_order = class_order;
+        self
+    }
+
+    /// Sets the stylesheet order (e.g. `StylesheetOrder::builtin("default")`).
+    #[must_use]
+    pub fn with_stylesheet_order(mut self, stylesheet_order: Option<StylesheetOrder>) -> Self {
+        self.stylesheet_order = stylesheet_order;
         self
     }
 
@@ -103,23 +118,42 @@ impl Config {
 
 /// Formats `input`. Pure function: no file I/O.
 pub fn format(input: &str, config: &Config) -> Result<String, FormatError> {
-    let stylesheet = |lang| match &config.profile.stylesheet {
-        Some(options) => {
-            stylesheet::format(input, lang, options).map_err(|message| FormatError::Stylesheet {
-                line: 1,
-                column: 1,
-                message,
-            })
-        }
-        None => Ok(input.to_owned()),
+    let profile_order = config
+        .profile
+        .stylesheet
+        .as_ref()
+        .map(|stylesheet| &stylesheet.order);
+    let stylesheet = |lang| {
+        // Standalone stylesheets don't depend on the attribute profile: without
+        // an explicit order they use the built-in `default` one.
+        let fallback;
+        let order = match config.stylesheet_order.as_ref().or(profile_order) {
+            Some(order) => order,
+            None => {
+                fallback = StylesheetOrder::builtin("default").expect("built-in stylesheet order");
+                &fallback
+            }
+        };
+        stylesheet::format(input, lang, order).map_err(|message| FormatError::Stylesheet {
+            line: 1,
+            column: 1,
+            message,
+        })
     };
+    // In markup, `<style>` and `style` are only touched when the profile has
+    // a `stylesheet` section.
+    let markup_order = profile_order.map(|order| config.stylesheet_order.as_ref().unwrap_or(order));
     let class_order = config
         .class_order
         .as_ref()
         .or(config.profile.class_order.as_ref());
     match config.language {
-        Language::Html => markup::Scanner::format(input, &config.profile, class_order, false),
-        Language::Vue => markup::Scanner::format(input, &config.profile, class_order, true),
+        Language::Html => {
+            markup::Scanner::format(input, &config.profile, class_order, markup_order, false)
+        }
+        Language::Vue => {
+            markup::Scanner::format(input, &config.profile, class_order, markup_order, true)
+        }
         Language::Css => stylesheet(stylesheet::StyleLang::Css),
         Language::Scss => stylesheet(stylesheet::StyleLang::Scss),
         Language::Sass => stylesheet(stylesheet::StyleLang::Sass),

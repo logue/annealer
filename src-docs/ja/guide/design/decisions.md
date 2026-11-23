@@ -10,7 +10,7 @@ description: annealer のアーキテクチャと、実装中に行った設計�
 annealer（コア）  純粋関数: format(input: &str, config: &Config)
                     -> Result<String, FormatError>
                   ファイル I/O なし。wasm32-unknown-unknown 向けにビルド可能。
-                  CSS/SCSS/Sass/Less の宣言順には malva のプロパティ順を使用。
+                  CSS/SCSS/Sass/Less は raffia で解析。
 
 anyl（CLI）       ファイル I/O と引数解析を担当し、コアを呼び出す。
 
@@ -20,8 +20,8 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 - **クレートは 1 つ。** 現時点ではコアと CLI を 1 つのクレート（`crates/annealer`）に置きます。早すぎる抽象化を避けるため、実際に必要になった時点でワークスペースに分割します。CLI が使う `clap` は既定の `cli` フィーチャーの裏にあるため、`--no-default-features` でライブラリを WebAssembly 向けにビルドできます。
 - **プロファイルはコードではなく YAML。** HTML、Vue、今後のプロファイルはすべてデータです。プロファイル形式は Rust の関数シグネチャと同じく公開 API なので、各プロファイルに `schemaVersion` を持たせます。
 - **厳格な検証。** 未知のキーはプロファイルの解析時にエラーになり、タイプミスにすぐ気付けます。エディター支援のために JSON Schema（draft-07）を用意しています。draft-07 で表現できない 2 つの規則（フォールバックグループがちょうど 1 つ、グループ名が一意）はローダーでのみ検査します。
-- **malva のバージョン指定は緩く**（`0.16`）。他のプロジェクトで採っているライブラリ依存の方針に合わせています。
-- **変わるのは順序だけ。** annealer は malva にプロパティ名の並び順を問い合わせ、宣言を書かれたとおりのまま移動します。malva が出力したテキストは使いません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
+- **スタイルシート順序は独立したプロファイル。** 属性のプロファイルとは別にすることで、単体のスタイルシートと HTML・Vue の `<style>` ブロックが 1 つの定義を共有します。
+- **変わるのは順序だけ。** annealer は宣言を書かれたとおりのまま、グループ単位で移動します。グループ内では意味が変わりうるため並べ替えません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
 - **npm パッケージは WebAssembly バイナリを埋め込みます。** 別の `.wasm` ファイルを同梱せず、base64 で埋め込みます。圧縮前のサイズが約 33% 増える代わりに、`format()` が同期関数になり、バンドラーやローダーの設定も不要になります。
 
 ## 実装中の判断
@@ -39,11 +39,9 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 
 - **`v-model` と通常の `value`**: クラスタにしません。キー `v-model` は `value` と異なります。
 - **プロファイルの厳格さ**: 未知のキーは解析時にエラーになります。
-- **malva のバージョン**: 緩い範囲指定 `0.16`。
 
 ## 残っている項目
 
-- malva が raffia 0.13 に上がったら追従する（malva 0.16 はまだ raffia 0.12 を使用）。
 - Svelte プロファイル
 - 静的な `class` 属性の[値の並べ替え](./value-ordering.md)（Tailwind の近似順、Bootstrap への提案）
 - [ライブラリプロファイル](./library-profiles.md)、プロファイルの合成（`extends`）、タグ・コンポーネント単位の上書き

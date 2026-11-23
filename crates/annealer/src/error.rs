@@ -61,6 +61,9 @@ pub enum ProfileError {
 
     #[error("invalid class order: {0}")]
     ClassOrder(String),
+
+    #[error("unknown built-in stylesheet order `{0}`")]
+    UnknownStylesheetOrder(String),
 }
 
 /// Converts a byte offset into a 1-based (line, column) pair.

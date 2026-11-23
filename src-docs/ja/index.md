@@ -23,7 +23,7 @@ features:
     icon: 🧩
     link: /guide/concepts/attribute-order
   - title: スタイルシートの宣言順
-    details: CSS・SCSS・Sass・Less の宣言を malva のプロパティ順で並べ替え、ベンダープレフィックス付きの宣言は先頭に置きます。変わるのは順序だけです。
+    details: CSS・SCSS・Sass・Less の宣言を、独立したスタイルシート順序に従ってプロパティのグループ（border、font など）ごとにまとめます。グループ内は書かれた順序のままです。変わるのは順序だけです。
     icon: 🎨
     link: /guide/concepts/stylesheets
   - title: 差し替え可能な YAML プロファイル
