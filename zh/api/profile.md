@@ -31,8 +31,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip 编辑器支持
@@ -58,6 +57,10 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 ¹ 使用 `extends` 时可省略；合并后的配置文件必须具备。
 
 ## `extends` \{#extends}
+
+:::warning 考虑中
+`extends` 的规范尚未确定。目前考虑的方案是：由 annealer 提供预设，外部的规则 YAML 覆盖其中列出的预设。规则 YAML 分为两类：定义规则的一方使用的，以及项目使用方使用的。以下行为是暂定的，可能会更改。
+:::
 
 以其他配置文件为基础：内置配置文件名（`html`、`vue`）、相对于继承方文件的路径（仅 CLI），或它们的列表。
 
@@ -133,14 +136,12 @@ JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文
 
 详情参见[样式表](/annealer/zh/guide/concepts/stylesheets.md)。
 
-| 键                         | 类型                                                    | 默认                               | 说明                                                               |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | 属性顺序。未设置时不对声明排序。                                                 |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 如何将声明划分为分别排序的连续段。默认情况下，空行会结束一段；`non-declaration` 会跨空行排序，但保留空行位置。 |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` 会将带厂商前缀的声明按字母顺序放在每段的开头。                                  |
-| `styleAttribute`          | boolean                                               | `false`                          | 同时对静态 `style` 属性中的声明排序。                                          |
+| 键                | 类型               | 默认        | 说明                                                                                                                               |
+| ---------------- | ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
+| `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                          |
 
-只会改变声明顺序；空白、引号和其他格式交由格式化工具处理。因此不接受 malva 的格式化选项。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。独立样式表文件不使用此部分，而是直接使用样式表顺序。
 
 ## `classOrder` \{#classorder}
 

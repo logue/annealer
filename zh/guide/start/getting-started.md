@@ -2,15 +2,23 @@
 
 # 快速开始
 
-annealer 有三个入口，共用同一个 Rust 核心：
+annealer 有四个入口，共用同一个 Rust 核心：
 
 - **`anyl`**：命令行工具。
 - **`annealer`（npm）**：基于 WebAssembly 的 JavaScript API。
+- **`@annealer/unplugin`（npm）**：在打包工具加载文件时检查或修复的 Vite、Rsbuild 插件。
 - **`annealer`（Rust crate）**：纯函数 `format()`。
 
 ## CLI
 
-从仓库构建 CLI（npm 包和 crate 尚未发布）：
+npm 包包含 Node.js 版的 `anyl`：
+
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+也可以从仓库构建原生 CLI：
 
 ```bash
 cargo install --path crates/annealer
@@ -40,6 +48,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` 是同步的。WebAssembly 二进制文件已内嵌在包中，因此无需配置加载器或打包工具。参见 [JavaScript API](/annealer/zh/api/javascript.md)。
+
+## 打包工具插件 \{#bundler-plugin}
+
+```ts
+// vite.config.ts（Rsbuild 使用 '@annealer/unplugin/rsbuild'）
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+不指定 `fix` 时，插件只会对需要修改的文件发出警告。参见[打包工具插件](/annealer/zh/api/bundler.md)。
 
 ## 示例 \{#example}
 
@@ -153,4 +174,4 @@ pnpm add -D npm-run-all2
 - 请像上例一样显式写出步骤名。`run-s format:*` 也可以，但它按 package.json 中的书写顺序运行匹配的脚本，编辑时容易打乱顺序。
 - 在 package.json 中给 glob 模式加引号（`\"src/**/*.vue\"`），让 `anyl` 自己展开。关于目录、glob、排除和忽略文件，参见[文件](/annealer/zh/api/cli.md#files)。
 - 在 CI 中运行 `check`：只要有一个工具会做出修改，它就会失败。
-- 请关闭对同一内容排序的规则和插件，否则工具之间会互相改写：使用[类顺序](/annealer/zh/guide/features/class-order.md)时关闭 `prettier-plugin-tailwindcss` 和 `eslint-plugin-tailwindcss`（`classnames-order`）；配置文件设置了 `stylesheet.declarationOrder` 时关闭 CSS 属性顺序规则。`vue/attributes-order` 与内置的 `vue` 配置文件一致，后者细化了它的层级。
+- 请关闭对同一内容排序的规则和插件，否则工具之间会互相改写：使用[类顺序](/annealer/zh/guide/features/class-order.md)时关闭 `prettier-plugin-tailwindcss` 和 `eslint-plugin-tailwindcss`（`classnames-order`）；由于 annealer 也会排列样式表声明，请关闭 CSS 属性顺序规则（如 `stylelint-order`）。`vue/attributes-order` 与内置的 `vue` 配置文件一致，后者细化了它的层级。

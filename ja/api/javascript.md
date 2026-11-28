@@ -3,7 +3,14 @@
 # JavaScript API
 
 ```ts
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from 'annealer';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from 'annealer';
 ```
 
 このパッケージは Rust コアの WebAssembly ビルドと TypeScript ラッパーです。Node.js、ブラウザー、UMD ビルドで動きます。
@@ -21,6 +28,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`: 入力の言語。既定は `'html'`。
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
+- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
 
 入力やプロファイルが不正な場合は `Error` を投げます。
 
@@ -73,6 +81,14 @@ function builtinClassOrder(name: 'tailwind' | 'bootstrap'): string;
 
 組み込みのクラス順の YAML テキストを返します。独自のクラス順の出発点として使えます。
 
+## `builtinStylesheetOrder(name)`
+
+```ts
+function builtinStylesheetOrder(name: 'default'): string;
+```
+
+組み込みのスタイルシート順序の YAML テキストを返します。独自のスタイルシート順序の出発点として使えます。
+
 ## 型
 
 ```ts
@@ -82,6 +98,7 @@ type FormatOptions = {
   language?: Language;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
 };
 
 type Meta = {

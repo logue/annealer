@@ -6,6 +6,8 @@
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
 
+`anyl` is available in two forms with the same options: the Rust binary (`cargo install`) and a Node.js command shipped in the `annealer` npm package (`pnpm exec anyl`), which runs on the WebAssembly core.
+
 Formats each file and prints the result. Reads stdin when no argument is given. See [Files](#files) for what the arguments can be.
 
 ## Files
@@ -27,16 +29,17 @@ An argument that matches no file is an error (exit `2`), unless `--no-error-on-u
 
 ## Options
 
-| Option                            | Description                                                                                                                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                         |
-| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                    |
-| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language.                                              |
-| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`. |
-| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                    |
-| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                        |
-| `-h`, `--help`                    | Show help.                                                                                                                                                                          |
-| `-V`, `--version`                 | Show the version.                                                                                                                                                                   |
+| Option                            | Description                                                                                                                                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                                                          |
+| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                                                     |
+| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language.                                                                               |
+| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`.                                  |
+| `--stylesheet-order <ORDER>`      | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`. |
+| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                                                     |
+| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                                                         |
+| `-h`, `--help`                    | Show help.                                                                                                                                                                                                           |
+| `-V`, `--version`                 | Show the version.                                                                                                                                                                                                    |
 
 ## Languages
 
@@ -69,5 +72,6 @@ anyl --write . "!src/legacy/**"          # a directory, minus a pattern
 anyl --check index.html                   # use in CI
 anyl --profile my-profile.yaml page.html  # custom profile
 anyl --class-order tailwind "src/**/*.vue" # order Tailwind classes
+anyl --stylesheet-order my-order.yaml "src/**/*.scss" # custom stylesheet order
 cat App.vue | anyl --language vue         # stdin
 ```

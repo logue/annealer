@@ -2,15 +2,23 @@
 
 # Getting started
 
-annealer has three entry points that share the same Rust core:
+annealer has four entry points that share the same Rust core:
 
 - **`anyl`**: the command-line tool.
 - **`annealer` (npm)**: a JavaScript API backed by WebAssembly.
+- **`@annealer/unplugin` (npm)**: a Vite and Rsbuild plugin that checks or fixes files as the bundler loads them.
 - **`annealer` (Rust crate)**: the pure `format()` function.
 
 ## CLI
 
-Build the CLI from the repository (the npm package and crate are not published yet):
+The npm package includes `anyl` as a Node.js command:
+
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+To build the native CLI from the repository instead:
 
 ```bash
 cargo install --path crates/annealer
@@ -40,6 +48,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` is synchronous. The WebAssembly binary is embedded in the package, so no loader or bundler setup is needed. See [JavaScript API](/annealer/api/javascript.md).
+
+## Bundler plugin
+
+```ts
+// vite.config.ts (Rsbuild: '@annealer/unplugin/rsbuild')
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](/annealer/api/bundler.md).
 
 ## Example
 
@@ -153,4 +174,4 @@ Notes:
 - Name the steps explicitly, as above. `run-s format:*` also works, but runs the matching scripts in the order they are written in package.json, which is easy to break when editing.
 - Quote glob patterns in package.json (`\"src/**/*.vue\"`) so that `anyl` expands them itself. See [Files](/annealer/api/cli.md#files) for directories, globs, exclusions and ignore files.
 - Run `check` in CI: it fails as soon as one tool would change something.
-- Turn off rules and plugins that reorder the same things, or the tools fight each other: `prettier-plugin-tailwindcss` and `eslint-plugin-tailwindcss` (`classnames-order`) when you use a [class order](/annealer/guide/features/class-order.md), and a CSS property-order rule when your profile has `stylesheet.declarationOrder`. `vue/attributes-order` agrees with the built-in `vue` profile, which refines its tiers.
+- Turn off rules and plugins that reorder the same things, or the tools fight each other: `prettier-plugin-tailwindcss` and `eslint-plugin-tailwindcss` (`classnames-order`) when you use a [class order](/annealer/guide/features/class-order.md), and CSS property-order rules (e.g. `stylelint-order`), since annealer orders stylesheet declarations. `vue/attributes-order` agrees with the built-in `vue` profile, which refines its tiers.

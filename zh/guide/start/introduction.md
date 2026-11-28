@@ -13,7 +13,7 @@ annealer 是一个按语义对 HTML 和 Vue 模板属性进行排序的格式化
 ```
 
 :::warning 开发中
-annealer 仍在积极开发中。npm 包尚未发布，配置文件格式在宣布稳定之前仍可能发生变化。
+annealer 仍在积极开发中。配置文件格式在宣布稳定之前仍可能发生变化。
 :::
 
 ## 为什么属性顺序很重要 \{#why-attribute-order-matters}
@@ -48,7 +48,7 @@ Vue.js 风格指南已经为属性定义了优先级列表，eslint-plugin-vue �
 - **同名聚合**：同一属性的静态形式和绑定形式保持在一起（`class` 紧挨 `:class`）。
 - **ARIA 子排序**：role → name → description → property → state，遵循 WAI-ARIA 的属性/状态划分。
 - **纯 HTML 支持**，适用于不使用 Vue 模板的项目。
-- **样式表声明顺序**，采用 [malva](https://github.com/g-plane/malva) 中的属性顺序。
+- **样式表声明顺序**，按[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)以属性分组。
 
 annealer 并不是 `vue/attributes-order` 的竞争对手。它继承并扩展了后者的设计。对于用 rslint 或 oxlint 取代 ESLint 的团队，它让这项功能得以延续。
 
@@ -64,14 +64,14 @@ annealer 并不是 `vue/attributes-order` 的竞争对手。它继承并扩展�
 | oxfmt                             | 按设计无法处理模板标记。                                                      |
 | markup_fmt                        | 可以格式化 Vue/Svelte/Astro 模板，但没有对属性排序的选项。                            |
 
-CSS 属性顺序是个例外：malva 已经提供了可配置的 `declarationOrder`，所以 annealer 直接使用它的顺序。**annealer 新增的是基于语义的属性分组，其余部分都不是从零构建的。**
+**annealer 新增的是基于语义的属性分组，以及按属性对样式表声明分组；在重排可能改变含义的地方保持源代码顺序。**
 
 ## 适用范围 \{#scope}
 
 - 对 HTML 以及 Vue 3 SFC `<template>` 块中的属性排序。
 - 属性规范化：`v-bind:` → `:`，`v-on:` → `@`，组件 prop 的 camelCase → kebab-case。
 - 多行标签的布局规则，相当于 `vue/html-closing-bracket-newline`、`vue/max-attributes-per-line`（多行）、`vue/html-self-closing` 和 `vue/multiline-html-element-content-newline`。
-- 通过 malva 对 `<style>` 块和独立文件中的 CSS/SCSS/Sass/Less 声明排序。仅改变顺序；格式交由格式化工具处理。
+- 按属性分组排列 `<style>` 块和独立文件中的 CSS/SCSS/Sass/Less 声明。仅改变顺序；格式交由格式化工具处理。
 - 可选择对静态 `style` 属性中的声明排序。
 - 标记和样式表注释中的[禁用指令](/annealer/zh/guide/features/disable-directives.md)。
 - 计划中：静态 `class` 属性的[值排序](/annealer/zh/guide/design/value-ordering.md)和[库配置文件](/annealer/zh/guide/design/library-profiles.md)。

@@ -7,7 +7,7 @@
 - [Introduction](/annealer/guide/start/introduction.md): What annealer is, why attribute order matters, how it relates to vue/attributes-order, and what is in and out of scope.
 - [Getting started](/annealer/guide/start/getting-started.md): Run annealer from the anyl CLI or from JavaScript, and choose a built-in or custom profile.
 - [Attribute order](/annealer/guide/concepts/attribute-order.md): How annealer tokenizes start tags, classifies attributes into groups, clusters same-name attributes, respects v-bind spreads, and normalizes names.
-- [Stylesheets](/annealer/guide/concepts/stylesheets.md): How annealer orders declarations in CSS, SCSS, Sass and Less in malva's property order, what it leaves to a formatter, where vendor-prefixed declarations go, and the opt-in style attribute support.
+- [Stylesheets](/annealer/guide/concepts/stylesheets.md): How annealer orders declarations in CSS, SCSS, Sass and Less by property group with a stylesheet order, what it leaves to a formatter, where vendor-prefixed declarations go, and the opt-in style attribute support.
 - [Layout](/annealer/guide/features/layout.md): Layout rules for multiline start tags, self-closing elements and element content, equivalent to the matching eslint-plugin-vue rules.
 - [Class order](/annealer/guide/features/class-order.md): Ordering the classes of static class attributes with a swappable class order profile, with a built-in Tailwind CSS order that matches eslint-plugin-tailwindcss.
 - [Disable directives](/annealer/guide/features/disable-directives.md): Comments that switch annealer off for a region or for the next line, in markup and in stylesheets.
@@ -19,7 +19,8 @@
 
 - [API Overview](/annealer/api/index.md): Entry points to annealer, the anyl CLI, the JavaScript API, and the YAML profile format.
 - [CLI](/annealer/api/cli.md): Options, input languages and exit codes of the anyl command-line tool.
-- [JavaScript API](/annealer/api/javascript.md): The annealer npm package, format(), init(), languageFromPath(), builtinProfile(), builtinClassOrder() and the exported types.
+- [JavaScript API](/annealer/api/javascript.md): The annealer npm package, format(), init(), languageFromPath(), builtinProfile(), builtinClassOrder(), builtinStylesheetOrder() and the exported types.
+- [Bundler plugin](/annealer/api/bundler.md): Check or fix attribute and declaration order while Vite or Rsbuild loads your sources, with @annealer/unplugin.
 - [Profile reference](/annealer/api/profile.md): Reference for the annealer profile YAML format, with every key, its type and its default.
 
 ## Playground

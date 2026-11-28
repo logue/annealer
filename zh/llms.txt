@@ -7,7 +7,7 @@
 - [简介](/annealer/zh/guide/start/introduction.md): annealer 是什么、为什么属性顺序很重要、它与 vue/attributes-order 的关系，以及其适用范围与非目标。
 - [快速开始](/annealer/zh/guide/start/getting-started.md): 通过 anyl CLI 或 JavaScript 运行 annealer，并选择内置或自定义配置文件。
 - [属性顺序](/annealer/zh/guide/concepts/attribute-order.md): annealer 如何对起始标签进行词法分析、将属性分类到分组、聚合同名属性、尊重 v-bind 展开，以及规范化属性名。
-- [样式表](/annealer/zh/guide/concepts/stylesheets.md): annealer 如何按 malva 的属性顺序排列 CSS、SCSS、Sass 和 Less 声明；它将哪些工作留给格式化工具、带厂商前缀的声明放在哪里，以及可选的 style 属性支持。
+- [样式表](/annealer/zh/guide/concepts/stylesheets.md): annealer 如何用样式表顺序按属性分组排列 CSS、SCSS、Sass 和 Less 的声明，哪些交给格式化工具，厂商前缀声明的位置，以及可选的 style 属性支持。
 - [布局](/annealer/zh/guide/features/layout.md): 多行起始标签、自闭合元素和元素内容的布局规则，与对应的 eslint-plugin-vue 规则等效。
 - [类顺序](/annealer/zh/guide/features/class-order.md): 使用可替换的类顺序配置文件对静态 class 属性中的类排序，内置与 eslint-plugin-tailwindcss 一致的 Tailwind CSS 顺序。
 - [禁用指令](/annealer/zh/guide/features/disable-directives.md): 在标记和样式表中通过注释针对某个区域或下一行关闭 annealer。
@@ -20,6 +20,7 @@
 - [API 概览](/annealer/zh/api/index.md): annealer 的各个入口：anyl CLI、JavaScript API 和 YAML 配置文件格式。
 - [CLI](/annealer/zh/api/cli.md): anyl 命令行工具的选项、输入语言和退出码。
 - [JavaScript API](/annealer/zh/api/javascript.md): annealer npm 包，包含 format()、init()、languageFromPath()、builtinProfile()、builtinClassOrder() 及导出的类型。
+- [打包工具插件](/annealer/zh/api/bundler.md): 使用 @annealer/unplugin，在 Vite 或 Rsbuild 加载源码时检查或修复属性与声明的顺序。
 - [配置文件参考](/annealer/zh/api/profile.md): annealer 配置文件 YAML 格式参考，列出每个键及其类型和默认值。
 
 ## 在线演示

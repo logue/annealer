@@ -31,8 +31,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip Editor support
@@ -58,6 +57,10 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 ¹ Not required with `extends`; the merged profile must have them.
 
 ## `extends`
+
+:::warning Under consideration
+The design of `extends` is not settled. The plan is for annealer to ship presets and for an external rule YAML to override the presets it names; rule YAML will come in two kinds, one for whoever defines rules and one for the project that uses them. The behavior below is provisional and may change.
+:::
 
 Builds a profile on other profiles: a built-in profile name (`html`, `vue`), a path relative to the extending file (CLI only), or a list of them.
 
@@ -133,14 +136,12 @@ Patterns are matched against **normalized, lowercased keys**: `foo` for `foo`/`:
 
 See [Stylesheets](/annealer/guide/concepts/stylesheets.md) for details.
 
-| Key                       | Type                                                  | Default                          | Description                                                                                                                                                           |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | Property order. Without it, declarations are not reordered.                                                                                                           |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | How declarations are split into runs that are sorted separately. By default a blank line ends a run; `non-declaration` sorts across blank lines, which stay in place. |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` puts vendor-prefixed declarations first in each run, alphabetically.                                                                                          |
-| `styleAttribute`          | boolean                                               | `false`                          | Also order declarations in static `style` attributes.                                                                                                                 |
+| Key              | Type             | Default   | Description                                                                                                                                                                                                  |
+| ---------------- | ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](/annealer/guide/concepts/stylesheets.md#stylesheet-orders). |
+| `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                        |
 
-Only the order of declarations changes; whitespace, quotes and other formatting are left to a formatter. malva's formatting options are therefore not accepted.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 

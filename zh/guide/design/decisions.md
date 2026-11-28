@@ -8,7 +8,7 @@
 annealer (core)  纯函数：format(input: &str, config: &Config)
                    -> Result<String, FormatError>
                  不做文件 I/O。可构建为 wasm32-unknown-unknown。
-                 使用 malva 处理 CSS/SCSS/Sass/Less 的属性顺序。
+                 使用 raffia 解析 CSS/SCSS/Sass/Less。
 
 anyl (CLI)       负责文件 I/O 和参数解析；调用核心。
 
@@ -18,8 +18,8 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 - **单个 crate。** 目前核心和 CLI 位于同一个 crate（`crates/annealer`）中。只有在真正需要时才会拆分为 workspace，以避免过早抽象。CLI 依赖的 `clap` 位于默认的 `cli` feature 之后，因此使用 `--no-default-features` 即可将库构建为 WebAssembly。
 - **配置文件是 YAML，而不是代码。** HTML、Vue 以及未来的配置文件都是数据。每个配置文件都有 `schemaVersion`，因为该格式与 Rust 函数签名一样，都是公共 API。
 - **严格校验。** 解析配置文件时会拒绝未知键，因此拼写错误会立即暴露。另提供 JSON Schema（draft-07）以支持编辑器。draft-07 无法表达的两条规则（恰好一个 fallback 分组、分组名唯一）仅由加载器检查。
-- **malva 采用宽松的版本约束**（`0.16`），与其他项目中使用的库依赖策略一致。
-- **只改变顺序。** annealer 询问 malva 如何对属性名称排序，然后按原样移动声明；不会使用 malva 输出的内容。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
+- **样式表顺序是独立的配置文件**，与属性配置文件分开，使独立样式表与 HTML、Vue 中的 `<style>` 块共享同一定义。
+- **只改变顺序。** annealer 按分组原样移动声明，组内不排序，因为那可能改变结果。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
 - **npm 包内嵌 WebAssembly 二进制**（base64），而不是单独提供 `.wasm` 文件。代价是压缩前体积增加约 33%；换来的是 `format()` 为同步函数，并且无需配置打包工具或加载器。
 
 ## 实现过程中的决策 \{#decisions-made-during-implementation}
@@ -37,11 +37,9 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 
 - **`v-model` 与普通的 `value`**：从不聚合。键 `v-model` 与 `value` 不同。
 - **配置文件的严格程度**：在解析时拒绝未知键。
-- **malva 版本**：宽松范围 `0.16`。
 
 ## 待办事项 \{#open-items}
 
-- 待 malva 升级后，将 raffia 升级到 0.13（malva 0.16 仍使用 raffia 0.12）。
 - Svelte 配置文件。
 - 静态 `class` 属性的[值排序](/annealer/zh/guide/design/value-ordering.md)（Tailwind 近似顺序、Bootstrap 提案）。
 - [库配置文件](/annealer/zh/guide/design/library-profiles.md)、配置文件组合（`extends`）以及按标签或按组件的覆盖。

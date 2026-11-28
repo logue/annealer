@@ -17,7 +17,7 @@ annealer is a formatter that reorders HTML and Vue template attributes by their 
 ```
 
 :::warning Work in progress
-annealer is under active development. The npm package is not published yet, and the profile format can still change before it is declared stable.
+annealer is under active development. The profile format can still change before it is declared stable.
 :::
 
 ## Why attribute order matters
@@ -52,7 +52,7 @@ On top of that baseline, annealer adds:
 - **Same-name clustering**: the static and bound forms of one attribute stay together (`class` next to `:class`).
 - **ARIA sub-ordering**: role → name → description → property → state, following the WAI-ARIA properties/states split.
 - **Plain HTML support**, for projects without Vue templates.
-- **Stylesheet declaration order**, in the property orders of [malva](https://github.com/g-plane/malva).
+- **Stylesheet declaration order**, grouped by property with a [stylesheet order](/annealer/guide/concepts/stylesheets.md#stylesheet-orders).
 
 annealer is not a rival to `vue/attributes-order`. It inherits its design and extends it. For teams that replace ESLint with rslint or oxlint, it keeps this one piece of functionality alive.
 
@@ -68,14 +68,14 @@ Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorder
 | oxfmt                               | Can't reach template markup by design.                                                                                                                                                                   |
 | markup_fmt                          | Formats Vue/Svelte/Astro templates, but has no option to reorder attributes.                                                                                                                             |
 
-CSS property order is the exception: malva already has a configurable `declarationOrder`, so annealer uses its orders. **What annealer adds is the semantic attribute grouping. Nothing else is built from zero.**
+**What annealer adds is the semantic grouping of attributes, and of stylesheet declarations by property, keeping the source order wherever reordering could change the meaning.**
 
 ## Scope
 
 - Attribute reordering in HTML and in Vue 3 SFC `<template>` blocks.
 - Attribute normalization: `v-bind:` → `:`, `v-on:` → `@`, camelCase → kebab-case on component props.
 - Layout rules for multiline tags, equivalent to `vue/html-closing-bracket-newline`, `vue/max-attributes-per-line` (multiline), `vue/html-self-closing` and `vue/multiline-html-element-content-newline`.
-- Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, in malva's property orders. Only the order changes; formatting is left to a formatter.
+- Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, grouped by property. Only the order changes; formatting is left to a formatter.
 - Opt-in declaration order inside static `style` attributes.
 - [Disable directives](/annealer/guide/features/disable-directives.md) in markup and stylesheet comments.
 - Planned: [value ordering](/annealer/guide/design/value-ordering.md) for static `class` attributes, and [library profiles](/annealer/guide/design/library-profiles.md).
@@ -103,15 +103,23 @@ url: /annealer/guide/start/getting-started.md
 
 # Getting started
 
-annealer has three entry points that share the same Rust core:
+annealer has four entry points that share the same Rust core:
 
 - **`anyl`**: the command-line tool.
 - **`annealer` (npm)**: a JavaScript API backed by WebAssembly.
+- **`@annealer/unplugin` (npm)**: a Vite and Rsbuild plugin that checks or fixes files as the bundler loads them.
 - **`annealer` (Rust crate)**: the pure `format()` function.
 
 ## CLI
 
-Build the CLI from the repository (the npm package and crate are not published yet):
+The npm package includes `anyl` as a Node.js command:
+
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+To build the native CLI from the repository instead:
 
 ```bash
 cargo install --path crates/annealer
@@ -141,6 +149,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` is synchronous. The WebAssembly binary is embedded in the package, so no loader or bundler setup is needed. See [JavaScript API](/annealer/api/javascript.md).
+
+## Bundler plugin
+
+```ts
+// vite.config.ts (Rsbuild: '@annealer/unplugin/rsbuild')
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](/annealer/api/bundler.md).
 
 ## Example
 
@@ -254,7 +275,7 @@ Notes:
 - Name the steps explicitly, as above. `run-s format:*` also works, but runs the matching scripts in the order they are written in package.json, which is easy to break when editing.
 - Quote glob patterns in package.json (`\"src/**/*.vue\"`) so that `anyl` expands them itself. See [Files](/annealer/api/cli.md#files) for directories, globs, exclusions and ignore files.
 - Run `check` in CI: it fails as soon as one tool would change something.
-- Turn off rules and plugins that reorder the same things, or the tools fight each other: `prettier-plugin-tailwindcss` and `eslint-plugin-tailwindcss` (`classnames-order`) when you use a [class order](/annealer/guide/features/class-order.md), and a CSS property-order rule when your profile has `stylesheet.declarationOrder`. `vue/attributes-order` agrees with the built-in `vue` profile, which refines its tiers.
+- Turn off rules and plugins that reorder the same things, or the tools fight each other: `prettier-plugin-tailwindcss` and `eslint-plugin-tailwindcss` (`classnames-order`) when you use a [class order](/annealer/guide/features/class-order.md), and CSS property-order rules (e.g. `stylelint-order`), since annealer orders stylesheet declarations. `vue/attributes-order` agrees with the built-in `vue` profile, which refines its tiers.
 
 
 
@@ -396,61 +417,103 @@ url: /annealer/guide/concepts/stylesheets.md
 
 # Stylesheets
 
-annealer doesn't define CSS property orders itself. It uses the orders of [malva](https://github.com/g-plane/malva)'s `declarationOrder`. The `stylesheet` section of a profile controls this.
+Stylesheet declarations are ordered by **property groups**, the same way attributes are: groups such as `border` (`border`, `border-*`, `outline`, …) or `font` (`font`, `font-*`, `line-height`, …) are listed in output order.
 
-**Only the order changes.** Declarations are moved exactly as written. Whitespace, indentation, quotes, color case, numbers, comments and blank lines are left alone: formatting is the job of a formatter such as Prettier or Oxfmt. malva is a formatter, but annealer uses it only to find out how property names sort, not to print the stylesheet.
-
-Inputs:
-
-- `<style>` blocks in HTML and Vue, including `<style lang="scss">`, `lang="less"` and `lang="sass"`.
-- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files.
-
-If a profile has no `stylesheet` section, stylesheets are left untouched.
-
-## Declaration order
-
-Both built-in profiles use:
-
-```yaml
-stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
-```
-
-- `declarationOrder`: `smacss` (important, flow-affecting properties first), `concentric` (from outside the box model inward), or `alphabetical`.
-- `declarationOrderGroupBy`: how declarations are split into independently sorted runs: `non-declaration-and-empty-line` (default; a blank line also ends a run) or `non-declaration` (declarations are sorted across blank lines, which stay where they are).
-
-Declarations never move across another statement (a nested rule, `@include`, a Less mixin call, …) or a comment, so comments and the groups they label stay intact. A declaration covered by a [disable directive](/annealer/guide/features/disable-directives.md) or holding a nested block (Sass nested properties) also stays in place and ends the run.
+**Grouped, not sorted (by default).** The difference from attribute groups is that, by default, declarations are **not sorted within a group**: they keep their source order. Reordering inside a group can change the result (`border: 0` after `border-color` resets the color; swapping them doesn't), so groups have no `sort` key. To sort within groups anyway, set `declarationOrder` (malva's `smacss`, `concentric` or `alphabetical`) in the stylesheet order.
 
 ```css
-/* Input */
-body {
-  color: #222;
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  display: flex;
+/* before */
+a {
+  font-weight: bold;
+  color: red;
+  border-color: blue;
+  font-size: 1px;
+  border: 0;
 }
+/* after (built-in `default` order) */
+a {
+  border-color: blue;
+  border: 0;
+  font-weight: bold;
+  font-size: 1px;
+  color: red;
+}
+```
 
-/* Output (smacss) */
-body {
-  display: flex;
+**Only the order changes.** Declarations are moved exactly as written. Whitespace, indentation, quotes, color case, numbers, comments and blank lines are left alone: formatting is the job of a formatter such as Prettier or Oxfmt.
+
+## Stylesheet orders
+
+The groups live in a **stylesheet order**, a YAML file of its own, separate from the attribute profiles (like [class orders](/annealer/guide/features/class-order.md)). One stylesheet order serves every place stylesheets appear:
+
+- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files use it directly. They don't depend on the `html` or `vue` profile.
+- `<style>` blocks in HTML and Vue (including `lang="scss"`, `"less"` and `"sass"`) and opt-in `style` attributes use the order the attribute profile names in `stylesheet.order`.
+
+annealer ships one built-in stylesheet order, `default` (`crates/annealer/stylesheet-orders/default.yaml`). Pick another one with `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript); it overrides the profile's `stylesheet.order`.
+
+```yaml
+# yaml-language-server: $schema=../schema/stylesheet-order.schema.json
+schemaVersion: 1
+name: default
+vendorPrefix: start
+groups:
+  - name: custom-properties
+    match: [--*]
+  - name: positioning
+    match: [position, inset, inset-*, top, right, bottom, left, z-index, float, clear]
+  # display, flex-grid, sizing, margin, padding, overflow, border,
+  # background, font, text, other (fallback), effects, motion
+```
+
+| Key                | Type                                                  | Default                          | Description                                                                                                                               |
+| ------------------ | ----------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion`    | `1`                                                   | –                                | Format version. Required.                                                                                                                 |
+| `name`             | string                                                | –                                | Name. Required.                                                                                                                           |
+| `description`      | string                                                | –                                | Human-readable description.                                                                                                               |
+| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | Where vendor-prefixed declarations go. See [below](#vendor-prefixes-vendorprefix-start).                                                  |
+| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | What ends a run of declarations ordered as a unit. By default a blank line does; `non-declaration` orders across blank lines, which stay. |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | – (off)                          | Sort within each group, in one of malva's orders. Off by default: declarations keep their source order within a group.                    |
+| `groups`           | group\[]                                              | –                                | Property groups in output order: `name`, `match`, `fallback`. Exactly one fallback group. Required.                                       |
+
+Patterns are matched against the **lowercased property name without its vendor prefix**: an exact name or a `prefix*`. An exact name beats any prefix, and a longer prefix beats a shorter one. Unmatched properties go to the fallback group.
+
+The JSON Schema is at `crates/annealer/schema/stylesheet-order.schema.json`.
+
+## What moves, and what doesn't
+
+Only declarations with a literal property name move, within a **run** of consecutive declarations. These stay where they are and end the run around them, in every syntax:
+
+- comments, and blank lines (unless `runBoundary: non-declaration`);
+- nested rules and at-rules (`&:hover { … }`, `@media`);
+- SCSS/Sass variables (`$x: 1px`) and Less variables (`@x: 1px`);
+- `@include`, `@extend`, Sass `+mixin`, Less mixin calls (`.mixin();`);
+- Sass nested properties (`font: { family: x; }`);
+- names built with interpolation (`#{$side}-top`, `@{side}-top`);
+- declarations covered by a [disable directive](/annealer/guide/features/disable-directives.md).
+
+So comments and the groups they label stay intact, and nothing moves across a statement whose meaning depends on its position.
+
+```scss
+.a {
+  color: red;
+  $x: 1px; // ends the run: `color` stays above
+  font-size: $x;
+  display: block; // ← moves before `font-size`
+  @include m; // ends the run
   margin: 0;
-  color: #222;
-  font-family: system-ui, sans-serif;
+  position: relative; // ← moves before `margin`
 }
 ```
 
 ## Vendor prefixes: `vendorPrefix: start` \{#vendor-prefixes-vendorprefix-start}
 
-Vendor-prefixed declarations (`-webkit-…`, `-moz-…`) are treated as separate from standard properties. They are dialects, and many were never standardized. With `start`, they go **before** the other declarations of the same run, in plain alphabetical order, with no grouping by property.
+Vendor-prefixed declarations (`-webkit-…`, `-moz-…`) are treated as separate from standard properties. They are dialects, and many were never standardized. With `start`, they go **before** the other declarations of the same run, in plain alphabetical order, with no grouping by property. With `alongside`, they join the group of the unprefixed property, in source order.
 
 Why `start` and not `end`: a prefixed property is often an alias of the standard one, and the later declaration wins. Putting prefixes last could let a dialect override the standard value (for example, `-webkit-border-radius` with two values). `start` keeps the standard property last, as Autoprefixer's output does.
 
-malva has no such option (it sorts by the unprefixed name), so annealer moves the prefixed declarations itself, within the same runs. The option applies only when `declarationOrder` is set. `alongside` (the default when not set) keeps malva's order.
-
 ## Static `style` attributes (opt-in) \{#static-style-attributes-opt-in}
 
-`stylesheet.styleAttribute: true` also orders the declarations inside static `style` attributes. It is off in both built-in profiles.
+`stylesheet.styleAttribute: true` in an attribute profile also orders the declarations inside static `style` attributes. It is off in both built-in profiles.
 
 - Declarations are moved as written; spacing and a missing trailing `;` don't change.
 - Bound `:style` is never touched.
@@ -705,7 +768,7 @@ Some code must keep its exact form, for example a third-party snippet or a legac
 
 ## Implementation note (stylesheets)
 
-A covered declaration keeps its position and ends the run of declarations sorted around it, so nothing moves across it. A covered rule is left exactly as written, nested blocks included. malva's own ignore comment (`malva-ignore`) is not used: it rejects the `: reason` form.
+A covered declaration keeps its position and ends the run of declarations sorted around it, so nothing moves across it. A covered rule is left exactly as written, nested blocks included.
 
 
 
@@ -836,7 +899,7 @@ url: /annealer/guide/design/decisions.md
 annealer (core)  pure function: format(input: &str, config: &Config)
                    -> Result<String, FormatError>
                  No file I/O. Builds for wasm32-unknown-unknown.
-                 Uses malva's property order for CSS/SCSS/Sass/Less.
+                 Parses CSS/SCSS/Sass/Less with raffia.
 
 anyl (CLI)       File I/O and argument parsing; calls the core.
 
@@ -846,8 +909,8 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 - **One crate.** The core and the CLI live in one crate (`crates/annealer`) for now. It will be split into a workspace only when a real need appears, to avoid premature abstraction. The CLI's `clap` dependency is behind the default `cli` feature, so the library builds for WebAssembly with `--no-default-features`.
 - **Profiles are YAML, not code.** HTML, Vue and future profiles are data. Each profile has `schemaVersion`, because the format is as much a public API as the Rust function signature.
 - **Strict validation.** Unknown keys are rejected when the profile is parsed, so typos surface immediately. A JSON Schema (draft-07) is provided for editor support. Two rules that draft-07 can't express (exactly one fallback group, unique group names) are checked only by the loader.
-- **malva is pinned loosely** (`0.16`), in line with the library dependency policy used in other projects.
-- **Only the order changes.** annealer asks malva how property names sort and moves declarations as written; malva's printed output is not used. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
+- **Stylesheet orders are their own profiles**, separate from attribute profiles, so standalone stylesheets and `<style>` blocks in HTML and Vue share one definition.
+- **Only the order changes.** annealer moves declarations as written, group by group, and never sorts within a group, since that could change the result. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
 - **The npm package embeds the WebAssembly binary** as base64 instead of shipping a separate `.wasm` file. The cost is about 33% more bytes before compression. In return, `format()` is synchronous and needs no bundler or loader setup.
 
 ## Decisions made during implementation
@@ -865,11 +928,9 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 
 - **`v-model` and a plain `value`**: never clustered. The key `v-model` differs from `value`.
 - **Profile strictness**: unknown keys are rejected at parse time.
-- **malva version**: loose range `0.16`.
 
 ## Open items
 
-- Upgrade raffia to 0.13 once malva does (malva 0.16 still uses raffia 0.12).
 - Svelte profile.
 - [Value ordering](/annealer/guide/design/value-ordering.md) for static `class` attributes (Tailwind approximation, Bootstrap proposal).
 - [Library profiles](/annealer/guide/design/library-profiles.md), profile composition (`extends`) and per-tag or per-component overrides.
@@ -887,11 +948,12 @@ url: /annealer/api/index.md
 
 annealer has one Rust core and several ways to call it:
 
-| Entry point      | For                                                        | Reference                                     |
-| ---------------- | ---------------------------------------------------------- | --------------------------------------------- |
-| `anyl`           | Formatting files from the command line or in CI            | [CLI](/annealer/api/cli.md)                   |
-| `annealer` (npm) | Node.js, browsers and bundlers, through WebAssembly        | [JavaScript API](/annealer/api/javascript.md) |
-| Profile YAML     | Customizing attribute order, layout and stylesheet options | [Profile reference](/annealer/api/profile.md) |
+| Entry point                | For                                                        | Reference                                     |
+| -------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| `anyl`                     | Formatting files from the command line or in CI            | [CLI](/annealer/api/cli.md)                   |
+| `annealer` (npm)           | Node.js, browsers and bundlers, through WebAssembly        | [JavaScript API](/annealer/api/javascript.md) |
+| `@annealer/unplugin` (npm) | Checking or fixing files while Vite or Rsbuild loads them  | [Bundler plugin](/annealer/api/bundler.md)    |
+| Profile YAML               | Customizing attribute order, layout and stylesheet options | [Profile reference](/annealer/api/profile.md) |
 
 The Rust function `annealer::format(input, &Config)` is pure: it does no file I/O, which is why the same core runs in the CLI and in WebAssembly.
 
@@ -908,6 +970,8 @@ url: /annealer/api/cli.md
 ```text
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
+
+`anyl` is available in two forms with the same options: the Rust binary (`cargo install`) and a Node.js command shipped in the `annealer` npm package (`pnpm exec anyl`), which runs on the WebAssembly core.
 
 Formats each file and prints the result. Reads stdin when no argument is given. See [Files](#files) for what the arguments can be.
 
@@ -930,16 +994,17 @@ An argument that matches no file is an error (exit `2`), unless `--no-error-on-u
 
 ## Options
 
-| Option                            | Description                                                                                                                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                         |
-| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                    |
-| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language.                                              |
-| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`. |
-| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                    |
-| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                        |
-| `-h`, `--help`                    | Show help.                                                                                                                                                                          |
-| `-V`, `--version`                 | Show the version.                                                                                                                                                                   |
+| Option                            | Description                                                                                                                                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                                                          |
+| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                                                     |
+| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language.                                                                               |
+| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`.                                  |
+| `--stylesheet-order <ORDER>`      | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`. |
+| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                                                     |
+| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                                                         |
+| `-h`, `--help`                    | Show help.                                                                                                                                                                                                           |
+| `-V`, `--version`                 | Show the version.                                                                                                                                                                                                    |
 
 ## Languages
 
@@ -972,6 +1037,7 @@ anyl --write . "!src/legacy/**"          # a directory, minus a pattern
 anyl --check index.html                   # use in CI
 anyl --profile my-profile.yaml page.html  # custom profile
 anyl --class-order tailwind "src/**/*.vue" # order Tailwind classes
+anyl --stylesheet-order my-order.yaml "src/**/*.scss" # custom stylesheet order
 cat App.vue | anyl --language vue         # stdin
 ```
 
@@ -986,7 +1052,14 @@ url: /annealer/api/javascript.md
 # JavaScript API
 
 ```ts
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from 'annealer';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from 'annealer';
 ```
 
 The package is a WebAssembly build of the Rust core with a TypeScript wrapper. It works in Node.js, in browsers and as a UMD build.
@@ -1004,6 +1077,7 @@ Reorders attributes (HTML, Vue) or declarations (CSS, SCSS, Sass, Less).
 - `options.language`: the input language. Default: `'html'`.
 - `options.profile`: a built-in profile name (`'html'`, `'vue'`) or the YAML text of a profile. Default: the built-in profile for `language`.
 - `options.classOrder`: a built-in class order name (`'tailwind'`, or the experimental, unofficial `'bootstrap'`) or the YAML text of a class order. Orders the classes of static `class` attributes and overrides the profile's `classOrder`. Default: classes keep their order. See [Class order](/annealer/guide/features/class-order.md).
+- `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: `default` for standalone stylesheets, the profile's `stylesheet.order` in markup. See [Stylesheets](/annealer/guide/concepts/stylesheets.md#stylesheet-orders).
 
 Throws an `Error` when the input or the profile is invalid.
 
@@ -1056,6 +1130,14 @@ function builtinClassOrder(name: 'tailwind' | 'bootstrap'): string;
 
 Returns the YAML text of a built-in class order, as a starting point for a custom one.
 
+## `builtinStylesheetOrder(name)`
+
+```ts
+function builtinStylesheetOrder(name: 'default'): string;
+```
+
+Returns the YAML text of a built-in stylesheet order, as a starting point for a custom one.
+
 ## Types
 
 ```ts
@@ -1065,6 +1147,7 @@ type FormatOptions = {
   language?: Language;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
 };
 
 type Meta = {
@@ -1074,6 +1157,113 @@ type Meta = {
 ```
 
 `Language`, `FormatOptions` and `Meta` are also exported as values: the extension-to-language map, the default options, and the build metadata.
+
+
+
+---
+url: /annealer/api/bundler.md
+---
+
+> For AI agents: the complete documentation index is available at /annealer/llms.txt, the full documentation bundle is available at /annealer/llms-full.txt.
+
+# Bundler plugin
+
+`@annealer/unplugin` runs annealer inside your bundler. As Vite or Rsbuild loads an HTML, Vue or stylesheet file, the plugin checks its order and warns when the file would change. With `fix`, it writes the reordered source back to the file instead.
+
+The plugin never changes the code passed on to the rest of the build: it only reads your source files and, with `fix`, rewrites them.
+
+:::warning Work in progress
+Vite and Rsbuild are the supported bundlers. The package also has entries for Rspack, webpack, Rollup and Rolldown, built on [unplugin](https://github.com/unjs/unplugin), but they are not tested yet.
+:::
+
+## Install
+
+```bash
+pnpm add -D @annealer/unplugin
+```
+
+## Vite
+
+```ts title="vite.config.ts"
+import annealer from '@annealer/unplugin/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+## Rsbuild
+
+```ts title="rsbuild.config.ts"
+import annealer from '@annealer/unplugin/rsbuild';
+import { defineConfig } from '@rsbuild/core';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+## What is processed
+
+- Files whose extension annealer supports (`.html`, `.htm`, `.vue`, `.css`, `.scss`, `.sass`, `.less`), except those in `node_modules`. The language comes from the extension.
+- HTML entries that aren't modules: `index.html` on the Vite dev server (a Vite build loads it as a module anyway), and the Rsbuild `html.template` file when it is a single path. Per-entry template functions are not checked.
+- Requests with a query, such as `App.vue?vue&type=style&index=0`, are skipped. They carry only part of a file, and writing them back would destroy it. The whole `.vue` file, `<style>` blocks included, is checked once.
+- Input annealer can't parse is reported as a warning and left alone. It doesn't fail the build.
+
+## Options
+
+```ts
+annealer({
+  fix: false,
+  include: undefined,
+  exclude: /node_modules/,
+  formatOptions: {},
+  overrides: []
+});
+```
+
+| Option          | Default              | Description                                                                                                             |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `fix`           | `false`              | Write the reordered source back to the file. When `false`, files that would change are only reported as warnings.       |
+| `include`       | Supported extensions | Files to process (string globs or regular expressions).                                                                 |
+| `exclude`       | `/node_modules/`     | Files to skip.                                                                                                          |
+| `formatOptions` | `{}`                 | Options for every file: `profile`, `classOrder` and `stylesheetOrder`, as in [`format()`](/annealer/api/javascript.md). |
+| `overrides`     | `[]`                 | Format options for some files only. See [Overrides](#overrides).                                                        |
+
+`formatOptions` takes the [`format()` options](/annealer/api/javascript.md) except `language`, which comes from each file's extension. Vue and HTML files contain `<style>` blocks and `style` attributes, so `stylesheetOrder` applies to them too, not only to standalone stylesheets.
+
+### Overrides
+
+Use `overrides` when directories or file types need different settings. Each entry has:
+
+- `files`: the files it applies to.
+- `exclude` (optional): files to leave out of `files`.
+- `formatOptions`: the options for those files, merged over the base `formatOptions`.
+
+Every entry whose `files` match is applied in order, so **the last matching entry wins**.
+
+```ts
+annealer({
+  formatOptions: { classOrder: 'tailwind' },
+  overrides: [
+    // Bootstrap classes in the legacy pages, except the ones kept as is.
+    { files: /src\/legacy\//, exclude: /keep\//, formatOptions: { classOrder: 'bootstrap' } },
+    // Treat .tpl templates as HTML.
+    { files: /\.tpl$/, formatOptions: { language: 'html' } }
+  ]
+});
+```
+
+`language` can be set only in an override, where `files` limits it. Files an override gives a language are processed even when their extension isn't supported.
+
+## Warnings
+
+Warnings go through the bundler (`[plugin unplugin-annealer] …` in Vite). HTML entries checked outside the module pipeline print `♨️ [annealer] …` instead.
+
+## With formatters
+
+With `fix`, the plugin writes annealer's result while the bundler runs, after your editor or formatter has saved the file. Format-on-save and the plugin can then take turns rewriting the same file, and the formatter's output may need another pass. If that gets in the way, leave `fix` off in the bundler and use [`anyl --write`](/annealer/api/cli.md) in a script that runs before the formatter. See [Using with formatters and linters](/annealer/guide/start/getting-started.md#using-with-formatters-and-linters).
 
 
 
@@ -1114,8 +1304,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip Editor support
@@ -1141,6 +1330,10 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 ¹ Not required with `extends`; the merged profile must have them.
 
 ## `extends`
+
+:::warning Under consideration
+The design of `extends` is not settled. The plan is for annealer to ship presets and for an external rule YAML to override the presets it names; rule YAML will come in two kinds, one for whoever defines rules and one for the project that uses them. The behavior below is provisional and may change.
+:::
 
 Builds a profile on other profiles: a built-in profile name (`html`, `vue`), a path relative to the extending file (CLI only), or a list of them.
 
@@ -1216,14 +1409,12 @@ Patterns are matched against **normalized, lowercased keys**: `foo` for `foo`/`:
 
 See [Stylesheets](/annealer/guide/concepts/stylesheets.md) for details.
 
-| Key                       | Type                                                  | Default                          | Description                                                                                                                                                           |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | Property order. Without it, declarations are not reordered.                                                                                                           |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | How declarations are split into runs that are sorted separately. By default a blank line ends a run; `non-declaration` sorts across blank lines, which stay in place. |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` puts vendor-prefixed declarations first in each run, alphabetically.                                                                                          |
-| `styleAttribute`          | boolean                                               | `false`                          | Also order declarations in static `style` attributes.                                                                                                                 |
+| Key              | Type             | Default   | Description                                                                                                                                                                                                  |
+| ---------------- | ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](/annealer/guide/concepts/stylesheets.md#stylesheet-orders). |
+| `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                        |
 
-Only the order of declarations changes; whitespace, quotes and other formatting are left to a formatter. malva's formatting options are therefore not accepted.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 
@@ -1286,7 +1477,7 @@ Attribute order by meaning
 
 - [🧭 **Semantic attribute order**](/guide/concepts/attribute-order): Attributes are grouped by role (definition, state, supplementary meaning, ARIA, data, events) instead of alphabetically or as typed.
 - [🧩 **Superset of vue/attributes-order**](/guide/concepts/attribute-order): The Vue profile keeps eslint-plugin-vue's default order and adds same-name clustering, ARIA sub-ordering, plain HTML and stylesheets.
-- [🎨 **Stylesheet declaration order**](/guide/concepts/stylesheets): Declarations in CSS, SCSS, Sass and Less are reordered in malva's property order, with vendor-prefixed declarations placed first. Only the order changes.
+- [🎨 **Stylesheet declaration order**](/guide/concepts/stylesheets): Declarations in CSS, SCSS, Sass and Less are grouped by property (border, font, …) from a stylesheet order of their own, keeping source order within each group. Only the order changes.
 - [📄 **Swappable YAML profiles**](/api/profile): Orders and layout rules are data, not code. Profiles are validated by a JSON Schema and reject unknown keys.
 - [🦀 **Rust core, CLI and WebAssembly**](/api/): A pure Rust function with no file I/O, the anyl CLI, and an npm package with a synchronous format() API.
 - [🛑 **Disable directives**](/guide/features/disable-directives): annealer-disable, annealer-enable and annealer-disable-next-line comments keep selected code exactly as written.

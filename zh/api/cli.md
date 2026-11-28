@@ -6,6 +6,8 @@
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
 
+`anyl` 有两种形式，选项相同：Rust 二进制（`cargo install`）和 npm 包 `annealer` 附带的 Node.js 命令（`pnpm exec anyl`），后者运行在 WebAssembly 核心上。
+
 格式化每个文件并输出结果。未指定参数时从标准输入读取。参数的写法参见[文件](#files)。
 
 ## 文件 \{#files}
@@ -27,16 +29,17 @@ glob 由 `anyl` 自身展开，因此在任何 shell 和 package.json scripts �
 
 ## 选项
 
-| 选项                                | 说明                                                                                        |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | 直接覆盖文件。不能与 `--check` 同时使用。                                                                |
-| `-c`, `--check`                   | 输出会被修改的文件路径；只要有一个文件会被修改，就以状态码 1 退出。                                                       |
-| `-p`, `--profile <PROFILE>`       | 内置配置文件名（`html`、`vue`）或配置文件 YAML 的路径。默认使用与各文件语言对应的内置配置文件。                                  |
-| `--class-order <CLASS_ORDER>`     | 对静态 `class` 属性中的类排序：内置类顺序名（`tailwind`、`bootstrap`）或类顺序 YAML 文件的路径。会覆盖配置文件中的 `classOrder`。 |
-| `-l`, `--language <LANGUAGE>`     | 标准输入的语言：`html`（默认）、`vue`、`css`、`scss`、`sass`、`less`。                                      |
-| `--no-error-on-unmatched-pattern` | 参数不匹配任何文件时不报错。                                                                            |
-| `-h`, `--help`                    | 显示帮助。                                                                                     |
-| `-V`, `--version`                 | 显示版本。                                                                                     |
+| 选项                                | 说明                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `-w`, `--write`                   | 直接覆盖文件。不能与 `--check` 同时使用。                                                                           |
+| `-c`, `--check`                   | 输出会被修改的文件路径；只要有一个文件会被修改，就以状态码 1 退出。                                                                  |
+| `-p`, `--profile <PROFILE>`       | 内置配置文件名（`html`、`vue`）或配置文件 YAML 的路径。默认使用与各文件语言对应的内置配置文件。                                             |
+| `--class-order <CLASS_ORDER>`     | 对静态 `class` 属性中的类排序：内置类顺序名（`tailwind`、`bootstrap`）或类顺序 YAML 文件的路径。会覆盖配置文件中的 `classOrder`。            |
+| `--stylesheet-order <ORDER>`      | 样式表声明的顺序（独立样式表、`<style>`、`style`）：内置样式表顺序名（`default`）或样式表顺序 YAML 文件的路径。会覆盖配置文件中的 `stylesheet.order`。 |
+| `-l`, `--language <LANGUAGE>`     | 标准输入的语言：`html`（默认）、`vue`、`css`、`scss`、`sass`、`less`。                                                 |
+| `--no-error-on-unmatched-pattern` | 参数不匹配任何文件时不报错。                                                                                       |
+| `-h`, `--help`                    | 显示帮助。                                                                                                |
+| `-V`, `--version`                 | 显示版本。                                                                                                |
 
 ## 语言
 
@@ -69,5 +72,6 @@ anyl --write . "!src/legacy/**"          # 目录中排除某个模式
 anyl --check index.html                   # 在 CI 中使用
 anyl --profile my-profile.yaml page.html  # 自定义配置文件
 anyl --class-order tailwind "src/**/*.vue" # 对 Tailwind 类排序
+anyl --stylesheet-order my-order.yaml "src/**/*.scss" # 自定义样式表顺序
 cat App.vue | anyl --language vue         # 标准输入
 ```

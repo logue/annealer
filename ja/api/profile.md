@@ -31,8 +31,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip エディター支援
@@ -58,6 +57,10 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 ¹ `extends` があるときは省略できます。マージ後のプロファイルには必要です。
 
 ## `extends` \{#extends}
+
+:::warning 検討中
+`extends` の仕様は確定していません。annealer がプリセットを用意し、外部のルール YAML がそこに記載されたプリセットを上書きしていく構成を検討しています。ルール YAML には、ルールを定義する側のものと、プロジェクトで使う側のものの 2 種類があります。以下の挙動は暫定のもので、変更される可能性があります。
+:::
 
 ほかのプロファイルを土台にします。組み込みプロファイルの名前（`html`、`vue`）、継承する側のファイルからの相対パス（CLI のみ）、またはそれらのリストを指定します。
 
@@ -133,14 +136,12 @@ JavaScript API にはファイルシステムがないため、`extends` には�
 
 詳しくは[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md)を参照してください。
 
-| キー                        | 型                                                     | 既定                               | 説明                                                                            |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | プロパティの順序。指定しなければ宣言を並べ替えません。                                                   |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 宣言を、個別にソートする区間にどう分けるか。既定では空行で区間を区切る。`non-declaration` は空行をまたいでソートし、空行はその位置に残る |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` にすると、ベンダープレフィックス付きの宣言を各区間の先頭にアルファベット順で置く                              |
-| `styleAttribute`          | 真偽値                                                   | `false`                          | 静的な `style` 属性内の宣言も並べ替える                                                      |
+| キー               | 型             | 既定        | 説明                                                                                                                                                       |
+| ---------------- | ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `styleAttribute` | 真偽値           | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                 |
 
-変わるのは宣言の順序だけで、空白や引用符などの整形はフォーマッターに任せます。そのため malva の整形オプションは受け付けません。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
 ## `classOrder`
 

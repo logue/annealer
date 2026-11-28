@@ -17,7 +17,7 @@ annealer は、HTML と Vue テンプレートの属性を意味に基づいて�
 ```
 
 :::warning 開発中
-annealer は開発中です。npm パッケージは未公開で、プロファイル形式も安定版として宣言するまでは変更される可能性があります。
+annealer は開発中です。プロファイル形式は、安定版として宣言するまでは変更される可能性があります。
 :::
 
 ## 属性順が重要な理由
@@ -52,7 +52,7 @@ Vue.js スタイルガイドはすでに属性の優先順位を定めており�
 - **同名クラスタリング**: 同じ属性の静的形式とバインド形式をまとめます（`class` の隣に `:class`）。
 - **ARIA の細分化**: WAI-ARIA のプロパティ／ステートの区別に従い、role → 名前 → 説明 → プロパティ → ステートの順に並べます。
 - **素の HTML への対応**: Vue テンプレートを使わないプロジェクトにも使えます。
-- **スタイルシートの宣言順**: [malva](https://github.com/g-plane/malva) のプロパティ順を使います。
+- **スタイルシートの宣言順**: [スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)に従ってプロパティごとにまとめます。
 
 annealer は `vue/attributes-order` と競合するものではなく、その設計を引き継いで拡張したものです。ESLint を rslint や oxlint に置き換えるチームにとっては、この機能を引き続き使うための後継になります。
 
@@ -68,14 +68,14 @@ Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML
 | oxfmt                             | 設計上、テンプレートのマークアップを扱えない。                                                               |
 | markup_fmt                        | Vue/Svelte/Astro のテンプレートを整形できるが、属性を並べ替えるオプションはない。                                     |
 
-CSS のプロパティ順だけは例外で、malva がすでに設定可能な `declarationOrder` を持っているため、annealer はその順序を使います。**annealer が新たに提供するのは、意味に基づく属性のグループ化です。それ以外をゼロから作る必要はありません。**
+**annealer が新たに提供するのは、意味に基づく属性のグループ化と、スタイルシートの宣言のプロパティごとのグループ化です。並べ替えで意味が変わりうるところでは、書かれた順序を保ちます。**
 
 ## 対象範囲
 
 - HTML と Vue 3 SFC の `<template>` ブロックにおける属性の並べ替え
 - 属性名の正規化: `v-bind:` → `:`、`v-on:` → `@`、コンポーネントの props の camelCase → kebab-case
 - 複数行タグのレイアウト規則（`vue/html-closing-bracket-newline`、`vue/max-attributes-per-line`（複数行）、`vue/html-self-closing`、`vue/multiline-html-element-content-newline` 相当）
-- `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（malva のプロパティ順。変わるのは順序だけで、整形はフォーマッターに任せる）
+- `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（プロパティのグループごと。変わるのは順序だけで、整形はフォーマッターに任せる）
 - 静的な `style` 属性内の宣言順（オプトイン）
 - マークアップとスタイルシートのコメントによる[無効化ディレクティブ](/annealer/ja/guide/features/disable-directives.md)
 - 予定: 静的な `class` 属性の[値の並べ替え](/annealer/ja/guide/design/value-ordering.md)と[ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)
@@ -103,15 +103,23 @@ url: /annealer/ja/guide/start/getting-started.md
 
 # 使い方
 
-annealer には、同じ Rust コアを使う 3 つの入口があります。
+annealer には、同じ Rust コアを使う 4 つの入口があります。
 
 - **`anyl`**: コマンドラインツール
 - **`annealer`（npm）**: WebAssembly を使う JavaScript API
+- **`@annealer/unplugin`（npm）**: バンドラーがファイルを読み込むときに検査・修正する Vite・Rsbuild 用プラグイン
 - **`annealer`（Rust クレート）**: 純粋関数 `format()`
 
 ## CLI
 
-リポジトリから CLI をビルドします（npm パッケージとクレートは未公開です）。
+npm パッケージには、Node.js 版の `anyl` が含まれています。
+
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+ネイティブ版の CLI をリポジトリからビルドすることもできます。
 
 ```bash
 cargo install --path crates/annealer
@@ -141,6 +149,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` は同期関数です。WebAssembly バイナリはパッケージに埋め込まれているため、ローダーやバンドラーの設定は不要です。[JavaScript API](/annealer/ja/api/javascript.md) を参照してください。
+
+## バンドラープラグイン \{#bundler-plugin}
+
+```ts
+// vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+`fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](/annealer/ja/api/bundler.md)を参照してください。
 
 ## 例
 
@@ -254,7 +275,7 @@ Prettier と Rslint で、対象を `src/` に絞る場合:
 - 段階は上の例のように名前で明示してください。`run-s format:*` でも動きますが、一致したスクリプトを package.json に書かれた順に実行するため、編集の際に順序が崩れやすくなります。
 - package.json ではグロブパターンをクォートし（`\"src/**/*.vue\"`）、`anyl` 自身に展開させてください。ディレクトリ、グロブ、除外、無視ファイルについては[ファイル](/annealer/ja/api/cli.md#files)を参照してください。
 - CI では `check` を実行します。どれか 1 つのツールが変更を加えそうな時点で失敗します。
-- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](/annealer/ja/guide/features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、プロファイルに `stylesheet.declarationOrder` があるなら CSS プロパティ順のルールが該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。
+- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](/annealer/ja/guide/features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、annealer はスタイルシートの宣言も並べるので CSS プロパティ順のルール（`stylelint-order` など）も該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。
 
 
 
@@ -396,61 +417,103 @@ url: /annealer/ja/guide/concepts/stylesheets.md
 
 # スタイルシート
 
-annealer は CSS プロパティの順序を自前で定義せず、[malva](https://github.com/g-plane/malva) の `declarationOrder` の順序を使います。プロファイルの `stylesheet` セクションでこれを制御します。
+スタイルシートの宣言は、属性と同じく **プロパティのグループ** で並べます。`border`（`border`、`border-*`、`outline` など）や `font`（`font`、`font-*`、`line-height` など）といったグループを出力順に並べたものです。
 
-**変わるのは順序だけです。** 宣言は書かれたとおりのまま移動します。空白・インデント・引用符・色の大文字小文字・数値・コメント・空行には手を加えません。整形は Prettier や Oxfmt などのフォーマッターの役割です。malva 自体はフォーマッターですが、annealer はプロパティ名の並び順を求めるためだけに使い、malva の出力は使いません。
-
-対象:
-
-- HTML と Vue の `<style>` ブロック（`<style lang="scss">`、`lang="less"`、`lang="sass"` を含む）
-- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイル
-
-プロファイルに `stylesheet` セクションがなければ、スタイルシートには手を加えません。
-
-## 宣言順
-
-どちらの組み込みプロファイルも次の設定です。
-
-```yaml
-stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
-```
-
-- `declarationOrder`: `smacss`（重要でレイアウトの流れに影響するプロパティが先）、`concentric`（ボックスモデルの外側から内側へ）、`alphabetical` のいずれか
-- `declarationOrderGroupBy`: 宣言を、個別にソートする区間にどう分けるか。`non-declaration-and-empty-line`（既定。空行でも区間を区切る）または `non-declaration`（空行をまたいでソートし、空行はその位置に残る）
-
-宣言は、他の文（ネストしたルール、`@include`、Less のミックスイン呼び出しなど）やコメントをまたいで移動しません。そのため、コメントとそれが見出しになっている宣言のまとまりは崩れません。[無効化ディレクティブ](/annealer/ja/guide/features/disable-directives.md)の対象になっている宣言や、ネストしたブロックを持つ宣言（Sass のネストしたプロパティ）もその位置に留まり、区間を区切ります。
+**既定では、グループでまとめるだけでソートはしません。** 属性のグループ（HTML・Vue ではグループ内ソートが有効）との違いは、既定で **グループ内では宣言をソートしない** ことです。宣言は書かれた順序のままです。グループ内で順序を入れ替えると意味が変わることがあるためです（`border-color` の後の `border: 0` は色をリセットしますが、逆にすると変わります）。そのため個々のグループに `sort` はありません。それでもグループ内をソートしたい場合は、スタイルシート順序で `declarationOrder`（malva の `smacss`、`concentric`、`alphabetical`）を指定します。
 
 ```css
-/* 入力 */
-body {
-  color: #222;
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  display: flex;
+/* 変更前 */
+a {
+  font-weight: bold;
+  color: red;
+  border-color: blue;
+  font-size: 1px;
+  border: 0;
 }
+/* 変更後（組み込みの `default` 順序） */
+a {
+  border-color: blue;
+  border: 0;
+  font-weight: bold;
+  font-size: 1px;
+  color: red;
+}
+```
 
-/* 出力（smacss） */
-body {
-  display: flex;
+**変わるのは順序だけです。** 宣言は書かれたとおりのまま移動します。空白・インデント・引用符・色の大文字小文字・数値・コメント・空行には手を加えません。整形は Prettier や Oxfmt などのフォーマッターの役割です。
+
+## スタイルシート順序 \{#stylesheet-orders}
+
+グループは **スタイルシート順序** という独立した YAML ファイルに定義します。属性のプロファイルとは別のファイルです（[クラス順序](/annealer/ja/guide/features/class-order.md) と同じ扱い）。1 つのスタイルシート順序を、スタイルシートが現れるすべての場所で使います。
+
+- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイルは、スタイルシート順序を直接使います。`html` や `vue` のプロファイルには依存しません。
+- HTML と Vue の `<style>` ブロック（`lang="scss"`、`"less"`、`"sass"` を含む）と、オプトインの `style` 属性では、属性プロファイルの `stylesheet.order` に指定された順序を使います。
+
+組み込みのスタイルシート順序は `default`（`crates/annealer/stylesheet-orders/default.yaml`）の 1 つです。別の順序は `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）で指定します。これはプロファイルの `stylesheet.order` より優先されます。
+
+```yaml
+# yaml-language-server: $schema=../schema/stylesheet-order.schema.json
+schemaVersion: 1
+name: default
+vendorPrefix: start
+groups:
+  - name: custom-properties
+    match: [--*]
+  - name: positioning
+    match: [position, inset, inset-*, top, right, bottom, left, z-index, float, clear]
+  # display, flex-grid, sizing, margin, padding, overflow, border,
+  # background, font, text, other (fallback), effects, motion
+```
+
+| キー                 | 型                                                     | 既定値                              | 説明                                                             |
+| ------------------ | ----------------------------------------------------- | -------------------------------- | -------------------------------------------------------------- |
+| `schemaVersion`    | `1`                                                   | –                                | 形式のバージョン。必須                                                    |
+| `name`             | 文字列                                                   | –                                | 名前。必須                                                          |
+| `description`      | 文字列                                                   | –                                | 説明                                                             |
+| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | ベンダープレフィックス付き宣言の配置。[後述](#vendor-prefixes-vendorprefix-start)   |
+| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | まとめて並べる宣言の区間を何で区切るか。既定では空行でも区切る。`non-declaration` は空行をまたいで並べる  |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | –（無効）                            | グループ内を malva の順序でソートする。既定では無効で、グループ内は書かれた順序のまま                 |
+| `groups`           | グループの配列                                               | –                                | 出力順のプロパティグループ（`name`、`match`、`fallback`）。fallback はちょうど 1 つ。必須 |
+
+パターンは **小文字にしてベンダープレフィックスを除いたプロパティ名** と照合します。完全一致か `prefix*` を使い、完全一致はどの接頭辞よりも優先され、接頭辞同士では長いほうが優先されます。どれにも当たらないプロパティは fallback グループに入ります。
+
+JSON Schema は `crates/annealer/schema/stylesheet-order.schema.json` にあります。
+
+## 動くもの・動かないもの
+
+動くのは、プロパティ名がそのまま書かれた宣言だけです。それも、連続した宣言の **区間** の中でしか動きません。次のものはその位置に残り、前後の区間を区切ります（どの構文でも同じです）。
+
+- コメントと空行（`runBoundary: non-declaration` のときは空行を除く）
+- ネストしたルールとアットルール（`&:hover { … }`、`@media`）
+- SCSS / Sass の変数（`$x: 1px`）と Less の変数（`@x: 1px`）
+- `@include`、`@extend`、Sass の `+mixin`、Less の mixin 呼び出し（`.mixin();`）
+- Sass のネストしたプロパティ（`font: { family: x; }`）
+- 補間で組み立てた名前（`#{$side}-top`、`@{side}-top`）
+- [無効化ディレクティブ](/annealer/ja/guide/features/disable-directives.md) の対象になった宣言
+
+そのため、コメントとそれが見出しになっている宣言のまとまりは崩れず、位置に意味のある文をまたいで宣言が動くこともありません。
+
+```scss
+.a {
+  color: red;
+  $x: 1px; // 区間の区切り: `color` は上に残る
+  font-size: $x;
+  display: block; // ← `font-size` の前に移動
+  @include m; // 区間の区切り
   margin: 0;
-  color: #222;
-  font-family: system-ui, sans-serif;
+  position: relative; // ← `margin` の前に移動
 }
 ```
 
 ## ベンダープレフィックス: `vendorPrefix: start` \{#vendor-prefixes-vendorprefix-start}
 
-ベンダープレフィックス付きの宣言（`-webkit-…`、`-moz-…`）は、標準プロパティとは別のものとして扱います。これらは方言であり、標準化されなかったものも多くあります。`start` を指定すると、同じ区間の他の宣言より**前**に、プロパティごとのグループ化をせず単純なアルファベット順で置きます。
+ベンダープレフィックス付きの宣言（`-webkit-…`、`-moz-…`）は標準プロパティとは別物として扱います。方言であり、標準化されなかったものも多いからです。`start` にすると、同じ区間のほかの宣言より **前** に、プロパティによるグループ分けをせず単純なアルファベット順で置きます。`alongside` では、プレフィックスなしのプロパティと同じグループに、書かれた順序のまま入ります。
 
 `end` ではなく `start` にした理由: プレフィックス付きのプロパティは標準プロパティの別名であることが多く、後に書いた宣言が勝ちます。プレフィックス付きを最後に置くと、方言が標準の値を上書きしてしまうおそれがあります（例: 値を 2 つ取る `-webkit-border-radius`）。`start` なら Autoprefixer の出力と同じく、標準プロパティが最後になります。
 
-malva にはこのオプションがありません（プレフィックスを除いた名前でソートします）。そのため annealer が同じ区間の中でプレフィックス付きの宣言を移動します。このオプションは `declarationOrder` を設定したときだけ有効です。`alongside`（未指定時の既定）は malva の順序のままです。
-
 ## 静的な `style` 属性（オプトイン） \{#static-style-attributes-opt-in}
 
-`stylesheet.styleAttribute: true` にすると、静的な `style` 属性内の宣言も並べ替えます。どちらの組み込みプロファイルでも無効です。
+属性プロファイルで `stylesheet.styleAttribute: true` にすると、静的な `style` 属性内の宣言も並べ替えます。どちらの組み込みプロファイルでも無効です。
 
 - 宣言は書かれたとおりのまま移動します。空白や末尾の `;` の有無は変わりません。
 - バインドされた `:style` には一切手を加えません。
@@ -705,7 +768,7 @@ url: /annealer/ja/guide/features/disable-directives.md
 
 ## 実装メモ（スタイルシート）
 
-対象の宣言はその位置に留まり、前後でソートされる宣言の区間を区切るため、それをまたいで移動するものはありません。対象のルールは、ネストしたブロックも含めて書かれたとおりに残します。malva 独自の無視コメント（`malva-ignore`）は `: 理由` の形式を受け付けないため使いません。
+対象の宣言はその位置に留まり、前後でソートされる宣言の区間を区切るため、それをまたいで移動するものはありません。対象のルールは、ネストしたブロックも含めて書かれたとおりに残します。
 
 
 
@@ -836,7 +899,7 @@ url: /annealer/ja/guide/design/decisions.md
 annealer（コア）  純粋関数: format(input: &str, config: &Config)
                     -> Result<String, FormatError>
                   ファイル I/O なし。wasm32-unknown-unknown 向けにビルド可能。
-                  CSS/SCSS/Sass/Less の宣言順には malva のプロパティ順を使用。
+                  CSS/SCSS/Sass/Less は raffia で解析。
 
 anyl（CLI）       ファイル I/O と引数解析を担当し、コアを呼び出す。
 
@@ -846,8 +909,8 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 - **クレートは 1 つ。** 現時点ではコアと CLI を 1 つのクレート（`crates/annealer`）に置きます。早すぎる抽象化を避けるため、実際に必要になった時点でワークスペースに分割します。CLI が使う `clap` は既定の `cli` フィーチャーの裏にあるため、`--no-default-features` でライブラリを WebAssembly 向けにビルドできます。
 - **プロファイルはコードではなく YAML。** HTML、Vue、今後のプロファイルはすべてデータです。プロファイル形式は Rust の関数シグネチャと同じく公開 API なので、各プロファイルに `schemaVersion` を持たせます。
 - **厳格な検証。** 未知のキーはプロファイルの解析時にエラーになり、タイプミスにすぐ気付けます。エディター支援のために JSON Schema（draft-07）を用意しています。draft-07 で表現できない 2 つの規則（フォールバックグループがちょうど 1 つ、グループ名が一意）はローダーでのみ検査します。
-- **malva のバージョン指定は緩く**（`0.16`）。他のプロジェクトで採っているライブラリ依存の方針に合わせています。
-- **変わるのは順序だけ。** annealer は malva にプロパティ名の並び順を問い合わせ、宣言を書かれたとおりのまま移動します。malva が出力したテキストは使いません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
+- **スタイルシート順序は独立したプロファイル。** 属性のプロファイルとは別にすることで、単体のスタイルシートと HTML・Vue の `<style>` ブロックが 1 つの定義を共有します。
+- **変わるのは順序だけ。** annealer は宣言を書かれたとおりのまま、グループ単位で移動します。グループ内では意味が変わりうるため並べ替えません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
 - **npm パッケージは WebAssembly バイナリを埋め込みます。** 別の `.wasm` ファイルを同梱せず、base64 で埋め込みます。圧縮前のサイズが約 33% 増える代わりに、`format()` が同期関数になり、バンドラーやローダーの設定も不要になります。
 
 ## 実装中の判断
@@ -865,11 +928,9 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 
 - **`v-model` と通常の `value`**: クラスタにしません。キー `v-model` は `value` と異なります。
 - **プロファイルの厳格さ**: 未知のキーは解析時にエラーになります。
-- **malva のバージョン**: 緩い範囲指定 `0.16`。
 
 ## 残っている項目
 
-- malva が raffia 0.13 に上がったら追従する（malva 0.16 はまだ raffia 0.12 を使用）。
 - Svelte プロファイル
 - 静的な `class` 属性の[値の並べ替え](/annealer/ja/guide/design/value-ordering.md)（Tailwind の近似順、Bootstrap への提案）
 - [ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)、プロファイルの合成（`extends`）、タグ・コンポーネント単位の上書き
@@ -887,11 +948,12 @@ url: /annealer/ja/api/index.md
 
 annealer は 1 つの Rust コアを、いくつかの方法で呼び出せます。
 
-| 入口              | 用途                                      | リファレンス                                           |
-| --------------- | --------------------------------------- | ------------------------------------------------ |
-| `anyl`          | コマンドラインや CI でのファイル整形                    | [CLI](/annealer/ja/api/cli.md)                   |
-| `annealer`（npm） | WebAssembly 経由で Node.js、ブラウザー、バンドラーから利用 | [JavaScript API](/annealer/ja/api/javascript.md) |
-| プロファイル YAML     | 属性順、レイアウト、スタイルシートのオプションのカスタマイズ          | [プロファイルリファレンス](/annealer/ja/api/profile.md)      |
+| 入口                        | 用途                                      | リファレンス                                           |
+| ------------------------- | --------------------------------------- | ------------------------------------------------ |
+| `anyl`                    | コマンドラインや CI でのファイル整形                    | [CLI](/annealer/ja/api/cli.md)                   |
+| `annealer`（npm）           | WebAssembly 経由で Node.js、ブラウザー、バンドラーから利用 | [JavaScript API](/annealer/ja/api/javascript.md) |
+| `@annealer/unplugin`（npm） | Vite や Rsbuild が読み込むファイルの検査・修正          | [バンドラープラグイン](/annealer/ja/api/bundler.md)        |
+| プロファイル YAML               | 属性順、レイアウト、スタイルシートのオプションのカスタマイズ          | [プロファイルリファレンス](/annealer/ja/api/profile.md)      |
 
 Rust の関数 `annealer::format(input, &Config)` は純粋関数で、ファイル I/O を行いません。そのため同じコアが CLI でも WebAssembly でも動きます。
 
@@ -908,6 +970,8 @@ url: /annealer/ja/api/cli.md
 ```text
 anyl [OPTIONS] [FILE/DIR/GLOB]...
 ```
+
+`anyl` には同じオプションを持つ 2 つの形態があります。Rust のバイナリ（`cargo install`）と、npm パッケージ `annealer` に含まれる Node.js 版のコマンド（`pnpm exec anyl`）です。Node.js 版は WebAssembly のコアで動きます。
 
 各ファイルを整形して結果を出力します。引数がなければ標準入力を読みます。引数に指定できるものは[ファイル](#files)を参照してください。
 
@@ -930,16 +994,17 @@ anyl [OPTIONS] [FILE/DIR/GLOB]...
 
 ## オプション
 
-| オプション                             | 説明                                                                                                                |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | ファイルをその場で上書きします。`--check` とは併用できません。                                                                              |
-| `-c`, `--check`                   | 変更が必要なファイルのパスを出力し、1 つでもあれば終了コード 1 で終了します。                                                                         |
-| `-p`, `--profile <PROFILE>`       | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。                                     |
-| `--class-order <CLASS_ORDER>`     | 静的な `class` 属性のクラスを並べ替えます。組み込みのクラス順の名前（`tailwind`、`bootstrap`）またはクラス順 YAML ファイルのパス。プロファイルの `classOrder` より優先されます。 |
-| `-l`, `--language <LANGUAGE>`     | 標準入力の言語: `html`（既定）、`vue`、`css`、`scss`、`sass`、`less`                                                              |
-| `--no-error-on-unmatched-pattern` | どのファイルにも一致しない引数があってもエラーにしない                                                                                       |
-| `-h`, `--help`                    | ヘルプを表示します。                                                                                                        |
-| `-V`, `--version`                 | バージョンを表示します。                                                                                                      |
+| オプション                             | 説明                                                                                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `-w`, `--write`                   | ファイルをその場で上書きします。`--check` とは併用できません。                                                                                                   |
+| `-c`, `--check`                   | 変更が必要なファイルのパスを出力し、1 つでもあれば終了コード 1 で終了します。                                                                                              |
+| `-p`, `--profile <PROFILE>`       | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。                                                          |
+| `--class-order <CLASS_ORDER>`     | 静的な `class` 属性のクラスを並べ替えます。組み込みのクラス順の名前（`tailwind`、`bootstrap`）またはクラス順 YAML ファイルのパス。プロファイルの `classOrder` より優先されます。                      |
+| `--stylesheet-order <ORDER>`      | スタイルシートの宣言の順序（単体のスタイルシート、`<style>`、`style`）。組み込みのスタイルシート順序の名前（`default`）またはスタイルシート順序 YAML ファイルのパス。プロファイルの `stylesheet.order` より優先されます。 |
+| `-l`, `--language <LANGUAGE>`     | 標準入力の言語: `html`（既定）、`vue`、`css`、`scss`、`sass`、`less`                                                                                   |
+| `--no-error-on-unmatched-pattern` | どのファイルにも一致しない引数があってもエラーにしない                                                                                                            |
+| `-h`, `--help`                    | ヘルプを表示します。                                                                                                                             |
+| `-V`, `--version`                 | バージョンを表示します。                                                                                                                           |
 
 ## 言語
 
@@ -972,6 +1037,7 @@ anyl --write . "!src/legacy/**"          # ディレクトリからパターン�
 anyl --check index.html                   # CI で使う
 anyl --profile my-profile.yaml page.html  # 独自プロファイル
 anyl --class-order tailwind "src/**/*.vue" # Tailwind のクラスを並べ替える
+anyl --stylesheet-order my-order.yaml "src/**/*.scss" # 独自のスタイルシート順序
 cat App.vue | anyl --language vue         # 標準入力
 ```
 
@@ -986,7 +1052,14 @@ url: /annealer/ja/api/javascript.md
 # JavaScript API
 
 ```ts
-import { builtinClassOrder, builtinProfile, format, init, languageFromPath } from 'annealer';
+import {
+  builtinClassOrder,
+  builtinProfile,
+  builtinStylesheetOrder,
+  format,
+  init,
+  languageFromPath
+} from 'annealer';
 ```
 
 このパッケージは Rust コアの WebAssembly ビルドと TypeScript ラッパーです。Node.js、ブラウザー、UMD ビルドで動きます。
@@ -1004,6 +1077,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`: 入力の言語。既定は `'html'`。
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
+- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
 
 入力やプロファイルが不正な場合は `Error` を投げます。
 
@@ -1056,6 +1130,14 @@ function builtinClassOrder(name: 'tailwind' | 'bootstrap'): string;
 
 組み込みのクラス順の YAML テキストを返します。独自のクラス順の出発点として使えます。
 
+## `builtinStylesheetOrder(name)`
+
+```ts
+function builtinStylesheetOrder(name: 'default'): string;
+```
+
+組み込みのスタイルシート順序の YAML テキストを返します。独自のスタイルシート順序の出発点として使えます。
+
 ## 型
 
 ```ts
@@ -1065,6 +1147,7 @@ type FormatOptions = {
   language?: Language;
   profile?: string;
   classOrder?: string;
+  stylesheetOrder?: string;
 };
 
 type Meta = {
@@ -1074,6 +1157,119 @@ type Meta = {
 ```
 
 `Language`、`FormatOptions`、`Meta` は値としてもエクスポートされます。それぞれ拡張子と言語の対応表、既定のオプション、ビルド情報です。
+
+
+
+---
+url: /annealer/ja/api/bundler.md
+---
+
+> For AI agents: the complete documentation index is available at /annealer/ja/llms.txt, the full documentation bundle is available at /annealer/ja/llms-full.txt.
+
+***
+
+title: バンドラープラグイン
+description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。
+------------------------------------------------------------------------------
+
+# バンドラープラグイン
+
+`@annealer/unplugin` は、バンドラーの中で annealer を実行します。Vite や Rsbuild が HTML、Vue、スタイルシートのファイルを読み込むと、プラグインがその順序を検査し、並べ替えが必要なら警告を出します。`fix` を有効にすると、警告の代わりに並べ替えた内容をファイルに書き戻します。
+
+ビルドの後続に渡すコードは変更しません。ソースファイルを読むだけで、書き換えるのは `fix` を有効にしたときだけです。
+
+:::warning 開発中
+対応しているバンドラーは Vite と Rsbuild です。[unplugin](https://github.com/unjs/unplugin) を使っているため Rspack、webpack、Rollup、Rolldown 用のエントリもありますが、まだテストしていません。
+:::
+
+## インストール
+
+```bash
+pnpm add -D @annealer/unplugin
+```
+
+## Vite
+
+```ts title="vite.config.ts"
+import annealer from '@annealer/unplugin/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+## Rsbuild
+
+```ts title="rsbuild.config.ts"
+import annealer from '@annealer/unplugin/rsbuild';
+import { defineConfig } from '@rsbuild/core';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+## 処理の対象
+
+- annealer が対応する拡張子（`.html`、`.htm`、`.vue`、`.css`、`.scss`、`.sass`、`.less`）のファイル。`node_modules` 内は除きます。言語は拡張子から判定します。
+- モジュールとして読み込まれない HTML。Vite の dev サーバーでの `index.html`（Vite のビルドではモジュールとして読み込まれます）と、Rsbuild の `html.template` に 1 つのパスを指定した場合のファイルです。エントリごとの関数で指定したテンプレートは検査しません。
+- `App.vue?vue&type=style&index=0` のようなクエリ付きのリクエストは処理しません。ファイルの一部しか含まないため、書き戻すとファイルが壊れます。`.vue` ファイルは `<style>` ブロックも含めて、ファイル全体を 1 回検査します。
+- annealer が解析できない入力は警告を出してそのままにします。ビルドは止めません。
+
+## オプション
+
+```ts
+annealer({
+  fix: false,
+  include: undefined,
+  exclude: /node_modules/,
+  formatOptions: {},
+  overrides: []
+});
+```
+
+| オプション           | 既定値              | 説明                                                                                                            |
+| --------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `fix`           | `false`          | 並べ替えた内容をファイルに書き戻します。`false` のときは、変更が必要なファイルを警告で知らせるだけです。                                                      |
+| `include`       | 対応する拡張子          | 処理するファイル（文字列のグロブまたは正規表現）。                                                                                     |
+| `exclude`       | `/node_modules/` | 処理しないファイル。                                                                                                    |
+| `formatOptions` | `{}`             | 全ファイルに適用するオプション。[`format()`](/annealer/ja/api/javascript.md) と同じ `profile`、`classOrder`、`stylesheetOrder` です。 |
+| `overrides`     | `[]`             | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。                                                           |
+
+`formatOptions` には [`format()` のオプション](/annealer/ja/api/javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
+
+### オーバーライド \{#overrides}
+
+ディレクトリやファイルの種類によって設定を変えたいときは `overrides` を使います。各エントリには次を指定します。
+
+- `files`: 適用するファイル。
+- `exclude`（省略可）: `files` から除くファイル。
+- `formatOptions`: そのファイルに使うオプション。基本の `formatOptions` に上書きで重ねます。
+
+`files` に一致したエントリを順に重ねていくので、**最後に一致したエントリが有効**です。
+
+```ts
+annealer({
+  formatOptions: { classOrder: 'tailwind' },
+  overrides: [
+    // legacy 配下は Bootstrap のクラス順。ただし keep 配下はそのまま。
+    { files: /src\/legacy\//, exclude: /keep\//, formatOptions: { classOrder: 'bootstrap' } },
+    // .tpl テンプレートを HTML として扱う。
+    { files: /\.tpl$/, formatOptions: { language: 'html' } }
+  ]
+});
+```
+
+`language` は、`files` で範囲を絞れるオーバーライドの中でだけ指定できます。オーバーライドで言語を指定したファイルは、対応していない拡張子でも処理されます。
+
+## 警告
+
+警告はバンドラー経由で表示されます（Vite では `[plugin unplugin-annealer] …`）。モジュールの処理を通らない HTML の警告は `♨️ [annealer] …` で表示されます。
+
+## フォーマッターとの併用
+
+`fix` を有効にすると、エディターやフォーマッターがファイルを保存したあと、バンドラーの実行中にプラグインが annealer の結果を書き込みます。そのため、保存時の自動整形とプラグインが同じファイルを交互に書き換えたり、フォーマッターをもう一度かける必要が出たりすることがあります。困る場合は、バンドラーでは `fix` を無効にし、フォーマッターより前に実行するスクリプトで [`anyl --write`](/annealer/ja/api/cli.md) を使ってください。[フォーマッター・リンターとの併用](/annealer/ja/guide/start/getting-started.md#with-formatters-and-linters)を参照してください。
 
 
 
@@ -1114,8 +1310,7 @@ groups:
     match: [on*]
 
 stylesheet:
-  declarationOrder: smacss
-  vendorPrefix: start
+  order: default
 ```
 
 :::tip エディター支援
@@ -1141,6 +1336,10 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 ¹ `extends` があるときは省略できます。マージ後のプロファイルには必要です。
 
 ## `extends` \{#extends}
+
+:::warning 検討中
+`extends` の仕様は確定していません。annealer がプリセットを用意し、外部のルール YAML がそこに記載されたプリセットを上書きしていく構成を検討しています。ルール YAML には、ルールを定義する側のものと、プロジェクトで使う側のものの 2 種類があります。以下の挙動は暫定のもので、変更される可能性があります。
+:::
 
 ほかのプロファイルを土台にします。組み込みプロファイルの名前（`html`、`vue`）、継承する側のファイルからの相対パス（CLI のみ）、またはそれらのリストを指定します。
 
@@ -1216,14 +1415,12 @@ JavaScript API にはファイルシステムがないため、`extends` には�
 
 詳しくは[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md)を参照してください。
 
-| キー                        | 型                                                     | 既定                               | 説明                                                                            |
-| ------------------------- | ----------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `declarationOrder`        | `smacss` \| `concentric` \| `alphabetical`            | –                                | プロパティの順序。指定しなければ宣言を並べ替えません。                                                   |
-| `declarationOrderGroupBy` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 宣言を、個別にソートする区間にどう分けるか。既定では空行で区間を区切る。`non-declaration` は空行をまたいでソートし、空行はその位置に残る |
-| `vendorPrefix`            | `alongside` \| `start`                                | `alongside`                      | `start` にすると、ベンダープレフィックス付きの宣言を各区間の先頭にアルファベット順で置く                              |
-| `styleAttribute`          | 真偽値                                                   | `false`                          | 静的な `style` 属性内の宣言も並べ替える                                                      |
+| キー               | 型             | 既定        | 説明                                                                                                                                                       |
+| ---------------- | ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `styleAttribute` | 真偽値           | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                 |
 
-変わるのは宣言の順序だけで、空白や引用符などの整形はフォーマッターに任せます。そのため malva の整形オプションは受け付けません。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
 ## `classOrder`
 
@@ -1286,7 +1483,7 @@ url: /annealer/ja/index.md
 
 - [🧭 **意味に基づく属性順**](/guide/concepts/attribute-order): 属性をアルファベット順や入力順ではなく、役割（定義・状態・意味の補足・ARIA・データ・イベント）でグループ化します。
 - [🧩 **vue/attributes-order の上位互換**](/guide/concepts/attribute-order): Vue プロファイルは eslint-plugin-vue の既定順を引き継ぎ、同名クラスタリング、ARIA の細分化、素の HTML、スタイルシートに対応します。
-- [🎨 **スタイルシートの宣言順**](/guide/concepts/stylesheets): CSS・SCSS・Sass・Less の宣言を malva のプロパティ順で並べ替え、ベンダープレフィックス付きの宣言は先頭に置きます。変わるのは順序だけです。
+- [🎨 **スタイルシートの宣言順**](/guide/concepts/stylesheets): CSS・SCSS・Sass・Less の宣言を、独立したスタイルシート順序に従ってプロパティのグループ（border、font など）ごとにまとめます。グループ内は書かれた順序のままです。変わるのは順序だけです。
 - [📄 **差し替え可能な YAML プロファイル**](/api/profile): 並び順やレイアウト規則はコードではなくデータです。JSON Schema で検証され、未知のキーはエラーになります。
 - [🦀 **Rust コア・CLI・WebAssembly**](/api/): ファイル I/O を持たない純粋な Rust 関数、anyl CLI、同期的な format() を備えた npm パッケージを提供します。
 - [🛑 **無効化ディレクティブ**](/guide/features/disable-directives): annealer-disable / annealer-enable / annealer-disable-next-line コメントで、指定したコードを書いたとおりに保ちます。

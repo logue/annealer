@@ -2,15 +2,23 @@
 
 # 使い方
 
-annealer には、同じ Rust コアを使う 3 つの入口があります。
+annealer には、同じ Rust コアを使う 4 つの入口があります。
 
 - **`anyl`**: コマンドラインツール
 - **`annealer`（npm）**: WebAssembly を使う JavaScript API
+- **`@annealer/unplugin`（npm）**: バンドラーがファイルを読み込むときに検査・修正する Vite・Rsbuild 用プラグイン
 - **`annealer`（Rust クレート）**: 純粋関数 `format()`
 
 ## CLI
 
-リポジトリから CLI をビルドします（npm パッケージとクレートは未公開です）。
+npm パッケージには、Node.js 版の `anyl` が含まれています。
+
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+ネイティブ版の CLI をリポジトリからビルドすることもできます。
 
 ```bash
 cargo install --path crates/annealer
@@ -40,6 +48,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` は同期関数です。WebAssembly バイナリはパッケージに埋め込まれているため、ローダーやバンドラーの設定は不要です。[JavaScript API](/annealer/ja/api/javascript.md) を参照してください。
+
+## バンドラープラグイン \{#bundler-plugin}
+
+```ts
+// vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+`fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](/annealer/ja/api/bundler.md)を参照してください。
 
 ## 例
 
@@ -153,4 +174,4 @@ Prettier と Rslint で、対象を `src/` に絞る場合:
 - 段階は上の例のように名前で明示してください。`run-s format:*` でも動きますが、一致したスクリプトを package.json に書かれた順に実行するため、編集の際に順序が崩れやすくなります。
 - package.json ではグロブパターンをクォートし（`\"src/**/*.vue\"`）、`anyl` 自身に展開させてください。ディレクトリ、グロブ、除外、無視ファイルについては[ファイル](/annealer/ja/api/cli.md#files)を参照してください。
 - CI では `check` を実行します。どれか 1 つのツールが変更を加えそうな時点で失敗します。
-- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](/annealer/ja/guide/features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、プロファイルに `stylesheet.declarationOrder` があるなら CSS プロパティ順のルールが該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。
+- 同じものを並べ替えるルールやプラグインは無効にしてください。ツール同士が書き換え合います。[クラス順](/annealer/ja/guide/features/class-order.md)を使うなら `prettier-plugin-tailwindcss` と `eslint-plugin-tailwindcss`（`classnames-order`）、annealer はスタイルシートの宣言も並べるので CSS プロパティ順のルール（`stylelint-order` など）も該当します。`vue/attributes-order` は、その段階を細分化した組み込みの `vue` プロファイルと矛盾しません。
