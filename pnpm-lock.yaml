@@ -201,7 +201,7 @@ snapshots:
 					"specifier": "^26.6.11",
 					"version": "26.6.11",
 				},
-				"bootstrap": "6.0.0-alpha.1",
+				"bootstrap": "6.0.0-alpha.2",
 				"cross-env": {
 					"specifier": "^10.1.0",
 					"version": "10.1.0",
@@ -3212,11 +3212,11 @@ snapshots:
 			"integrity": "sha512-a7tP5+0Mw3YlUJcGAKUqIBkYYGlYxk2fnCasq/FUph1hadxlTRjF+gAcZksxANnaMnALjxEddmSi/H3OR8ugcQ==",
 		},
 
-		"bootstrap@6.0.0-alpha.1": {
-			"integrity": "sha512-snAWSjKDVdQAyPOtR69Upy247tZq13gw86SMDMZS4wNfBXGNdzbHdIP6GAyaAVJwTX4LjWowY8YYaJkSDv2wGQ==",
+		"bootstrap@6.0.0-alpha.2": {
+			"integrity": "sha512-AX+LxV8OVqkCOyXGnShIUYLupJ7TSjXwzPUM//xt3YaR01xQoQWXfFNfWFo3rjIuDdTqeZC3k0dXKkf/i6X03A==",
 			"peerDependencies": {
 				"@floating-ui/dom": {
-					"specifier": "^1.7.6",
+					"specifier": "^1.8.0",
 					"version": "1.8.0",
 				},
 				"vanilla-calendar-pro": {
