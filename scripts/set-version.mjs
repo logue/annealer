@@ -53,7 +53,10 @@ execFileSync('cargo', ['update', '--workspace', '--offline'], { cwd: root, stdio
 
 // The root package.json has no version, so pass it explicitly instead of `-p`.
 try {
-  execFileSync('auto-changelog', ['--latest-version', version], { cwd: root, stdio: 'inherit' });
+  execFileSync('auto-changelog', ['--latest-version', version, '--commit-limit', 'false'], {
+    cwd: root,
+    stdio: 'inherit'
+  });
   console.log(`CHANGELOG.md: ${version}`);
 } catch (error) {
   if (error.code !== 'ENOENT') {
