@@ -16,7 +16,7 @@
 Reorders HTML and Vue attributes, Tailwind class names and stylesheet
 declarations **by meaning**, using swappable YAML profiles.
 
-> **Alpha (0.1.0-alpha.1).** Until 1.0, a release can change the output for the
+> Until 1.0, a release can change the output for the
 > same input. Pin the exact version and review the diff when you upgrade.
 
 ```html
