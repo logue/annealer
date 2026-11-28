@@ -1,6 +1,7 @@
 // Sets one release version on everything that is published: the npm packages
 // in `packages/*` (private ones are skipped) and the Rust crates in `crates/*`,
-// then refreshes the workspace entries in Cargo.lock.
+// then refreshes the workspace entries in Cargo.lock and regenerates
+// CHANGELOG.md with auto-changelog (expected to be installed globally).
 //
 // Usage: pnpm run release:version <version>
 
@@ -49,3 +50,14 @@ for (const path of members('crates', 'Cargo.toml')) {
 
 // Only the workspace members' own entries; dependencies stay as locked.
 execFileSync('cargo', ['update', '--workspace', '--offline'], { cwd: root, stdio: 'inherit' });
+
+// The root package.json has no version, so pass it explicitly instead of `-p`.
+try {
+  execFileSync('auto-changelog', ['--latest-version', version], { cwd: root, stdio: 'inherit' });
+  console.log(`CHANGELOG.md: ${version}`);
+} catch (error) {
+  if (error.code !== 'ENOENT') {
+    throw error;
+  }
+  console.warn('auto-changelog not found; CHANGELOG.md was not updated (npm i -g auto-changelog).');
+}
