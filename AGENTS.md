@@ -14,7 +14,7 @@ This project uses Rstack CLI as its JS toolchain:
 - **Language**: TypeScript 7
 - **Package manager**: pnpm (do not use npm or yarn)
 
-**Last updated**: 2026-10-12
+**Last updated**: 2026-11-28
 **Verified with**: `package.json` in this repository
 
 ### Tool Versions
@@ -24,7 +24,7 @@ See `package.json` for authoritative dependency versions.
 This guide assumes:
 
 - TypeScript 7.0.2 or later
-- rstack 0.8.3 or later
+- rstack 0.9.5 or later
 
 **If you encounter version-related issues, check `package.json` directly—it is the source of truth.**
 
@@ -48,32 +48,66 @@ When you open the project in VS Code, you'll be prompted to install recommended 
 
 ### Project Structure
 
-This project uses the Rstack CLI as a unified interface for the library,
-demo application, tests, and linting:
+This is a pnpm workspace (TypeScript monorepo). The Rust core stays in
+`crates/` as a Cargo workspace; the npm side is split into packages:
+
+```plain
+packages/
+  annealer/     # npm package `annealer` (library + `anyl` CLI, wasm wrapper)
+apps/
+  demo/         # Rsbuild playground, consumes `annealer` via `workspace:*`
+  docs/         # Rspress documentation site (embeds the demo)
+crates/
+  annealer/     # Rust core, compiled to WebAssembly for packages/annealer
+```
+
+Future bundler integrations (Rsbuild/Rspack, Vite, …) go under `packages/` as
+separate packages depending on `annealer` with `workspace:*`.
 
 - **Rslib** - Builds the library for distribution (ESM and UMD)
+  - Package: `packages/annealer`
   - Command: `pnpm run build`
-  - Output: `dist/` (published to npm)
+  - Output: `packages/annealer/dist/` (published to npm)
+  - The WebAssembly core is generated into `packages/annealer/src/wasm/` by
+    `packages/annealer/scripts/build-wasm.mjs`
 - **Rsbuild** - Builds the demo application
+  - Package: `apps/demo` (builds `annealer` first)
   - Command: `pnpm run build:demo`
-  - Output: `demo/` (for manual testing and validation)
+  - Output: `apps/docs/src/public/demo/`
 - **Rspress** - Builds the documentation site
-  - Source: `src-docs/`
+  - Package: `apps/docs`, source `apps/docs/src/`
   - Command: `pnpm run build:docs`
   - Output: `docs/`
-- **Rstest** - Runs the test suite
+- **Rstest** - Runs the test suite of every package (`pnpm -r run test`)
   - Command: `pnpm run test`
-- **Rslint and Prettier** - Lints and formats the project
+- **Rslint and Prettier** - Lints and formats the whole repository
   - Command: `pnpm run lint`
 
-All tool configuration is defined in `rstack.config.ts` through
-`define.app`, `define.doc`, `define.lib`, `define.test`, and `define.lint`.
-TypeScript compiler options remain separated by use case:
+Configuration follows the Rstack monorepo layout: the root `rstack.config.ts`
+holds only repository-wide `define.lint`, `define.fmt`, and `define.staged`.
+Each package has its own `rstack.config.ts` (`define.lib`/`define.test`,
+`define.app`, `define.doc`); Rstack does not merge it with the root config.
+TypeScript configuration is layered:
 
-- `tsconfig.rslib.json` - Library source and declaration generation
-- `tsconfig.rsbuild.json` - Demo application
-- `tsconfig.rspress.json` - Documentation site and theme
-- `tsconfig.rstest.json` - Tests
+- `tsconfig.rstack.json` - Shared compiler options (module resolution, strictness
+  helpers). Every package config extends it and adds only what differs.
+- `tsconfig.json` - Solution file; references `tsconfig.node.json` and each
+  package directory.
+- `tsconfig.node.json` - `rstack.config.ts` files
+- `<package>/tsconfig.json` - Per-package solution file listing its use-case configs:
+  - `packages/annealer/tsconfig.rslib.json` - Library source and declaration generation
+    - `packages/annealer/tsconfig.cli.json` - `anyl` CLI (extends rslib)
+    - `packages/annealer/tsconfig.rstest.json` - Tests (extends rslib)
+  - `apps/demo/tsconfig.rsbuild.json` - Demo application
+  - `apps/docs/tsconfig.rspress.json` - Documentation site and theme
+
+Type-aware linting finds `packages/*/tsconfig.*.json` and
+`apps/*/tsconfig.*.json` by glob. When adding a package, give it a
+`tsconfig.json` solution file plus use-case configs extending
+`../../tsconfig.rstack.json`, and add one reference line to the root
+`tsconfig.json`.
+
+Run a single package's script with `pnpm --filter <name> run <script>`.
 
 ### Development Workflow
 
@@ -136,8 +170,8 @@ For command details and version-specific generation rules, read
 
 ### Rspress Documentation
 
-The documentation site is configured with `define.doc()` in `rstack.config.ts`.
-Its source root is `src-docs/` and its generated output is `docs/`; keep these
+The documentation site is configured with `define.doc()` in `apps/docs/rstack.config.ts`.
+Its source root is `apps/docs/src/` and its generated output is `docs/`; keep these
 paths aligned with the Rspress config and the package scripts. When updating the
 documentation site, follow `.agents/skills/rspress-docs-generator/SKILL.md` and
 validate changes with `pnpm run build:docs`.

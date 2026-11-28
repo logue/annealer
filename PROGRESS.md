@@ -86,9 +86,9 @@
     go on lines of their own there (malva only honors its ignore comment on
     its own line in Sass).
 - [x] WASM + npm wrapper built with the existing Rslib setup, and a demo page with Rsbuild
-  - `wasm` Cargo feature (`wasm-bindgen`), built by `scripts/build-wasm.mjs`
+  - `wasm` Cargo feature (`wasm-bindgen`), built by `packages/annealer/scripts/build-wasm.mjs`
     (`wasm-pack --target web`, `wasm-release` profile: LTO, `opt-level = "s"`)
-    into `src/wasm/` (generated, git-ignored). `pnpm run build`/`dev`/`test`
+    into `packages/annealer/src/wasm/` (generated, git-ignored). `pnpm run build`/`dev`/`test`
     run it first (about 2 s when nothing changed).
   - The binary (1.3 MB, 0.65 MB gzipped in the demo bundle) is embedded as
     base64, so `format()` is synchronous and works in Node.js, browsers and

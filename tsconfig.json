@@ -1,26 +1,13 @@
 {
   "$schema": "https://www.schemastore.org/tsconfig.json",
   "files": [],
+  // One entry per workspace package; each package's tsconfig.json lists its own
+  // use-case configs (rslib / cli / rstest / rsbuild / rspress).
   "references": [
-    // For bundler use
-    {
-      "path": "./tsconfig.node.json"
-    },
-    // For browser demo use
-    {
-      "path": "./tsconfig.rsbuild.json"
-    },
-    // For documentation use
-    {
-      "path": "./tsconfig.rspress.json"
-    },
-    // For build library use
-    {
-      "path": "./tsconfig.rslib.json"
-    },
-    // For test use
-    {
-      "path": "./tsconfig.rstest.json"
-    }
+    // rstack.config.ts files
+    { "path": "./tsconfig.node.json" },
+    { "path": "./packages/annealer" },
+    { "path": "./apps/demo" },
+    { "path": "./apps/docs" }
   ]
 }

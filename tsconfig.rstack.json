@@ -1,0 +1,20 @@
+{
+  "$schema": "https://www.schemastore.org/tsconfig.json",
+  // Shared compiler options for every workspace package.
+  // Packages extend this and add only what differs (lib, jsx, types, paths, emit).
+  // `include`/`exclude` resolve relative to the file that declares them, so
+  // each package keeps its own.
+  "extends": "@tsconfig/node-lts/tsconfig.json",
+  "compilerOptions": {
+    /* modules */
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    /* emit */
+    "useDefineForClassFields": true,
+    /* type checking */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
+}

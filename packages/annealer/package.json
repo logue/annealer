@@ -1,0 +1,71 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "annealer",
+  "version": "0.2.1",
+  "description": "Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles.",
+  "keywords": [
+    "formatter"
+  ],
+  "homepage": "https://github.com/logue/annealer",
+  "bugs": {
+    "url": "https://github.com/logue/annealer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:logue/annealer.git",
+    "directory": "packages/annealer"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Logue",
+    "email": "logue@hotmail.co.jp",
+    "url": "https://logue.dev/"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.es.js",
+      "default": "./dist/index.es.js"
+    },
+    "./umd": {
+      "import": "./dist/index.umd.js",
+      "default": "./dist/index.umd.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "anyl": "./dist/cli.js"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "analyze": "pnpm run build:wasm && RSDOCTOR=true rs lib",
+    "build": "pnpm run build:wasm && rs lib",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "clean": "rimraf dist src/wasm",
+    "dev": "rs lib -w",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "test": "pnpm run build:wasm && rs test",
+    "test:watch": "pnpm run build:wasm && rs test --watch"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "ignore": "^7.0.16"
+  },
+  "devDependencies": {
+    "@rsbuild/plugin-type-check": "^1.6.1",
+    "@rsdoctor/cli": "^2.0.4",
+    "@rsdoctor/core": "^2.0.4",
+    "@rsdoctor/rspack-plugin": "^1.6.5",
+    "@tsconfig/node-lts": "^26.0.1",
+    "@types/node": "^26.6.6",
+    "happy-dom": "^21.0.4",
+    "rstack": "^0.9.3",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,60 +1,9 @@
-import { pluginSass } from '@rsbuild/plugin-sass';
-import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
-import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { define } from 'rstack';
-
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 
 import prettierPlugin from 'eslint-config-prettier';
 
-/**
- * The UMD name is used for the global variable name when the library
- * is included via a <script> tag.
- * DO NOT use kebab-case or snake_case for the UMD name.
- * Use camelCase or PascalCase instead.
- *
- * For example, if your library is called "my-library", you might use
- * "MyLibrary" as the UMD name.
- * Then, name might be used in the following way:
- *
- * @example
- * <script src="https://cdn.jsdelivr.net/npm/your-library@1.0.0/dist/index.umd.js"></script>
- * <script>
- *   const myLibrary = window.umdName;
- * </script>
- */
-const umdName = 'annealer'; // CHANGE THIS to your library's global variable name.
-
-/** Parse package.json content */
-const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
-  name: string;
-  description: string;
-  author: {
-    name: string;
-    email: string;
-  };
-  license: string;
-  version: string;
-  homepage: string;
-};
-
-const buildDate = new Date().toISOString();
-const bannerText = `/**
-* ${packageJson.name}
-*
-* @description ${packageJson.description}
-* @author ${packageJson.author.name} <${packageJson.author.email}>
-* @license ${packageJson.license}
-* @version ${packageJson.version}
-* @see {@link ${packageJson.homepage}}
-*/
-`;
-
-const createBuildDefines = () => ({
-  'import.meta.env.APP_VERSION': JSON.stringify(packageJson.version),
-  'import.meta.env.BUILD_DATE': JSON.stringify(buildDate)
-});
+// Repository-wide checks only. Build, test and documentation configs live in
+// each workspace package (`packages/*`, `apps/*`).
 
 const IGNORE_PATTERNS = [
   // AI agents skill docs.
@@ -79,9 +28,10 @@ const IGNORE_PATTERNS = [
   '**/reports/**',
   '**/test-results/**',
   // Build artifacts.
-  '**/demo/**',
+  '**/apps/docs/src/public/demo/**',
   '**/dist/**',
-  '**/docs/**',
+  // Documentation site output (repository root only, not apps/docs).
+  'docs/**',
   '**/storybook-static/**',
   '**/target/**',
   // Node modules
@@ -92,199 +42,15 @@ const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,vue,astro,svelte}'];
 const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
 
 /**
- * Rslib Config
- * @see {@link https://rslib.rs/config/ | Rslib Config}
+ * TypeScript projects for type-aware linting. Globs pick up the use-case
+ * configs (tsconfig.rslib.json, tsconfig.rsbuild.json, …) of every workspace
+ * package, so adding a package needs no change here.
  */
-define.lib({
-  plugins: [pluginTypeCheck()],
-  bundle: true,
-  syntax: 'esnext',
-  source: {
-    define: createBuildDefines(),
-    tsconfigPath: './tsconfig.rslib.json'
-  },
-  output: {
-    target: 'node',
-    autoExternal: true
-  },
-  lib: [
-    {
-      format: 'esm',
-      banner: { dts: bannerText, js: bannerText },
-      dts: {
-        // isolated: true,  // SWC fast_dts
-        bundle: false,
-        autoExtension: true,
-        tsgo: true // Enable TypeScript 7 native compiler
-      },
-      source: {
-        entry: {
-          index: './src/index.ts'
-        }
-      },
-      output: {
-        filename: {
-          js: '[name].es.js'
-        },
-        sourceMap: true
-      }
-    },
-    {
-      // `anyl` command. No banner, so the shebang stays on the first line.
-      format: 'esm',
-      dts: false,
-      source: {
-        entry: {
-          cli: './src/cli.ts'
-        },
-        tsconfigPath: './tsconfig.cli.json'
-      },
-      output: {
-        cleanDistPath: false,
-        // Import the library through the package's own entry so the
-        // WebAssembly binary is not bundled twice.
-        externals: { '@/index': 'annealer' },
-        filename: {
-          js: '[name].js'
-        }
-      }
-    },
-    {
-      // Compatibility-only browser build. npm consumers should prefer the ESM entry
-      // above, which is the default package export and the primary distribution target.
-      format: 'umd',
-      banner: { js: bannerText },
-      output: {
-        cleanDistPath: false,
-        filename: {
-          js: '[name].umd.js'
-        },
-        minify: true,
-        sourceMap: false
-      },
-      syntax: 'es2020',
-      umdName
-    }
-  ],
-  tools: {
-    rspack: {
-      plugins: [
-        // Only register the plugin when RSDOCTOR is true, as the plugin will increase the build time.
-        process.env.RSDOCTOR &&
-          new RsdoctorRspackPlugin({
-            // plugin options
-            // @see {@link https://rsdoctor.rs/guide/start/features | Rsdoctor Docs}
-            output: {
-              // Do not output report in dist dir.
-              reportDir: '.rstack/'
-            }
-          })
-      ].filter(Boolean)
-    }
-  }
-});
-
-/**
- * Rsbuild (Demo application) config
- * @see {@link https://rsbuild.rs/config | Rsbuild Config}
- */
-define.app({
-  plugins: [pluginSass(), pluginTypeCheck()],
-  source: {
-    define: createBuildDefines(),
-    entry: {
-      index: './src-demo/index.ts'
-    },
-    include: ['./src'],
-    tsconfigPath: './tsconfig.rsbuild.json'
-  },
-  html: {
-    template: './src-demo/index.html'
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'src')
-    }
-  },
-  output: {
-    assetPrefix: './',
-    // Sample sources the demo loads with fetch. Plain text on purpose:
-    // some are intentionally broken, and formatters must leave them alone.
-    copy: [{ from: './src-demo/samples', to: 'samples' }],
-    distPath: {
-      root: './src-docs/public/demo/'
-    },
-    filenameHash: true
-  }
-});
-
-/**
- * Rspress Config
- * To use this, you will need to install @rspress/core separately.
- *
- * @see {@link https://rstack.rs/guide/cli/doc | Doc Config}
- * @see {@link https://rspress.rs/api/ | Rspress Config}
- */
-define.doc({
-  // Directory settings
-  root: 'src-docs',
-  outDir: 'docs',
-  // If the package name and repository name are different, correct them as needed.
-  base: `/${packageJson.name.slice(packageJson.name.lastIndexOf('/') + 1)}/`,
-  route: {
-    exclude: ['components/**']
-  },
-  themeConfig: {
-    socialLinks: [
-      {
-        icon: 'github',
-        mode: 'link',
-        content: packageJson.homepage
-      }
-    ]
-  },
-  builderConfig: {
-    plugins: [pluginSass()]
-  },
-  globalStyles: path.join(__dirname, 'theme/index.scss'),
-  // Site information settings
-  title: packageJson.name,
-  description: packageJson.description,
-  head: [['meta', { name: 'author', content: packageJson.author.name }]],
-  lang: 'en',
-  locales: [
-    {
-      lang: 'en',
-      label: 'English',
-      title: 'Annealer',
-      description: 'Reorders HTML/Vue attributes by semantic meaning.'
-    },
-    {
-      lang: 'ja',
-      label: '日本語',
-      title: 'Annealer',
-      description: 'HTML/Vue の属性を意味に基づいて並べ替えるフォーマッター'
-    },
-    {
-      lang: 'zh',
-      label: '简体中文',
-      title: 'Annealer',
-      description: '按语义对 HTML/Vue 属性进行排序的格式化工具'
-    }
-  ],
-  // generate llms.txt
-  llms: true
-});
-
-/**
- * Rstest Config
- * @see {@link https://rstest.rs/config/ | Rstest Config}
- */
-define.test({
-  source: {
-    tsconfigPath: './tsconfig.rstest.json'
-  }
-});
+const TS_PROJECTS = [
+  './tsconfig.node.json',
+  './packages/*/tsconfig.*.json',
+  './apps/*/tsconfig.*.json'
+];
 
 /**
  * Rslint Config
@@ -317,14 +83,7 @@ define.lint(
           ...globals.nodeBuiltin
         },
         parserOptions: {
-          project: [
-            './tsconfig.node.json',
-            './tsconfig.rsbuild.json',
-            './tsconfig.rslib.json',
-            './tsconfig.cli.json',
-            './tsconfig.rspress.json',
-            './tsconfig.rstest.json'
-          ]
+          project: [...TS_PROJECTS]
         }
       }
     },
@@ -423,14 +182,7 @@ define.lint(
       settings: {
         'import/resolver': {
           typescript: {
-            project: [
-              './tsconfig.node.json',
-              './tsconfig.rsbuild.json',
-              './tsconfig.rspress.json',
-              './tsconfig.rslib.json',
-              './tsconfig.cli.json',
-              './tsconfig.rstest.json'
-            ]
+            project: [...TS_PROJECTS]
           }
         }
       }

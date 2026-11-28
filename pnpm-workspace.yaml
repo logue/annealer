@@ -1,3 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+
 lockfile:
   format: v13
 
@@ -44,5 +48,15 @@ skills:
     - .agents/skills
 
 permissions:
+  '@rspress/core':
+    skills:
+      [
+        rspress-best-practices,
+        rspress-custom-theme,
+        rspress-description-generator,
+        rspress-docs-generator
+      ]
+  rstack:
+    skills: true
   taze:
     skills: true

@@ -1,4 +1,5 @@
 import '@carbon/web-components/es/components/accordion/index.js';
+import { type Language, Meta, builtinProfile, format, init } from 'annealer';
 
 import { findMarkupIssues } from './markup-issues';
 
@@ -12,8 +13,6 @@ import type CDSSelect from '@carbon/web-components/es/components/select/select.j
 import '@carbon/web-components/es/components/tag/tag.js';
 import '@carbon/web-components/es/components/textarea/index.js';
 import type CDSTextarea from '@carbon/web-components/es/components/textarea/textarea.js';
-
-import { type Language, Meta, builtinProfile, format, init } from '@/';
 
 import './index.scss';
 

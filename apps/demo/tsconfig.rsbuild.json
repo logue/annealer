@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.rstack.json",
+  "include": ["env.d.ts", "src/**/*"],
+  "exclude": ["**/node_modules", "**/.*/"],
+  "compilerOptions": {
+    "lib": ["DOM", "ESNext"],
+    "noEmit": true,
+    "tsBuildInfoFile": "./.rstack/tsconfig.rsbuild.tsbuildinfo",
+    "types": ["rstack/types"]
+  }
+}

@@ -375,7 +375,7 @@ rule-based class order, for the same diff-stability reason as attributes.
 ### Implementation
 
 Implemented for `class` with a built-in `tailwind` class order (see
-PROGRESS.md and `src-docs/*/guide/features/class-order.md`). Classes are
+PROGRESS.md and `apps/docs/src/*/guide/features/class-order.md`). Classes are
 ranked by the CSS properties they set, with Tailwind's comparison; the class
 order is its own swappable profile (`class-order.schema.json`). Unknown
 classes go to `start` or `end`; whitespace is kept in place.

@@ -30,8 +30,8 @@ test-results/
 
 # Production / Build output
 dist/
-docs/
-src-docs/public/demo/
+/docs/
+apps/docs/src/public/demo/
 storybook-static/
 target/
 

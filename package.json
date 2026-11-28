@@ -1,11 +1,8 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
-  "name": "annealer",
+  "name": "annealer-monorepo",
   "version": "0.2.1",
-  "description": "Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles.",
-  "keywords": [
-    "formatter"
-  ],
+  "private": true,
   "homepage": "https://github.com/logue/annealer",
   "bugs": {
     "url": "https://github.com/logue/annealer/issues"
@@ -20,84 +17,45 @@
     "email": "logue@hotmail.co.jp",
     "url": "https://logue.dev/"
   },
-  "sideEffects": false,
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.es.js",
-      "default": "./dist/index.es.js"
-    },
-    "./umd": {
-      "import": "./dist/index.umd.js",
-      "default": "./dist/index.umd.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "bin": {
-    "anyl": "./dist/cli.js"
-  },
-  "files": [
-    "dist/**/*",
-    "README.md",
-    "LICENSE"
-  ],
   "scripts": {
-    "dev": "pnpm run build:wasm && rs dev",
-    "dev:docs": "pnpm run build:demo & rs doc",
+    "dev": "pnpm --filter annealer run build:wasm && pnpm --filter @annealer/demo run dev",
+    "dev:docs": "pnpm run build:demo && pnpm --filter @annealer/docs run dev",
+    "build": "pnpm --filter annealer run build",
+    "build:demo": "pnpm --filter @annealer/demo... run build",
+    "build:docs": "pnpm run build:demo && pnpm run build:rspress",
+    "build:rspress": "pnpm --filter @annealer/docs run build",
+    "build:wasm": "pnpm --filter annealer run build:wasm",
+    "preview": "pnpm --filter @annealer/demo run preview",
+    "preview:docs": "pnpm --filter @annealer/docs run preview",
+    "analyze": "pnpm --filter annealer run analyze",
+    "test": "pnpm -r --if-present run test",
+    "test:watch": "pnpm --filter annealer run test:watch",
     "lint": "run-s 'lint:*' --",
     "lint:rslint": "rs lint . --fix",
     "lint:prettier": "rs fmt .",
-    "analyze": "pnpm run build:wasm && RSDOCTOR=true rs lib",
-    "test": "pnpm run build:wasm && rs test",
-    "test:watch": "pnpm run build:wasm && rs test --watch",
-    "clean": "rimraf demo dist docs src/wasm",
-    "clean:hard": "rimraf demo dist docs src/wasm node_modules/.tmp node_modules/.cache",
-    "build": "pnpm run build:wasm && rs lib",
-    "build:demo": "pnpm run build:wasm && rs build",
-    "build:docs": "pnpm run build:demo && pnpm run build:rspress",
-    "build:rspress": "rs doc build",
-    "build:wasm": "node scripts/build-wasm.mjs",
+    "clean": "pnpm -r --if-present run clean && rimraf apps/demo/dist docs apps/docs/src/public/demo",
+    "clean:hard": "pnpm run clean && rimraf node_modules/.tmp node_modules/.cache",
     "generate:tailwind": "node scripts/generate-tailwind-order.mjs",
     "generate:bootstrap": "node scripts/generate-bootstrap-order.mjs",
-    "preview": "rs preview",
-    "preview:docs": "rs doc preview",
     "version": "auto-changelog -p && git add CHANGELOG.md",
     "skills:install": "npx --no-install skills --version >/dev/null 2>&1 && npx skills experimental_install --yes || echo '\\033[1;33m⚠️  [Warning] skills command not found. Skipped auto-installation of agent skills.\\033[0m'",
     "skills:update": "npx skills update",
     "prepare": "rs hooks && pnpm run skills:install"
   },
-  "dependencies": {
-    "commander": "^15.1.0",
-    "ignore": "^7.0.16"
-  },
   "devDependencies": {
-    "@carbon/styles": "^1.120.0",
-    "@carbon/type": "^11.71.0",
-    "@carbon/web-components": "^2.68.0",
-    "@rsbuild/plugin-sass": "^2.0.1",
-    "@rsbuild/plugin-type-check": "^1.6.1",
-    "@rsdoctor/cli": "^2.0.4",
-    "@rsdoctor/core": "^2.0.4",
-    "@rsdoctor/rspack-plugin": "^1.6.5",
-    "@rspress/core": "^2.1.4",
     "@tsconfig/node-lts": "^26.0.1",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
     "bootstrap": "6.0.0-alpha.1",
     "cross-env": "^10.1.0",
-    "eslint-config-prettier": "^10.1.8",
-    "happy-dom": "^21.0.4",
+    "eslint-config-prettier": "^10.1.9",
     "npm-run-all2": "^9.1.0",
     "prettier-plugin-yaml": "^1.3.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "rimraf": "^6.1.4",
-    "rstack": "^0.9.3",
+    "rstack": "^0.9.5",
     "tailwindcss": "^4.3.5",
     "taze": "^21.3.0",
-    "typescript": "^7.0.2",
-    "vue-codemirror6": "^1.8.0"
+    "typescript": "^7.0.2"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.23.0"
 }
