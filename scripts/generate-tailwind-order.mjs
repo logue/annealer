@@ -16,6 +16,7 @@
 //
 // Usage: node scripts/generate-tailwind-order.mjs
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -270,6 +271,12 @@ for (const rule of sortedRules) {
   );
 }
 writeFileSync(`${crate}/class-orders/tailwind.yaml`, `${lines.join('\n')}\n`);
+// Prettier (`rs fmt`) is the canonical YAML style; normalize the raw output so
+// regenerating does not produce quoting or list-style churn.
+execFileSync('pnpm', ['exec', 'rs', 'fmt', `${crate}/class-orders/tailwind.yaml`], {
+  cwd: root,
+  stdio: 'inherit'
+});
 
 // --- Test corpus ----------------------------------------------------------
 

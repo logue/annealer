@@ -19,6 +19,7 @@
 //
 // Usage: node scripts/generate-bootstrap-order.mjs
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -273,6 +274,12 @@ for (const rule of sortedRules) {
   );
 }
 writeFileSync(`${crate}/class-orders/bootstrap.yaml`, `${lines.join('\n')}\n`);
+// Prettier (`rs fmt`) is the canonical YAML style; normalize the raw output so
+// regenerating does not produce quoting or list-style churn.
+execFileSync('pnpm', ['exec', 'rs', 'fmt', `${crate}/class-orders/bootstrap.yaml`], {
+  cwd: root,
+  stdio: 'inherit'
+});
 
 console.log(
   `bootstrap.yaml: ${classes.size} classes, ${rules.size} rules, ${variants.length} variants, ${propertyOrder.length} properties`
