@@ -28,6 +28,10 @@ playwright-report/
 reports/
 test-results/
 
+# Copied from the root by `prepack` when packing a package
+packages/*/LICENSE
+packages/annealer/README.md
+
 # Production / Build output
 dist/
 /docs/
