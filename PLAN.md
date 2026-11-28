@@ -374,8 +374,8 @@ rule-based class order, for the same diff-stability reason as attributes.
 
 ### Package profile references (planned)
 
-Not implemented in the core yet; bundler plugins (`@annealer/vite-plugin`, and
-later Rsbuild) carry only a TODO until it is. This builds on "Library profile
+Not implemented in the core yet; the bundler plugin (`@annealer/unplugin`,
+covering Vite, Rsbuild and others) carries only a TODO until it is. This builds on "Library profile
 discovery" above: discovery finds candidates, and a reference is the explicit
 step that applies one.
 

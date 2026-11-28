@@ -4,29 +4,44 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { annealerPlugin, type AnnealerPluginOptions } from '../index';
+import { createFilter, type FilterPattern } from '@rollup/pluginutils';
+
+import { unpluginFactory } from '../core';
+
+import type { Options as AnnealerPluginOptions } from '../types/Options';
+import type { UnpluginBuildContext, UnpluginContext, UnpluginContextMeta } from 'unplugin';
 
 const UNSORTED = '<a href="/" id="home" class="link">Home</a>\n';
 
-type Transform = (
-  this: { warn: (message: string) => void },
-  code: string,
-  id: string
-) => Promise<void>;
+type TransformHook = {
+  filter: { id: { include: FilterPattern; exclude: FilterPattern } };
+  handler: (
+    this: Partial<UnpluginBuildContext & UnpluginContext>,
+    code: string,
+    id: string
+  ) => Promise<void>;
+};
 
-/** Runs the plugin's `transform` hook and collects its warnings. */
+/**
+ * Runs the plugin's `transform` hook as a bundler would (the id filter
+ * first, then the handler) and collects its warnings.
+ */
 const transform = async (
   code: string,
   id: string,
   options: AnnealerPluginOptions = {}
 ): Promise<string[]> => {
+  const plugin = unpluginFactory(options, { framework: 'vite' } as UnpluginContextMeta);
+  const hook = plugin.transform as unknown as TransformHook;
+  if (!createFilter(hook.filter.id.include, hook.filter.id.exclude)(id)) {
+    return [];
+  }
   const warnings: string[] = [];
-  const hook = annealerPlugin(options).transform as Transform;
-  await hook.call({ warn: message => warnings.push(message) }, code, id);
+  await hook.handler.call({ warn: (message: unknown) => warnings.push(String(message)) }, code, id);
   return warnings;
 };
 
-describe('annealerPlugin', () => {
+describe('unplugin-annealer', () => {
   let directory: string;
 
   beforeEach(async () => {

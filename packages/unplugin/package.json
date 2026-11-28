@@ -1,0 +1,130 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "@annealer/unplugin",
+  "version": "0.1.0",
+  "description": "Unplugin for Annealer: checks and fixes attribute/declaration order in Vite, Rsbuild, Rspack, webpack, Rollup and Rolldown.",
+  "keywords": [
+    "formatter",
+    "annealer",
+    "unplugin",
+    "vite",
+    "rsbuild",
+    "rspack",
+    "webpack",
+    "rollup",
+    "rolldown"
+  ],
+  "homepage": "https://github.com/logue/annealer",
+  "bugs": {
+    "url": "https://github.com/logue/annealer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:logue/annealer.git",
+    "directory": "packages/unplugin"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Logue",
+    "email": "logue@hotmail.co.jp",
+    "url": "https://logue.dev/"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js",
+      "default": "./dist/vite.js"
+    },
+    "./rsbuild": {
+      "types": "./dist/rsbuild.d.ts",
+      "import": "./dist/rsbuild.js",
+      "default": "./dist/rsbuild.js"
+    },
+    "./rspack": {
+      "types": "./dist/rspack.d.ts",
+      "import": "./dist/rspack.js",
+      "default": "./dist/rspack.js"
+    },
+    "./webpack": {
+      "types": "./dist/webpack.d.ts",
+      "import": "./dist/webpack.js",
+      "default": "./dist/webpack.js"
+    },
+    "./rollup": {
+      "types": "./dist/rollup.d.ts",
+      "import": "./dist/rollup.js",
+      "default": "./dist/rollup.js"
+    },
+    "./rolldown": {
+      "types": "./dist/rolldown.d.ts",
+      "import": "./dist/rolldown.js",
+      "default": "./dist/rolldown.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rs lib",
+    "clean": "rimraf dist",
+    "dev": "rs lib -w",
+    "prepack": "cp ../../LICENSE .",
+    "test": "rs test"
+  },
+  "dependencies": {
+    "@rollup/pluginutils": "^5.5.1",
+    "annealer": "workspace:*",
+    "unplugin": "^3.7.0"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/plugin-type-check": "^1.6.1",
+    "@rspack/core": "^2.3.4",
+    "@tsconfig/node-lts": "^26.0.1",
+    "@types/node": "^26.6.6",
+    "rstack": "^0.9.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "peerDependencies": {
+    "@rsbuild/core": ">=1",
+    "@rspack/core": ">=1",
+    "rolldown": "*",
+    "rollup": ">=3",
+    "vite": ">=5",
+    "webpack": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "@rsbuild/core": {
+      "optional": true
+    },
+    "@rspack/core": {
+      "optional": true
+    },
+    "rolldown": {
+      "optional": true
+    },
+    "rollup": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": "^22.22.0 || >=24.11.0"
+  }
+}

@@ -8,12 +8,15 @@ import { define } from 'rstack';
 define.lib({
   plugins: [pluginTypeCheck()],
   syntax: 'esnext',
+  // Bundleless: every entry (index, vite, rsbuild, …) shares core.ts instead
+  // of carrying its own copy.
+  bundle: false,
   source: {
     tsconfigPath: './tsconfig.rslib.json'
   },
   output: {
     target: 'node',
-    // `annealer` and `vite` stay external (dependency / peer dependency).
+    // Dependencies and the bundlers (peer dependencies) stay external.
     autoExternal: true
   },
   lib: [
@@ -26,7 +29,7 @@ define.lib({
       },
       source: {
         entry: {
-          index: './src/index.ts'
+          index: ['./src/**/*.ts', '!./src/**/__tests__/**']
         }
       }
     }

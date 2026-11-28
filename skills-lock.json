@@ -42,6 +42,13 @@
       "sourceType": "github",
       "skillPath": "skills/rust-best-practices/SKILL.md",
       "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0"
+    },
+    "unplugin": {
+      "source": "hairyf/skills",
+      "commit": "ffa1f904012f48f5bdf34ebb692daa09c778d47f",
+      "sourceType": "github",
+      "skillPath": "skills/unplugin/SKILL.md",
+      "computedHash": "e0aca04ad278fc3aa5267a4e8eed77dd0cd0780fda0cf0e410983457fd55128e"
     }
   }
 }
