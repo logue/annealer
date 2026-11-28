@@ -4,17 +4,23 @@ description: 通过 anyl CLI 或 JavaScript 运行 annealer，并选择内置或
 
 # 快速开始
 
-annealer 有三个入口，共用同一个 Rust 核心：
+annealer 有四个入口，共用同一个 Rust 核心：
 
 - **`anyl`**：命令行工具。
 - **`annealer`（npm）**：基于 WebAssembly 的 JavaScript API。
+- **`@annealer/unplugin`（npm）**：在打包工具加载文件时检查或修复的 Vite、Rsbuild 插件。
 - **`annealer`（Rust crate）**：纯函数 `format()`。
 
 ## CLI
 
-npm 包也包含选项相同的 Node.js 版 `anyl`。安装后可通过 `pnpm exec anyl` 运行。
+npm 包包含 Node.js 版的 `anyl`：
 
-从仓库构建 CLI（npm 包和 crate 尚未发布）：
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+也可以从仓库构建原生 CLI：
 
 ```bash
 cargo install --path crates/annealer
@@ -44,6 +50,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` 是同步的。WebAssembly 二进制文件已内嵌在包中，因此无需配置加载器或打包工具。参见 [JavaScript API](../../api/javascript.md)。
+
+## 打包工具插件 {#bundler-plugin}
+
+```ts
+// vite.config.ts（Rsbuild 使用 '@annealer/unplugin/rsbuild'）
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+不指定 `fix` 时，插件只会对需要修改的文件发出警告。参见[打包工具插件](../../api/bundler.md)。
 
 ## 示例 {#example}
 

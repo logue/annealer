@@ -50,6 +50,8 @@ define.doc({
   globalStyles: path.join(import.meta.dirname, 'theme/index.scss'),
   // Site information settings
   title: packageJson.name,
+  logo: '/logo.svg',
+  logoText: 'annealer',
   description: packageJson.description,
   head: [['meta', { name: 'author', content: packageJson.author.name }]],
   lang: 'en',

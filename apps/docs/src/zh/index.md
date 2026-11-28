@@ -6,6 +6,9 @@ hero:
   name: annealer
   text: 按语义排列属性
   tagline: 依据可替换的 YAML 配置文件，按语义对 HTML/Vue 属性和样式表声明进行排序。
+  image:
+    src: /logo.svg
+    alt: annealer 标志
   actions:
     - theme: brand
       text: 简介

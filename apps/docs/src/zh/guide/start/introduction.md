@@ -15,7 +15,7 @@ annealer 是一个按语义对 HTML 和 Vue 模板属性进行排序的格式化
 ```
 
 :::warning 开发中
-annealer 仍在积极开发中。npm 包尚未发布，配置文件格式在宣布稳定之前仍可能发生变化。
+annealer 仍在积极开发中。配置文件格式在宣布稳定之前仍可能发生变化。
 :::
 
 ## 为什么属性顺序很重要 {#why-attribute-order-matters}

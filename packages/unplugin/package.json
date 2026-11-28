@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
   "name": "@annealer/unplugin",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Unplugin for Annealer: checks and fixes attribute/declaration order in Vite, Rsbuild, Rspack, webpack, Rollup and Rolldown.",
   "keywords": [
     "formatter",

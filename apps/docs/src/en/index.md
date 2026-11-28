@@ -6,6 +6,9 @@ hero:
   name: annealer
   text: Attribute order by meaning
   tagline: Reorders HTML/Vue attributes and stylesheet declarations by semantic meaning, using swappable YAML profiles.
+  image:
+    src: /logo.svg
+    alt: annealer logo
   actions:
     - theme: brand
       text: Introduction

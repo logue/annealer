@@ -1,1 +1,7 @@
-[{ "type": "file", "name": "index", "label": "Overview" }, "cli", "javascript", "profile"]
+[
+  { "type": "file", "name": "index", "label": "Overview" },
+  "cli",
+  "javascript",
+  "bundler",
+  "profile"
+]

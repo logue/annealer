@@ -15,7 +15,7 @@ annealer is a formatter that reorders HTML and Vue template attributes by their 
 ```
 
 :::warning Work in progress
-annealer is under active development. The npm package is not published yet, and the profile format can still change before it is declared stable.
+annealer is under active development. The profile format can still change before it is declared stable.
 :::
 
 ## Why attribute order matters

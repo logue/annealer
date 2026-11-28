@@ -6,6 +6,9 @@ hero:
   name: annealer
   text: 属性を意味の順に
   tagline: HTML・Vue の属性とスタイルシートの宣言を、差し替え可能な YAML プロファイルに従って意味に基づき並べ替えます。
+  image:
+    src: /logo.svg
+    alt: annealer のロゴ
   actions:
     - theme: brand
       text: はじめに

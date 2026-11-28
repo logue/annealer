@@ -1,6 +1,6 @@
 [package]
 name = "annealer"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 description = "Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles."
 license = "MIT"
@@ -9,7 +9,7 @@ homepage = "https://logue.dev/annealer"
 authors = ["Logue <logue@hotmail.co.jp>"]
 keywords = ["html", "vue", "formatter", "attributes", "css"]
 categories = ["development-tools"]
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

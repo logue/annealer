@@ -4,17 +4,23 @@ description: anyl CLI または JavaScript から annealer を実行し、組み
 
 # 使い方
 
-annealer には、同じ Rust コアを使う 3 つの入口があります。
+annealer には、同じ Rust コアを使う 4 つの入口があります。
 
 - **`anyl`**: コマンドラインツール
 - **`annealer`（npm）**: WebAssembly を使う JavaScript API
+- **`@annealer/unplugin`（npm）**: バンドラーがファイルを読み込むときに検査・修正する Vite・Rsbuild 用プラグイン
 - **`annealer`（Rust クレート）**: 純粋関数 `format()`
 
 ## CLI
 
-npm パッケージにも、同じオプションを持つ Node.js 版の `anyl` が含まれています。インストール後は `pnpm exec anyl` で実行できます。
+npm パッケージには、Node.js 版の `anyl` が含まれています。
 
-リポジトリから CLI をビルドします（npm パッケージとクレートは未公開です）。
+```bash
+pnpm add -D annealer
+pnpm exec anyl --help
+```
+
+ネイティブ版の CLI をリポジトリからビルドすることもできます。
 
 ```bash
 cargo install --path crates/annealer
@@ -44,6 +50,19 @@ format(source, { language: 'html', profile: yamlText });
 ```
 
 `format()` は同期関数です。WebAssembly バイナリはパッケージに埋め込まれているため、ローダーやバンドラーの設定は不要です。[JavaScript API](../../api/javascript.md) を参照してください。
+
+## バンドラープラグイン {#bundler-plugin}
+
+```ts
+// vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
+import annealer from '@annealer/unplugin/vite';
+
+export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+`fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](../../api/bundler.md)を参照してください。
 
 ## 例
 
