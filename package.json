@@ -21,7 +21,7 @@
   "scripts": {
     "dev": "pnpm --filter annealer run build:wasm && pnpm --filter @annealer/demo run dev",
     "dev:docs": "pnpm run build:demo && pnpm --filter @annealer/docs run dev",
-    "build": "pnpm --filter annealer run build",
+    "build": "pnpm -r --filter './packages/*' run build",
     "build:demo": "pnpm --filter @annealer/demo... run build",
     "build:docs": "pnpm run build:demo && pnpm run build:rspress",
     "build:rspress": "pnpm --filter @annealer/docs run build",
@@ -29,7 +29,7 @@
     "preview": "pnpm --filter @annealer/demo run preview",
     "preview:docs": "pnpm --filter @annealer/docs run preview",
     "analyze": "pnpm --filter annealer run analyze",
-    "test": "pnpm -r --if-present run test",
+    "test": "pnpm run build && pnpm -r --if-present run test",
     "test:watch": "pnpm --filter annealer run test:watch",
     "lint": "run-s 'lint:*' --",
     "lint:rslint": "rs lint . --fix",

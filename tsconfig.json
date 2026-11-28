@@ -7,6 +7,7 @@
     // rstack.config.ts files
     { "path": "./tsconfig.node.json" },
     { "path": "./packages/annealer" },
+    { "path": "./packages/vite" },
     { "path": "./apps/demo" },
     { "path": "./apps/docs" }
   ]

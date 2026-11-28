@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, describe, expect, it } from 'rstack/test';
+
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { annealerPlugin, type AnnealerPluginOptions } from '../index';
+
+const UNSORTED = '<a href="/" id="home" class="link">Home</a>\n';
+
+type Transform = (
+  this: { warn: (message: string) => void },
+  code: string,
+  id: string
+) => Promise<void>;
+
+/** Runs the plugin's `transform` hook and collects its warnings. */
+const transform = async (
+  code: string,
+  id: string,
+  options: AnnealerPluginOptions = {}
+): Promise<string[]> => {
+  const warnings: string[] = [];
+  const hook = annealerPlugin(options).transform as Transform;
+  await hook.call({ warn: message => warnings.push(message) }, code, id);
+  return warnings;
+};
+
+describe('annealerPlugin', () => {
+  let directory: string;
+
+  beforeEach(async () => {
+    directory = await mkdtemp(path.join(tmpdir(), 'annealer-vite-'));
+  });
+
+  afterEach(async () => {
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  it('warns about a file that is not ordered', async () => {
+    const warnings = await transform(UNSORTED, path.join(directory, 'App.vue'));
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('App.vue');
+  });
+
+  it('stays quiet for an ordered file', async () => {
+    const file = path.join(directory, 'App.vue');
+    await transform(UNSORTED, file, { fix: true });
+    const sorted = await readFile(file, 'utf8');
+    expect(await transform(sorted, file)).toEqual([]);
+  });
+
+  it('writes the ordered source back with `fix`', async () => {
+    const file = path.join(directory, 'App.vue');
+    await writeFile(file, UNSORTED);
+    const warnings = await transform(UNSORTED, file, { fix: true });
+    expect(warnings).toEqual([]);
+    const written = await readFile(file, 'utf8');
+    expect(written).not.toBe(UNSORTED);
+    expect(written.indexOf('id=')).toBeLessThan(written.indexOf('href='));
+  });
+
+  it('never writes for an id with a query (Vue sub-requests)', async () => {
+    const file = path.join(directory, 'App.vue');
+    await writeFile(file, UNSORTED);
+    const warnings = await transform(
+      '.a { color: red; display: block; }',
+      `${file}?vue&type=style&index=0&lang.css`,
+      {
+        fix: true
+      }
+    );
+    expect(warnings).toEqual([]);
+    expect(await readFile(file, 'utf8')).toBe(UNSORTED);
+  });
+
+  it('ignores unsupported files, excluded files and virtual modules', async () => {
+    expect(await transform(UNSORTED, path.join(directory, 'main.ts'))).toEqual([]);
+    expect(await transform(UNSORTED, path.join(directory, 'node_modules/x/App.vue'))).toEqual([]);
+    expect(await transform(UNSORTED, '\0virtual:App.vue')).toEqual([]);
+  });
+
+  it('warns instead of failing on input it cannot format', async () => {
+    const file = path.join(directory, 'Broken.vue');
+    await writeFile(file, '<div class="a"');
+    const warnings = await transform('<div class="a"', file, { fix: true });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/^skipped .*unterminated/u);
+    expect(await readFile(file, 'utf8')).toBe('<div class="a"');
+  });
+
+  describe('formatOptions and overrides', () => {
+    const CLASSES = '<div class="p-px grow"></div>\n';
+
+    it('passes formatOptions to every file', async () => {
+      const options = { formatOptions: { classOrder: 'tailwind' } };
+      expect(await transform(CLASSES, path.join(directory, 'App.vue'), options)).toHaveLength(1);
+      expect(await transform(CLASSES, path.join(directory, 'index.html'))).toEqual([]);
+    });
+
+    it('applies an override only to the files it matches', async () => {
+      const options: AnnealerPluginOptions = {
+        overrides: [{ files: /\.vue$/u, formatOptions: { classOrder: 'tailwind' } }]
+      };
+      expect(await transform(CLASSES, path.join(directory, 'App.vue'), options)).toHaveLength(1);
+      expect(await transform(CLASSES, path.join(directory, 'index.html'), options)).toEqual([]);
+    });
+
+    it('lets the last matching override win', async () => {
+      const options: AnnealerPluginOptions = {
+        formatOptions: { classOrder: 'tailwind' },
+        overrides: [
+          { files: /\.vue$/u, formatOptions: { classOrder: 'bootstrap' } },
+          { files: /legacy\//u, exclude: /keep\//u, formatOptions: { classOrder: 'tailwind' } }
+        ]
+      };
+      // bootstrap ranks neither class, so their order stays.
+      expect(await transform(CLASSES, path.join(directory, 'App.vue'), options)).toEqual([]);
+      expect(
+        await transform(CLASSES, path.join(directory, 'legacy/App.vue'), options)
+      ).toHaveLength(1);
+      expect(
+        await transform(CLASSES, path.join(directory, 'legacy/keep/App.vue'), options)
+      ).toEqual([]);
+    });
+
+    it('treats another extension as a language set by an override', async () => {
+      const options: AnnealerPluginOptions = {
+        overrides: [{ files: /\.tpl$/u, formatOptions: { language: 'html' } }]
+      };
+      expect(await transform(UNSORTED, path.join(directory, 'page.tpl'), options)).toHaveLength(1);
+      expect(await transform(UNSORTED, path.join(directory, 'page.txt'), options)).toEqual([]);
+    });
+  });
+});

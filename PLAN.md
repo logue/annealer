@@ -372,6 +372,29 @@ rule-based class order, for the same diff-stability reason as attributes.
   in their config. Installing or updating a dependency must never change
   annealer's output by itself.
 
+### Package profile references (planned)
+
+Not implemented in the core yet; bundler plugins (`@annealer/vite-plugin`, and
+later Rsbuild) carry only a TODO until it is. This builds on "Library profile
+discovery" above: discovery finds candidates, and a reference is the explicit
+step that applies one.
+
+- **Source.** A package ships a profile as `node_modules/<package>/annealer.yaml`.
+- **Selection.** The project names the package in the bundler plugin options
+  (Vite, Rsbuild) or in its own root `annealer.yaml`. The named package's
+  `annealer.yaml` is then loaded and overrides what came before it.
+- **Version pin.** A reference may end in `@<version>` (`<package>@<version>`).
+  The version is the one declared in the package's `annealer.yaml`, which is
+  separate from the npm package version, so a profile change can be held back
+  even when the package itself is updated. If the installed profile's version
+  does not match the pin, annealer only warns and does not apply that profile
+  (for now).
+- **Order.** References are applied in order and the last one loaded wins.
+
+Still open: the version field and its comparison rule (exact match or a
+range), the syntax of references in the root `annealer.yaml`, and how this
+relates to the rule YAML split in "Profile composition (under consideration)".
+
 ### Implementation
 
 Implemented for `class` with a built-in `tailwind` class order (see

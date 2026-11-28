@@ -1,4 +1,8 @@
-# Annealer
+<p align="center">
+  <img src="https://raw.githubusercontent.com/logue/annealer/main/apps/docs/src/public/logo.svg" alt="Annealer logo" width="192" height="192" />
+</p>
+
+# ♨️ Annealer
 
 [![npm version](https://img.shields.io/npm/v/annealer.svg)](https://www.npmjs.com/package/annealer)
 [![NPM Downloads](https://img.shields.io/npm/dm/annealer.svg?style=flat)](https://www.npmjs.com/package/annealer)

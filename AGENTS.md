@@ -54,6 +54,7 @@ This is a pnpm workspace (TypeScript monorepo). The Rust core stays in
 ```plain
 packages/
   annealer/     # npm package `annealer` (library + `anyl` CLI, wasm wrapper)
+  vite/         # npm package `@annealer/vite-plugin`
 apps/
   demo/         # Rsbuild playground, consumes `annealer` via `workspace:*`
   docs/         # Rspress documentation site (embeds the demo)
@@ -61,7 +62,7 @@ crates/
   annealer/     # Rust core, compiled to WebAssembly for packages/annealer
 ```
 
-Future bundler integrations (Rsbuild/Rspack, Vite, …) go under `packages/` as
+Bundler integrations (Vite, and later Rsbuild/Rspack, …) go under `packages/` as
 separate packages depending on `annealer` with `workspace:*`.
 
 - **Rslib** - Builds the library for distribution (ESM and UMD)

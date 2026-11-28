@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="annealer-logo-title">
+  <title id="annealer-logo-title">Annealer</title>
+  <defs>
+    <!-- 硫黄温泉のお湯のグラデーション（中心の金〜乳白色〜淡い青緑） -->
+    <radialGradient id="sulfur-water" cx="50%" cy="52%" r="50%">
+      <stop offset="0%" stop-color="#FFE58F" />
+      <stop offset="35%" stop-color="#F6F2B8" />
+      <stop offset="70%" stop-color="#CBE8D4" />
+      <stop offset="100%" stop-color="#9BD3C4" />
+    </radialGradient>
+
+    <!-- 湯気のグラデーション（Rustオレンジ〜金蒸着ゴールド） -->
+    <linearGradient id="steam-grad" x1="0%" y1="100%" x2="20%" y2="0%">
+      <stop offset="0%" stop-color="#B83B14" />
+      <stop offset="50%" stop-color="#E87A24" />
+      <stop offset="100%" stop-color="#F7D070" />
+    </linearGradient>
+
+    <!-- 湯気（左右サブ）のグラデーション -->
+    <linearGradient id="steam-sub-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#C84619" />
+      <stop offset="55%" stop-color="#EB892A" />
+      <stop offset="100%" stop-color="#F5CA6B" />
+    </linearGradient>
+
+    <!-- 岩の照り返しグラデーション -->
+    <linearGradient id="rock-glow-left" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E66C22" />
+      <stop offset="100%" stop-color="#4A5863" />
+    </linearGradient>
+    <linearGradient id="rock-glow-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E66C22" />
+      <stop offset="100%" stop-color="#4A5863" />
+    </linearGradient>
+  </defs>
+
+  <!-- 奥側の岩（水面より後ろ） -->
+  <g id="back-rocks">
+    <!-- 左奥の岩 -->
+    <polygon points="105,310 120,255 162,242 185,275 160,315" fill="#4A5863" />
+    <polygon points="120,255 162,242 150,275 112,282" fill="#637380" />
+    <polygon points="162,242 185,275 160,315 150,275" fill="url(#rock-glow-left)" />
+
+    <!-- 中央奥の岩（一番高い岩） -->
+    <polygon points="158,285 182,222 238,215 268,255 245,295" fill="#3B4752" />
+    <polygon points="182,222 238,215 222,248 175,252" fill="#5D6E7A" />
+    <polygon points="238,215 268,255 245,295 222,248" fill="url(#rock-glow-left)" />
+
+    <!-- 右奥の岩 -->
+    <polygon points="248,285 275,232 332,235 352,278 320,308" fill="#424F5A" />
+    <polygon points="275,232 332,235 318,262 268,262" fill="#60717E" />
+    <polygon points="275,232 268,262 248,285 258,250" fill="url(#rock-glow-right)" />
+
+    <!-- 右端奥の岩 -->
+    <polygon points="325,295 348,252 396,265 408,318 365,332" fill="#34404A" />
+    <polygon points="348,252 396,265 382,292 340,285" fill="#576773" />
+    <polygon points="348,252 340,285 325,295 335,265" fill="url(#rock-glow-right)" />
+  </g>
+
+  <!-- 硫黄温泉のお湯 -->
+  <g id="hot-spring-water">
+    <ellipse cx="256" cy="322" rx="145" ry="68" fill="url(#sulfur-water)" />
+    <!-- 波紋のアクセント -->
+    <ellipse cx="256" cy="322" rx="108" ry="48" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3" />
+    <ellipse cx="256" cy="322" rx="68" ry="29" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2.5" />
+  </g>
+
+  <!-- 手前側の岩（水面より前） -->
+  <g id="front-rocks">
+    <!-- 左端の岩 -->
+    <polygon points="72,345 92,288 142,292 155,342 120,382 80,375" fill="#2F3A44" />
+    <polygon points="92,288 142,292 132,320 88,318" fill="#586875" />
+    <polygon points="142,292 155,342 132,320" fill="url(#rock-glow-left)" />
+    <polygon points="72,345 88,318 132,320 120,382 80,375" fill="#3B4752" />
+
+    <!-- 左手前の岩 -->
+    <polygon points="112,385 135,328 192,335 205,392 162,422 118,412" fill="#2A343D" />
+    <polygon points="135,328 192,335 182,362 130,358" fill="url(#rock-glow-left)" />
+    <polygon points="130,358 182,362 162,422 118,412" fill="#3E4B56" />
+    <polygon points="182,362 192,335 205,392 162,422" fill="#27313A" />
+
+    <!-- 中央手前の大きな岩 -->
+    <polygon points="188,415 212,352 288,352 312,415 278,448 222,448" fill="#2D3842" />
+    <polygon points="212,352 288,352 275,382 225,382" fill="url(#rock-glow-left)" />
+    <polygon points="225,382 275,382 278,448 222,448" fill="#465461" />
+    <polygon points="188,415 212,352 225,382 222,448" fill="#333F4A" />
+    <polygon points="275,382 288,352 312,415 278,448" fill="#252F38" />
+
+    <!-- 右手前の岩 -->
+    <polygon points="295,412 315,345 375,338 402,395 362,428 312,428" fill="#2A343D" />
+    <polygon points="315,345 375,338 368,368 315,372" fill="url(#rock-glow-right)" />
+    <polygon points="315,372 368,368 362,428 312,428" fill="#3D4A55" />
+    <polygon points="368,368 375,338 402,395 362,428" fill="#242E37" />
+
+    <!-- 右端の岩 -->
+    <polygon points="375,382 392,315 435,318 446,368 415,398 380,395" fill="#29333C" />
+    <polygon points="392,315 435,318 426,345 388,342" fill="#556572" />
+    <polygon points="388,342 426,345 415,398 380,395" fill="#37434E" />
+  </g>
+
+  <!-- 立ち上る3本の湯気（お湯の中心から上へ） -->
+  <g id="steam">
+    <!-- 左の湯気 -->
+    <path d="M 192,225
+             C 175,192 172,158 194,125
+             C 188,158 196,185 208,212
+             C 202,218 197,222 192,225 Z"
+          fill="url(#steam-sub-grad)" />
+
+    <!-- 中央のメイン湯気（お湯の中心から立ち上る） -->
+    <path d="M 252,318
+             C 228,272 232,235 256,195
+             C 278,158 265,112 246,74
+             C 282,108 298,156 274,202
+             C 252,242 248,276 262,314
+             C 258,316 255,317 252,318 Z"
+          fill="url(#steam-grad)" />
+
+    <!-- 右の湯気 -->
+    <path d="M 314,232
+             C 332,198 334,164 316,132
+             C 320,164 312,190 298,218
+             C 304,224 309,228 314,232 Z"
+          fill="url(#steam-sub-grad)" />
+  </g>
+</svg>

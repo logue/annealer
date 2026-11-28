@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.rstack.json",
+  "include": ["src/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "rootDir": "src",
+    "tsBuildInfoFile": "./.rstack/tsconfig.rslib.tsbuildinfo",
+    "types": ["rstack/types", "node"]
+  }
+}
