@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://github.com/logue/annealer/raw/refs/heads/main/crates/annealer/schema/profile.schema.json
+#
+# annealer rules for the `<vrm-canvas>` tag of vue-vrm.
+#
+# A stand-in until vue-vrm ships its own `annealer.yaml`. Like the
+# vue-codemirror6 profile, it builds on the built-in `vue` profile and leaves
+# standard HTML attributes (`width`, `loop`, `tabindex`) to it.
+schemaVersion: 1
+name: vue-vrm
+# Version of these rules, for `plugin: [vue-vrm@1]`; not the npm version.
+version: 1
+description: Attribute order for the <vrm-canvas> tag of vue-vrm.
+extends: vue
+
+groups:
+  # Model, animation and expressions
+  - name: vrm-model
+    match: [model-data, animation-data, animation-weights, expressions, auto-blink]
+    sort: listed
+    before: other
+
+  # Canvas size, next to `width` and `height`
+  - name: vrm-size
+    match: [max-width, aspect-ratio]
+    sort: listed
+    after: dimensions
+
+  # Background and overlays
+  - name: vrm-background
+    match: [bg-transparent, bg-image, show-grid, caption]
+    sort: listed
+    before: other
+
+  # Camera
+  - name: vrm-camera
+    match:
+      - camera-options
+      - camera-distance
+      - camera-euler
+      - camera-offset
+      - camera-look-at
+      - camera-interaction
+    sort: listed
+    before: other
+
+  # Lighting
+  - name: vrm-lighting
+    match: [ambient-light, directional-light]
+    sort: listed
+    before: other
+
+  # Rendering
+  - name: vrm-rendering
+    match: [shader-pass, render]
+    sort: listed
+    before: other

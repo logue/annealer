@@ -72,7 +72,7 @@ const signatureOf = name => {
       count: properties.length === count ? undefined : count
     };
   }
-  return undefined;
+  return;
 };
 
 const NUMBER = /^\d+(?:\.\d+)?$/u;

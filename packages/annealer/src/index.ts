@@ -24,6 +24,10 @@ export type BuiltinStylesheetOrder = 'default';
 
 let ready = false;
 
+const warn = (message: string): void => {
+  console.warn(`annealer: ${message}`);
+};
+
 const decode = (base64: string): Uint8Array<ArrayBuffer> => {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -65,7 +69,9 @@ export const format = (input: string, options: FormatOptions = {}): string => {
     options.language ?? FormatOptions.language,
     options.profile,
     options.classOrder,
-    options.stylesheetOrder
+    options.stylesheetOrder,
+    options.resolvePlugin,
+    options.onWarning ?? warn
   );
 };
 

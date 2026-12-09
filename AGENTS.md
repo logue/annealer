@@ -1,259 +1,144 @@
 # AGENTS.md
 
-This project uses Rstack CLI as its JS toolchain:
+Annealer reorders HTML/Vue attributes and stylesheet declarations by semantic meaning.
+The core is written in Rust and compiled to WebAssembly for the npm packages. The
+JS side uses Rstack CLI as its toolchain; for CLI and configuration details, follow
+`.agents/skills/rstack-cli-docs/SKILL.md`.
 
-- Read the docs linked from `node_modules/rstack/docs/llms.txt` when needed
-- Online docs: <https://rstack.rs/llms.txt>
-- Run `rs -h` for CLI help
+**Last updated**: 2026-12-09
 
-## Setup & Overview
+## Setup
 
-- **Build tools**: Rstack (rslib for library, rsbuild for demo, rspress for documantation site)
-- **Linter**: Rslint and Prettier
-- **Testing**: Rstest
-- **Language**: TypeScript 7
+- **Languages**: Rust (edition 2024) and TypeScript 7
 - **Package manager**: pnpm (do not use npm or yarn)
+- **Required tools**: a Rust toolchain and `wasm-pack`. Every library or demo build
+  compiles the WebAssembly core first.
+- **Versions**: each `package.json`, the `catalog` in `pnpm-workspace.yaml`, and
+  `crates/annealer/Cargo.toml` are the source of truth.
+- **Editor**: VS Code settings and recommended extensions are in `.vscode/`.
+- Keep `minimumReleaseAge: 0` in `pnpm-workspace.yaml`. It prevents pnpm from
+  auto-injecting `minimumReleaseAgeExclude`, keeping version resolution predictable.
 
-**Last updated**: 2026-11-28
-**Verified with**: `package.json` in this repository
+## Project Structure
 
-### Tool Versions
+This repository is a pnpm workspace (`packages/*`, `apps/*`) and a Cargo workspace (`crates/*`).
 
-See `package.json` for authoritative dependency versions.
+| Path                | Contents                                                          | Tool    | Output                       |
+| ------------------- | ----------------------------------------------------------------- | ------- | ---------------------------- |
+| `crates/annealer`   | Rust core and native `anyl` CLI                                   | Cargo   | `target/`                    |
+| `packages/annealer` | npm package `annealer`: library (ESM, UMD) and `anyl` CLI         | Rslib   | `packages/annealer/dist/`    |
+| `packages/unplugin` | npm package `@annealer/unplugin`: bundler plugins (ESM)           | Rslib   | `packages/unplugin/dist/`    |
+| `apps/demo`         | Playground, embedded in the documentation site                    | Rsbuild | `apps/docs/src/public/demo/` |
+| `apps/docs`         | Documentation site (`en`, `ja`, `zh`), source in `apps/docs/src/` | Rspress | `docs/`                      |
 
-This guide assumes:
+- Do not edit generated files: the outputs above, `packages/annealer/src/wasm/`
+  (from `build:wasm`), and `crates/annealer/class-orders/*.yaml` (from `generate:*`).
+- The `anyl` CLI has two implementations: `crates/annealer/src/bin/` and
+  `packages/annealer/src/cli.ts`. Keep their behavior in sync.
+- Put bundler integrations in `packages/unplugin`. Other integrations are separate
+  packages under `packages/` that depend on `annealer` with `workspace:*`.
+- `PLAN.md` records the design and its rationale; `PROGRESS.md` records what is done.
 
-- TypeScript 7.0.2 or later
-- rstack 0.9.5 or later
+### Configuration
 
-**If you encounter version-related issues, check `package.json` directly—it is the source of truth.**
-
-### Dependency Management
-
-- `minimumReleaseAge: 0` is set in `pnpm-workspace.yaml` to prevent unpredictable auto-injection of `minimumReleaseAgeExclude`
-- This ensures version resolution is deterministic and reproducible across projects
-
-### VS Code Setup
-
-Recommended extensions are listed in `.vscode/extensions.json`.
-Formatter and linter are configured in `.vscode/settings.json`:
-
-- Default formatter: **Prettier**
-- Format on save: enabled
-- Auto-fix on save: Rslint
-
-When you open the project in VS Code, you'll be prompted to install recommended extensions.
-
-## Project
-
-### Project Structure
-
-This is a pnpm workspace (TypeScript monorepo). The Rust core stays in
-`crates/` as a Cargo workspace; the npm side is split into packages:
-
-```plain
-packages/
-  annealer/     # npm package `annealer` (library + `anyl` CLI, wasm wrapper)
-  unplugin/     # npm package `@annealer/unplugin` (Vite, Rsbuild, Rspack, webpack, …)
-apps/
-  demo/         # Rsbuild playground, consumes `annealer` via `workspace:*`
-  docs/         # Rspress documentation site (embeds the demo)
-crates/
-  annealer/     # Rust core, compiled to WebAssembly for packages/annealer
-```
-
-Bundler integrations go in `packages/unplugin` (one codebase for every bundler via unplugin); other integrations go under `packages/` as
-separate packages depending on `annealer` with `workspace:*`.
-
-- **Rslib** - Builds the library for distribution (ESM and UMD)
-  - Package: `packages/annealer`
-  - Command: `pnpm run build`
-  - Output: `packages/annealer/dist/` (published to npm)
-  - The WebAssembly core is generated into `packages/annealer/src/wasm/` by
-    `packages/annealer/scripts/build-wasm.mjs`
-- **Rsbuild** - Builds the demo application
-  - Package: `apps/demo` (builds `annealer` first)
-  - Command: `pnpm run build:demo`
-  - Output: `apps/docs/src/public/demo/`
-- **Rspress** - Builds the documentation site
-  - Package: `apps/docs`, source `apps/docs/src/`
-  - Command: `pnpm run build:docs`
-  - Output: `docs/`
-- **Rstest** - Runs the test suite of every package (`pnpm -r run test`)
-  - Command: `pnpm run test`
-- **Rslint and Prettier** - Lints and formats the whole repository
-  - Command: `pnpm run lint`
-
-Configuration follows the Rstack monorepo layout: the root `rstack.config.ts`
-holds only repository-wide `define.lint`, `define.fmt`, and `define.staged`.
-Each package has its own `rstack.config.ts` (`define.lib`/`define.test`,
-`define.app`, `define.doc`); Rstack does not merge it with the root config.
-TypeScript configuration is layered:
-
-- `tsconfig.rstack.json` - Shared compiler options (module resolution, strictness
-  helpers). Every package config extends it and adds only what differs.
-- `tsconfig.json` - Solution file; references `tsconfig.node.json` and each
-  package directory.
-- `tsconfig.node.json` - `rstack.config.ts` files
-- `<package>/tsconfig.json` - Per-package solution file listing its use-case configs:
-  - `packages/annealer/tsconfig.rslib.json` - Library source and declaration generation
-    - `packages/annealer/tsconfig.cli.json` - `anyl` CLI (extends rslib)
-    - `packages/annealer/tsconfig.rstest.json` - Tests (extends rslib)
-  - `apps/demo/tsconfig.rsbuild.json` - Demo application
-  - `apps/docs/tsconfig.rspress.json` - Documentation site and theme
-
-Type-aware linting finds `packages/*/tsconfig.*.json` and
-`apps/*/tsconfig.*.json` by glob. When adding a package, give it a
-`tsconfig.json` solution file plus use-case configs extending
-`../../tsconfig.rstack.json`, and add one reference line to the root
-`tsconfig.json`.
-
-Run a single package's script with `pnpm --filter <name> run <script>`.
-
-### Development Workflow
-
-- `pnpm run dev` - Start the demo development server with hot reload
-- `pnpm run build` - Build the library for production
-- `pnpm run build:demo` - Build the demo application
-- `pnpm run preview` - Preview the built demo application
-- `pnpm run dev:docs` - Start the Rspress documentation server
-- `pnpm run build:docs` - Build the documentation into `docs/`
-- `pnpm run preview:docs` - Preview the built documentation site
+- The root `rstack.config.ts` holds only repository-wide `define.lint`, `define.fmt`,
+  and `define.staged`. Each package has its own `rstack.config.ts` for building and
+  testing; Rstack does not merge it with the root config.
+- `tsconfig.rstack.json` holds the shared compiler options. Each package has a
+  `tsconfig.json` that only references its use-case configs (`tsconfig.rslib.json`,
+  `tsconfig.rstest.json`, …), which extend the shared one directly or indirectly.
+- When adding a package, follow the same layout and add a reference to the root
+  `tsconfig.json`. Linting finds `tsconfig.*.json` by glob.
 
 ## Commands
 
-- `pnpm run dev` - Start the demo development server with hot reload
-- `pnpm run dev:docs` - Start the Rspress documentation server
-- `pnpm run build:docs` - Build the documentation into `docs/`
+Run these from the repository root. For a single package, use
+`pnpm --filter <name> run <script>`.
+
+- `pnpm run dev` - Build the WebAssembly core and start the demo development server
+- `pnpm run dev:docs` - Build the demo and start the documentation server
+- `pnpm run build` - Build all packages in `packages/`
+- `pnpm run build:wasm` - Build only the WebAssembly core
+- `pnpm run build:demo` - Build the demo and the library it depends on
+- `pnpm run build:docs` - Build the demo and the documentation site
+- `pnpm run preview` - Preview the built demo
 - `pnpm run preview:docs` - Preview the built documentation site
-- `pnpm run lint` - Lint and format all code (Biome + Rslint)
-- `pnpm run analyze` - Analyze library build artifacts
-- `pnpm run test` - Run tests at once
-- `pnpm run test:watch` - Watch mode for tests
-- `pnpm run clean` - Remove build artifacts
-- `pnpm run clean:hard` - Remove build artifact and build caches
+- `pnpm run lint` - Lint (with auto-fix) and format the JS side (Rslint + Prettier)
+- `pnpm run test` - Build the packages and run all Rstest tests once
+- `pnpm run test:watch` - Run the `packages/annealer` tests in watch mode
+- `cargo test` - Run the Rust tests (not included in `pnpm run test`)
+- `cargo fmt` / `cargo clippy` - Format / lint the Rust code (not included in `pnpm run lint`)
+- `pnpm run generate:tailwind` / `generate:bootstrap` - Regenerate the built-in class orders
+- `pnpm run release:version <version>` - Set the version of all published packages and
+  the crate, and update `CHANGELOG.md`
+- `pnpm run analyze` - Build `packages/annealer` with Rsdoctor analysis
+- `pnpm run clean` - Remove JS build artifacts
+- `pnpm run clean:hard` - Remove JS build artifacts and caches
 
-### Rsdoctor Analysis (AI Internal Use)
+## Code Design
 
-Use Rsdoctor analysis internally to support evidence-based bundle optimization.
-Keep this workflow read-only unless the user explicitly asks for setup or code
-changes.
-
-- First check a user-provided or known path for a real `rsdoctor-data.json`. If
-  no path is available and a report needs to be generated, run
-  `pnpm run analyze` before searching. Since `.rstack/` is gitignored, use
-  `rg --hidden --no-ignore --files .rstack` to locate the generated file;
-  ordinary `rg --files` will omit it.
-- Do not run `rsdoctor-agent` until the data file exists. If it is missing, ask
-  for its path or generate it with `pnpm run analyze` when generation is
-  required.
-- `rsdoctor` from `@rsdoctor/cli` is only the browser viewer. It is not a
-  substitute for the data-fetching `rsdoctor-agent` from
-  `@rsdoctor/agent-cli`.
-- This repository uses `@rsdoctor/rspack-plugin` 1.6.x. If JSON output is not
-  produced by the normal script, use `RSDOCTOR_OUTPUT=json RSDOCTOR=true pnpm run build`.
-  For plugin versions below 1.5.11, configure brief JSON output instead of
-  using `RSDOCTOR_OUTPUT=json`.
-- Validate that the generated data is valid JSON before analysis. A
-  `.rstack/.rsdoctor/manifest.json` file alone is only a viewer index.
-- Fetch only the default evidence first: build cost, top assets, top packages,
-  duplicate packages, cross-chunk duplication, and retained tree-shaking
-  modules. Bound output with filters, pagination, and limits.
-- Rank recommendations by measured impact. Trace issuer/reference chains,
-  inspect bailout reasons, change configuration, or rerun builds only as an
-  explicit follow-up.
-- Present findings as high-priority issues, proposed solutions, optional
-  reference-chain follow-ups, and remaining deep-dive categories. Include
-  concrete sizes, times, counts, paths, or rule codes where available.
-
-For command details and version-specific generation rules, read
-`.agents/skills/rsdoctor-analysis/SKILL.md` and its references.
-
-### Rspress Documentation
-
-The documentation site is configured with `define.doc()` in `apps/docs/rstack.config.ts`.
-Its source root is `apps/docs/src/` and its generated output is `docs/`; keep these
-paths aligned with the Rspress config and the package scripts. When updating the
-documentation site, follow `.agents/skills/rspress-docs-generator/SKILL.md` and
-validate changes with `pnpm run build:docs`.
-
-### Directory Structure & File Organization
-
-- **`types/`** — Type-only definitions:
-  - `.d.ts`: Type aliases, interfaces, generic types (no values)
-  - `.ts`: Type definitions paired with default values or constants
-- **`interfaces/`** — Use only when:
-  - Multiple inheritance levels needed
-  - Clear contract inheritance matters
-
-### Facade Pattern: Hiding Complexity
-
-This project employs the **Facade pattern**. The public API should be simple and focused;
-internal complexity is intentionally hidden.
-
-- Users interact with high-level operations (read/write files, transform data)
-- Implementation details (binary parsing, encoding, version handling) are internal
-- This reduces cognitive load and provides stable contracts
-
-Example: [`symbol-art-parser`](https://github.com/logue/symbol-art-parser) exposes only `.sar` ↔ JSON conversions, hiding binary protocol details.
-
-### API Design Principle
-
-Prioritize external API clarity over internal implementation patterns.
-Hidden complexity is acceptable if it provides users with simple, intuitive interfaces.
-
-This may include using the same identifier for both type and value when it improves ergonomics.
+- **Facade pattern**: Keep the public API simple and focused on high-level operations.
+  Hide implementation details such as binary parsing, encoding, and version handling.
+  Example: [`symbol-art-parser`](https://github.com/logue/symbol-art-parser) exposes only `.sar` ↔ JSON conversions.
+- Prioritize external API clarity over internal implementation patterns. The same
+  identifier may be used for both a type and a value when it improves ergonomics.
+- **`types/`**: Use `.d.ts` for types only (no values), and `.ts` for types paired
+  with default values or constants.
+- **`interfaces/`**: Use only when multiple inheritance levels are needed or clear
+  contract inheritance matters.
 
 ## Testing
 
-This project uses **Rstest** for testing.
+### TypeScript (Rstest)
 
-### Running Tests
+- Co-locate tests with the source: `src/cli/files.ts` is tested by
+  `src/cli/__tests__/files.spec.ts`.
+- Use descriptive test names and group related tests with `describe`.
+- Clean up resources after tests (`afterEach`, `afterAll`).
+- Follow the same TypeScript rules as non-test code.
 
-- `pnpm run test` - Run all tests
-- `pnpm run test:watch` - Run tests in watch mode
+### Rust
 
-### Test Structure & Naming
+- Integration tests are in `crates/annealer/tests/`. Input and expected output pairs
+  are in `tests/fixtures/` (`card.less` and `card.expected.less`).
+- Formatting must be idempotent: formatting the output again must not change it.
+- When changing the profile format, update the loader and the JSON Schemas in
+  `crates/annealer/schema/` together.
 
-Tests are co-located with source code in `__tests__/` directories:
+## Documentation
 
-```plain
-src/
-  components/
-    Button.ts
-    __tests__/
-      Button.spec.ts
-  utils/
-    helpers.ts
-    __tests__/
-      helpers.spec.ts
-```
+- When updating the documentation site, follow `.agents/skills/rspress-docs-generator/SKILL.md`
+  and validate changes with `pnpm run build:docs`.
+- When creating or updating pages in `apps/docs/src/`, update `en`, `ja` and `zh`
+  together. You MUST keep 1-to-1 Markdown block parity between the languages and
+  `llms.txt` compatibility.
+- The Playground (`apps/demo/`) is single-language only; do NOT localize it.
+- Files in `apps/demo/src/samples/` are sample input, some of it intentionally broken.
+  Do not fix or format them.
+- In Markdown, wrap names containing `__` in backticks (`__tests__`, `__dirname`)
+  so they are not converted to bold.
 
-Naming convention:
+## Bundle Analysis
 
-- Test files: `[SourceFile].spec.ts`
-- Co-location makes tests easy to find and maintain
+Follow `.agents/skills/rsdoctor-analysis/SKILL.md`. Specific to this repository:
 
-### Test Code Style
+- `pnpm run analyze` alone writes only the browser report. To generate
+  `rsdoctor-data.json`, run `RSDOCTOR_OUTPUT=json pnpm run analyze`.
+- The output goes to `packages/annealer/.rstack/`, which is gitignored. Use
+  `rg --hidden --no-ignore --files packages/annealer/.rstack` to locate the data files.
+  `rg` (ripgrep) is not installed by `pnpm install`; install it separately.
+- The build also creates `packages/annealer/.rsdoctor/`, which is not gitignored.
+  Do not commit it.
+- Use `rsdoctor-agent` from `@rsdoctor/agent-cli` to fetch data. `rsdoctor` from
+  `@rsdoctor/cli` is only the browser viewer.
 
-- Use descriptive test names
-- Group related tests with `describe`
-- Use `it` or `test` for individual cases
-- Clean up resources after tests (`afterEach`, `afterAll`)
-- Follow the same TypeScript rules as non-test code
+## Git & PR Rules
 
-## Markdown Generation
-
-When generating markdown (documentation, AGENTS.md, etc.):
-
-- **Preserve code formatting**: `__` should NOT be converted to bold
-  within inline code or code blocks
-- Use backticks for inline code: `` `__tests__` ``
-- Code blocks will preserve literal `__` as-is
-- This applies to Node.js globals (`__dirname`, `__filename`)
-  and directory names (`__tests__`, `__mocks__`, etc.)
-
-Example:
-
-- ✓ Tests in `` `__tests__` `` directories
-- ✗ Tests in `**tests**` directories (incorrect)
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/),
+  e.g. `fix(api): handle 429 rate limit with exponential backoff`.
+- PRs should be focused on a single purpose; aim for diffs under ~400 lines.
+- Commits and PRs are made in the name of the human you work with (their git configuration). Do not change `user.name` / `user.email`.
+- **No mention of AI**: no "Co-Authored-By: Claude/Codex", no "Generated with…", no "AI-assisted" in commits, PRs or comments.
+- Minimum **1 approving review** required before merging to `main`.
+- **Secrets and personal data**: `git diff origin/main...HEAD` contains no secret, capability URL, credential or personal path.
+- **PR description must include**: what changed, how to test, and screenshots if UI is affected.

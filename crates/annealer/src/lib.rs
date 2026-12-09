@@ -140,9 +140,10 @@ pub fn format(input: &str, config: &Config) -> Result<String, FormatError> {
             message,
         })
     };
-    // In markup, `<style>` and `style` are only touched when the profile has
-    // a `stylesheet` section.
-    let markup_order = profile_order.map(|order| config.stylesheet_order.as_ref().unwrap_or(order));
+    // In markup, `<style>` is only touched when an order is given, explicitly
+    // or by the profile's `stylesheet` section. `style` attributes also need
+    // the profile's `styleAttribute`.
+    let markup_order = config.stylesheet_order.as_ref().or(profile_order);
     let class_order = config
         .class_order
         .as_ref()

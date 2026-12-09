@@ -1,0 +1,12 @@
+# The project's own profile. Each package in `plugin` ships its rules as
+# `node_modules/<package>/annealer.yaml`. They are applied after `extends`, in
+# order, so the last one listed wins, and this file overrides them all.
+# `<package>@<version>` pins the version of the package's rules (`version` in
+# its annealer.yaml, not the npm version); omit it to use the installed rules.
+# Rules of another version are skipped with a warning.
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm@1 # only while its rules are at version 1.x

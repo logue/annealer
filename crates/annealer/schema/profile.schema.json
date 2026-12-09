@@ -36,6 +36,35 @@
         }
       ]
     },
+    "version": {
+      "description": "Version of this profile's rules, for `plugin` entries that pin it (`<package>@<version>`). Separate from the npm package version. Not inherited.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)*$"
+        }
+      ]
+    },
+    "plugin": {
+      "description": "Packages whose profile (`node_modules/<package>/annealer.yaml`) this profile builds on: a package name, or a list of them. An entry may pin the rule version the package's profile declares in `version`: `<package>@1` matches `1`, `1.2`, `1.2.3`; a profile that doesn't match is skipped with a warning. They are applied after `extends`, in order, so a later package overrides an earlier one, and this profile overrides them all. Profiles are merged as with `extends`.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
     "normalize": {
       "description": "Attribute name rewrites applied before classification.",
       "type": "object",
@@ -270,7 +299,7 @@
     }
   },
   "if": {
-    "required": ["extends"]
+    "anyOf": [{ "required": ["extends"] }, { "required": ["plugin"] }]
   },
   "then": {
     "properties": {

@@ -170,7 +170,7 @@ const visit = (nodes, layer) => {
     }
   }
 };
-visit(parse(css), undefined);
+visit(parse(css));
 
 // --- Rules ----------------------------------------------------------------
 

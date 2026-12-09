@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-use annealer::{ClassOrder, Config, Language, Profile, StylesheetOrder, format};
+use annealer::{ClassOrder, Config, Language, Profile, Resolver, StylesheetOrder, format};
 
 #[path = "anyl/files.rs"]
 mod files;
@@ -82,23 +82,75 @@ fn load_profile(spec: &str) -> Result<Profile, String> {
     let yaml = std::fs::read_to_string(spec).map_err(|error| format!("{spec}: {error}"))?;
     let id = std::fs::canonicalize(spec)
         .map_or_else(|_| spec.to_owned(), |path| path.display().to_string());
-    let mut resolver = |name: &str, from: Option<&str>| resolve_profile(name, from.unwrap_or(&id));
-    Profile::from_yaml_with(&yaml, &mut resolver).map_err(|error| format!("{spec}: {error}"))
+    let profile = Profile::from_yaml_with(&yaml, &mut FileResolver { root: id })
+        .map_err(|error| format!("{spec}: {error}"))?;
+    for warning in profile.warnings() {
+        eprintln!("warning: {spec}: {warning}");
+    }
+    Ok(profile)
 }
 
-/// Resolves an `extends` entry: a built-in profile name, or a path relative
-/// to the extending profile file.
-fn resolve_profile(spec: &str, from: &str) -> Option<(String, String)> {
-    if let Some(yaml) = Profile::builtin_yaml(spec) {
-        return Some((format!("builtin:{spec}"), yaml.to_owned()));
+/// Loads the profiles a profile file names: `extends` as a built-in profile
+/// name or a path relative to the naming file, `plugin` as a package found in
+/// `node_modules` next to the naming file or in a parent directory.
+struct FileResolver {
+    /// Id of the profile file passed in.
+    root: String,
+}
+
+impl FileResolver {
+    /// Directory of the profile `from` (the profile passed in when `None`);
+    /// the current directory for a built-in profile.
+    fn base<'a>(&'a self, from: Option<&'a str>) -> &'a Path {
+        let from = from.unwrap_or(&self.root);
+        Path::new(from)
+            .parent()
+            .filter(|_| !from.starts_with("builtin:"))
+            .unwrap_or(Path::new("."))
     }
-    let base = Path::new(from)
-        .parent()
-        .filter(|_| !from.starts_with("builtin:"))
-        .unwrap_or(Path::new("."));
-    let path = std::fs::canonicalize(base.join(spec)).ok()?;
+}
+
+/// `(id, yaml)` of the file at `path`, its id being its canonical path.
+fn read_profile(path: &Path) -> Option<(String, String)> {
+    let path = std::fs::canonicalize(path).ok()?;
     let yaml = std::fs::read_to_string(&path).ok()?;
     Some((path.display().to_string(), yaml))
+}
+
+/// `name` or `@scope/name`, without path tricks.
+fn is_package_name(name: &str) -> bool {
+    let part =
+        |part: &str| !part.is_empty() && !part.starts_with('.') && !part.contains(['/', '\\', '@']);
+    match name.strip_prefix('@') {
+        Some(scoped) => scoped
+            .split_once('/')
+            .is_some_and(|(scope, rest)| part(scope) && part(rest)),
+        None => part(name),
+    }
+}
+
+impl Resolver for FileResolver {
+    fn resolve(&mut self, spec: &str, from: Option<&str>) -> Option<(String, String)> {
+        if let Some(yaml) = Profile::builtin_yaml(spec) {
+            return Some((format!("builtin:{spec}"), yaml.to_owned()));
+        }
+        read_profile(&self.base(from).join(spec))
+    }
+
+    fn resolve_plugin(&mut self, name: &str, from: Option<&str>) -> Option<(String, String)> {
+        if !is_package_name(name) {
+            return None;
+        }
+        let base = std::fs::canonicalize(self.base(from)).ok()?;
+        base.ancestors().find_map(|directory| {
+            read_profile(
+                &directory
+                    .join("node_modules")
+                    .join(name)
+                    .join("annealer.yaml"),
+            )
+        })
+    }
 }
 
 fn load_class_order(spec: &str) -> Result<ClassOrder, String> {
@@ -208,17 +260,23 @@ fn run(cli: &Cli) -> Result<bool, String> {
     }
 
     let mut any_changed = false;
-    let mut failed = false;
+    let mut skipped = 0usize;
     for path in &expanded.files {
         match process_file(path, cli, &options) {
             Ok(changed) => any_changed |= changed,
             Err(message) => {
                 eprintln!("error: {message}");
-                failed = true;
+                skipped += 1;
             }
         }
     }
-    if failed {
+    // On stderr: stdout carries the formatted output or the `--check` list.
+    let total = expanded.files.len();
+    eprintln!(
+        "Total: {total}, processed: {}, skipped: {skipped}",
+        total - skipped
+    );
+    if skipped > 0 {
         return Err("some files could not be formatted".to_owned());
     }
     Ok(any_changed)

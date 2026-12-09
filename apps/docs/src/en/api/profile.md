@@ -44,19 +44,21 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 
 ## Top level
 
-| Key             | Type               | Required | Description                                                                        |
-| --------------- | ------------------ | -------- | ---------------------------------------------------------------------------------- |
-| `schemaVersion` | `1`                | yes      | Profile format version.                                                            |
-| `name`          | string             | yes      | Profile name.                                                                      |
-| `description`   | string             |          | Human-readable summary.                                                            |
-| `extends`       | string \| string[] |          | Profiles to build on. See [`extends`](#extends).                                   |
-| `normalize`     | object             |          | Attribute name rewrites.                                                           |
-| `layout`        | object             |          | Start-tag layout rules.                                                            |
-| `groups`        | array              | yes¹     | Attribute groups in output order.                                                  |
-| `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                     |
-| `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order. |
+| Key             | Type               | Required | Description                                                                            |
+| --------------- | ------------------ | -------- | -------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                | yes      | Profile format version.                                                                |
+| `name`          | string             | yes      | Profile name.                                                                          |
+| `description`   | string             |          | Human-readable summary.                                                                |
+| `version`       | integer \| string  |          | Version of this profile's rules, for `plugin` pins. See [Version pins](#version-pins). |
+| `extends`       | string \| string[] |          | Profiles to build on. See [`extends`](#extends).                                       |
+| `plugin`        | string \| string[] |          | Packages whose profile to build on. See [`plugin`](#plugin).                           |
+| `normalize`     | object             |          | Attribute name rewrites.                                                               |
+| `layout`        | object             |          | Start-tag layout rules.                                                                |
+| `groups`        | array              | yes¹     | Attribute groups in output order.                                                      |
+| `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                         |
+| `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order.     |
 
-¹ Not required with `extends`; the merged profile must have them.
+¹ Not required with `extends` or `plugin`; the merged profile must have them.
 
 ## `extends`
 
@@ -93,6 +95,48 @@ The profiles are merged in order, so **the later one wins**: each entry of `exte
 The chain is flattened first: a base that has `extends` of its own brings its bases in front of it. Validation runs once, on the merged result, so a base may be partial (no `groups`, no fallback group). A profile that extends itself, directly or not, is an error.
 
 The JavaScript API has no file system: there, `extends` can only name built-in profiles.
+
+## `plugin`
+
+Builds a profile on the profiles that packages ship: a package name, or a list of them. A package provides its profile as `annealer.yaml` in its package root.
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+The packages are merged after `extends`, in the order listed, so **the last one listed wins**, and the profile itself overrides them all. They merge the same way as [`extends`](#extends).
+
+- **Lookup.** `node_modules/<package>/annealer.yaml`, in the directory of the profile file or the nearest parent directory that has it. A package named by another package's profile is looked up from that package first. The [bundler plugin](./bundler.md) starts from the project root.
+- **Each profile is merged once.** A base that several layers share, such as `extends: vue` in the project and in each package, is merged where it first appears and skipped after that, so it doesn't undo what came in between.
+- **A package without `annealer.yaml` is an error.**
+- **The JavaScript API** has no file system: give `format()` a [`resolvePlugin`](./javascript.md) function that returns the YAML text.
+
+### Version pins
+
+An entry can pin the version of the package's rules: `<package>@<version>`. The version is the `version` the package's `annealer.yaml` declares, not the npm package version, so a project can keep a rule change out even when it updates the package.
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **Without a pin**, the installed rules are used, whatever their version.
+- **A pin matches by leading components.** `@1` matches `1`, `1.2` and `1.2.3`; `@1.2` matches `1.2` and `1.2.3`.
+- **Rules of another version are not applied.** annealer warns and goes on without that package; a profile without `version` matches no pin. The CLI prints the warning to stderr, the JavaScript API passes it to `onWarning`.
+- **`version` is not inherited.** It describes the file it is in.
 
 ## `normalize`
 
@@ -143,7 +187,7 @@ See [Stylesheets](../guide/concepts/stylesheets.md) for details.
 | `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](../guide/concepts/stylesheets.md#stylesheet-orders). |
 | `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                 |
 
-Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 

@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'rstack/test';
+import { afterEach, beforeEach, describe, expect, it, rs } from 'rstack/test';
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -37,7 +37,12 @@ const transform = async (
     return [];
   }
   const warnings: string[] = [];
-  await hook.handler.call({ warn: (message: unknown) => warnings.push(String(message)) }, code, id);
+  const context = {
+    warn: (message: unknown) => {
+      warnings.push(String(message));
+    }
+  };
+  await hook.handler.call(context, code, id);
   return warnings;
 };
 
@@ -104,6 +109,26 @@ describe('unplugin-annealer', () => {
     expect(await readFile(file, 'utf8')).toBe('<div class="a"');
   });
 
+  it('prints the file counts once per build', async () => {
+    const info = rs.spyOn(console, 'info').mockImplementation(rs.fn());
+    try {
+      const plugin = unpluginFactory({}, { framework: 'vite' } as UnpluginContextMeta);
+      const { handler } = plugin.transform as unknown as TransformHook;
+      const buildEnd = plugin.buildEnd as unknown as () => void;
+      const context = { warn: rs.fn() };
+      await handler.call(context, UNSORTED, path.join(directory, 'App.vue'));
+      await handler.call(context, UNSORTED, path.join(directory, 'App.vue'));
+      await handler.call(context, '<p>x</p>\n', path.join(directory, 'index.html'));
+      await handler.call(context, '<div class="a"', path.join(directory, 'Broken.vue'));
+      buildEnd();
+      buildEnd();
+      expect(info).toHaveBeenCalledTimes(1);
+      expect(info.mock.calls[0]?.[0]).toContain('Total: 3, processed: 2, skipped: 1');
+    } finally {
+      info.mockRestore();
+    }
+  });
+
   describe('formatOptions and overrides', () => {
     const CLASSES = '<div class="p-px grow"></div>\n';
 
@@ -145,6 +170,85 @@ describe('unplugin-annealer', () => {
       };
       expect(await transform(UNSORTED, path.join(directory, 'page.tpl'), options)).toHaveLength(1);
       expect(await transform(UNSORTED, path.join(directory, 'page.txt'), options)).toEqual([]);
+    });
+  });
+
+  describe('plugin profiles', () => {
+    const INPUT = '<template>\n  <code-mirror basic tab />\n</template>\n';
+    const PROFILE = 'schemaVersion: 1\nname: app\nextends: vue\nplugin: widget\n';
+
+    beforeEach(async () => {
+      await mkdir(path.join(directory, 'node_modules/widget'), { recursive: true });
+      await writeFile(
+        path.join(directory, 'node_modules/widget/annealer.yaml'),
+        'schemaVersion: 1\nname: widget\ngroups:\n  - name: widget\n    match: [tab]\n    after: global\n'
+      );
+    });
+
+    /** Runs a Vite build rooted at `directory`, formatting `file` with `fix`. */
+    const build = async (file: string, options: AnnealerPluginOptions): Promise<string[]> => {
+      const plugin = unpluginFactory({ fix: true, ...options }, {
+        framework: 'vite'
+      } as UnpluginContextMeta);
+      const vite = plugin.vite as { configResolved: (config: object) => void };
+      vite.configResolved({ command: 'build', root: directory });
+      const { handler } = plugin.transform as unknown as TransformHook;
+      const warnings: string[] = [];
+      await handler.call(
+        {
+          warn: (message: unknown) => {
+            warnings.push(String(message));
+          }
+        },
+        INPUT,
+        file
+      );
+      return warnings;
+    };
+
+    it('reads the packages a profile names from node_modules under the root', async () => {
+      const file = path.join(directory, 'src/App.vue');
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, INPUT);
+      expect(await build(file, { formatOptions: { profile: PROFILE } })).toEqual([]);
+      expect(await readFile(file, 'utf8')).toContain('<code-mirror tab basic />');
+    });
+
+    it('uses resolvePlugin when given', async () => {
+      const file = path.join(directory, 'App.vue');
+      await writeFile(file, INPUT);
+      const warnings = await build(file, {
+        formatOptions: {
+          profile: PROFILE,
+          resolvePlugin: name => new Map<string, string>().get(name)
+        }
+      });
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain('plugin `widget` not found');
+    });
+
+    it('prints a version mismatch once and keeps formatting', async () => {
+      const warn = rs.spyOn(console, 'warn').mockImplementation(rs.fn());
+      try {
+        const plugin = unpluginFactory(
+          { formatOptions: { profile: PROFILE.replace('plugin: widget', 'plugin: widget@2') } },
+          { framework: 'vite' } as UnpluginContextMeta
+        );
+        const vite = plugin.vite as { configResolved: (config: object) => void };
+        vite.configResolved({ command: 'build', root: directory });
+        const { handler } = plugin.transform as unknown as TransformHook;
+        const context = { warn: rs.fn() };
+        await handler.call(context, INPUT, path.join(directory, 'A.vue'));
+        await handler.call(context, INPUT, path.join(directory, 'B.vue'));
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0]?.[0]).toContain(
+          'plugin `widget@2` skipped: the profile of `widget` declares no `version`'
+        );
+        // Formatting goes on without the package: `basic tab` is already in order.
+        expect(context.warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
     });
   });
 });

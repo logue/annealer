@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { text } from 'node:stream/consumers';
 
 import { Command, InvalidArgumentError, Option } from 'commander';
 
 import { expand } from '@/cli/files';
+import { pluginResolver } from '@/cli/plugins';
 import { format, languageFromPath, type FormatOptions, type Language } from '@/index';
 
 type CliOptions = {
@@ -38,6 +40,7 @@ const message = (error: unknown): string =>
 
 /** Returns the exit code: 0 success, 1 `--check` found changes, 2 error. */
 const run = async (patterns: string[], options: CliOptions): Promise<number> => {
+  const warned: Set<string> = new Set();
   const shared: FormatOptions = {
     profile: options.profile === undefined ? undefined : load(options.profile, BUILTIN_PROFILES),
     classOrder:
@@ -45,7 +48,20 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
     stylesheetOrder:
       options.stylesheetOrder === undefined
         ? undefined
-        : load(options.stylesheetOrder, BUILTIN_STYLESHEET_ORDERS)
+        : load(options.stylesheetOrder, BUILTIN_STYLESHEET_ORDERS),
+    // `plugin` packages are found next to the profile file or above it.
+    resolvePlugin: pluginResolver(
+      options.profile === undefined || BUILTIN_PROFILES.has(options.profile)
+        ? '.'
+        : path.dirname(options.profile)
+    ),
+    // The profile is loaded for every file; report each problem once.
+    onWarning: message => {
+      if (!warned.has(message)) {
+        warned.add(message);
+        console.error(`warning: ${options.profile ?? ''}: ${message}`);
+      }
+    }
   };
 
   if (patterns.length === 0) {
@@ -66,7 +82,7 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
   }
 
   let changed = false;
-  let failed = false;
+  let skipped = 0;
   for (const file of files) {
     try {
       const language = languageFromPath(file);
@@ -91,10 +107,14 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
       }
     } catch (error) {
       console.error(`error: ${file}: ${message(error)}`);
-      failed = true;
+      skipped += 1;
     }
   }
-  if (failed) {
+  // On stderr: stdout carries the formatted output or the `--check` list.
+  console.error(
+    `Total: ${String(files.length)}, processed: ${String(files.length - skipped)}, skipped: ${String(skipped)}`
+  );
+  if (skipped > 0) {
     return 2;
   }
   return options.check && changed ? 1 : 0;

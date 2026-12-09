@@ -170,6 +170,20 @@ fn schema_and_loader_agree() {
             true,
         ),
         ("schemaVersion: 1\nname: x\nextends: 1\n".to_owned(), false),
+        ("schemaVersion: 1\nname: x\nplugin: 1\n".to_owned(), false),
+        (
+            "schemaVersion: 1\nname: x\nversion: 2\nextends: vue\n".to_owned(),
+            true,
+        ),
+        (
+            "schemaVersion: 1\nname: x\nversion: '1.2'\nextends: vue\n".to_owned(),
+            true,
+        ),
+        (
+            "schemaVersion: 1\nname: x\nversion: v1\nextends: vue\n".to_owned(),
+            false,
+        ),
+        ("schemaVersion: 1\nname: x\nplugin: [1]\n".to_owned(), false),
         (
             "schemaVersion: 1\nname: x\nextends: html\ngroups:\n  - name: bs\n    match: [x]\n    before: data\n    after: data\n".to_owned(),
             false,
@@ -199,7 +213,19 @@ fn loader_is_stricter_where_schema_cannot_be() {
     let unknown_anchor =
         "schemaVersion: 1\nname: x\nextends: html\ngroups:\n  - name: b\n    match: [x]\n    before: nope\n"
             .to_owned();
-    for yaml in [two_fallbacks, duplicate_names, unknown_base, unknown_anchor] {
+    // Packages are found only by a resolver that reads `node_modules`.
+    let plugin = "schemaVersion: 1\nname: x\nplugin: [vue-codemirror6, vue-vrm]\n".to_owned();
+    let plugin_and_patch =
+        "schemaVersion: 1\nname: x\nplugin: vue-vrm\ngroups:\n  - name: vrm\n    before: other\n"
+            .to_owned();
+    for yaml in [
+        two_fallbacks,
+        duplicate_names,
+        unknown_base,
+        unknown_anchor,
+        plugin,
+        plugin_and_patch,
+    ] {
         assert!(schema_accepts(&yaml));
         assert!(Profile::from_yaml(&yaml).is_err());
     }

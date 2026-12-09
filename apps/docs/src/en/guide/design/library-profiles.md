@@ -1,11 +1,11 @@
 ---
-description: Planned library-specific profiles, and the agreed policy for discovering them in a project's dependencies.
+description: Library-specific profiles, applied by package name with plugin, and the agreed policy for discovering them in a project's dependencies.
 ---
 
 # Library profiles
 
 :::info Status
-Planned. The discovery policy below is decided; the implementation is not done yet.
+Applying a package's profile by name is implemented as [`plugin`](../../api/profile.md#plugin). Discovery is planned: the policy below is decided; the implementation is not done yet.
 :::
 
 annealer will support rule settings specific to a library (a UI kit, a CSS framework). These reuse the existing profile mechanism instead of adding code branches:

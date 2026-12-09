@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
   "name": "annealer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles.",
   "keywords": [
     "formatter"
@@ -65,7 +65,7 @@
   },
   "dependencies": {
     "commander": "^15.1.0",
-    "ignore": "^7.0.16"
+    "ignore": "^7.0.17"
   },
   "devDependencies": {
     "@rsbuild/plugin-type-check": "^1.6.1",
@@ -73,9 +73,9 @@
     "@rsdoctor/core": "^2.0.4",
     "@rsdoctor/rspack-plugin": "^1.6.5",
     "@tsconfig/node-lts": "^26.0.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
-    "rstack": "^0.9.3",
+    "rstack": "catalog:",
     "typescript": "^7.0.2"
   }
 }

@@ -1,8 +1,9 @@
-import { pluginSass } from '@rsbuild/plugin-sass';
 import { define } from 'rstack';
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import { pluginFullerene } from '@c60/rspress';
 
 /** Site metadata comes from the published library package. */
 const packageJson = JSON.parse(
@@ -33,6 +34,7 @@ define.doc({
   route: {
     exclude: ['components/**']
   },
+  plugins: [pluginFullerene()],
   themeConfig: {
     socialLinks: [
       {
@@ -43,11 +45,9 @@ define.doc({
     ]
   },
   builderConfig: {
-    plugins: [pluginSass()],
     // outDir is outside this package, so Rsbuild won't empty it on its own.
     output: { cleanDistPath: true }
   },
-  globalStyles: path.join(import.meta.dirname, 'theme/index.scss'),
   // Site information settings
   title: packageJson.name,
   logo: '/logo.svg',

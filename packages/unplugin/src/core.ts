@@ -7,6 +7,8 @@ import { format, init, Language, languageFromPath, type FormatOptions } from 'an
 import type { Options } from '@/types/Options';
 import type { UnpluginFactory } from 'unplugin';
 
+import { pluginResolver } from '@/plugins';
+
 /**
  * Prefix of the lines this plugin prints itself. Messages sent through
  * `this.warn` get the bundler's own plugin prefix instead. The emoji is
@@ -16,7 +18,7 @@ import type { UnpluginFactory } from 'unplugin';
 const LOG_PREFIX = '♨️ [annealer]';
 
 /** Ids of the files Annealer supports, by extension. */
-const SUPPORTED = new RegExp(`\\.(?:${Object.keys(Language).join('|')})$`, 'u');
+const SUPPORTED = new RegExp(String.raw`\.(?:${Object.keys(Language).join('|')})$`, 'u');
 
 /**
  * Ids that must never be processed: a query (`App.vue?vue&type=style&index=0`,
@@ -29,8 +31,12 @@ const printWarning = (message: string): void => {
   console.warn(`${LOG_PREFIX} ${message}`);
 };
 
-const toArray = <T>(value: T | readonly T[] | null | undefined): T[] =>
-  value === undefined || value === null ? [] : Array.isArray(value) ? [...value] : [value as T];
+const toArray = <T>(value: T | readonly T[] | null | undefined): T[] => {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  return Array.isArray(value) ? [...value] : [value as T];
+};
 
 export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (options = {}) => {
   const {
@@ -54,6 +60,31 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
   }));
   let ready: Promise<void> | undefined;
   let serving = false;
+  /** Project root: where `plugin` packages of a profile are looked up. */
+  let root = process.cwd();
+  let resolvePlugin: ReturnType<typeof pluginResolver> | undefined;
+  /** Profile warnings already printed: the profile is loaded for every file. */
+  const warned: Set<string> = new Set();
+  const onWarning = (message: string): void => {
+    if (!warned.has(message)) {
+      warned.add(message);
+      printWarning(message);
+    }
+  };
+  /** Files checked since the last summary; a file loaded twice counts once. */
+  const results: Map<string, 'processed' | 'skipped'> = new Map();
+
+  /** Prints how many files were checked, then starts over for the next (watch) build. */
+  const printSummary = (): void => {
+    if (results.size === 0) {
+      return;
+    }
+    const skipped = [...results.values()].filter(result => result === 'skipped').length;
+    console.info(
+      `${LOG_PREFIX} Total: ${String(results.size)}, processed: ${String(results.size - skipped)}, skipped: ${String(skipped)}`
+    );
+    results.clear();
+  };
 
   /** `formatOptions` with every matching override merged over it, last wins. */
   const resolve = (file: string): FormatOptions => {
@@ -82,12 +113,15 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
 
     let sorted: string;
     try {
-      sorted = format(code, { ...resolved, language });
+      resolvePlugin ??= pluginResolver(root);
+      sorted = format(code, { resolvePlugin, onWarning, ...resolved, language });
     } catch (error) {
+      results.set(file, 'skipped');
       // Broken input is the job of other tools to report; don't fail the build.
       warn(`skipped ${file}: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
+    results.set(file, 'processed');
     if (sorted === code) {
       return;
     }
@@ -114,9 +148,14 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
       }
     },
 
+    buildEnd() {
+      printSummary();
+    },
+
     vite: {
       configResolved(config) {
         serving = config.command === 'serve';
+        root = config.root;
       },
       // The dev server serves HTML entries without `transform` (a build sends
       // them through it), so check them here only while serving.
@@ -135,6 +174,7 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
       // The HTML template is not a module either. Only a single template
       // path (a string) is checked; per-entry template functions are not.
       setup(api) {
+        root = api.context.rootPath;
         api.onBeforeCreateCompiler(async () => {
           const { template } = api.getNormalizedConfig().html;
           if (typeof template !== 'string') {

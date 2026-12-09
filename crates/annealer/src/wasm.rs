@@ -2,7 +2,32 @@
 
 use wasm_bindgen::prelude::*;
 
-use crate::{ClassOrder, Config, Language, Profile, StylesheetOrder};
+use crate::{ClassOrder, Config, Language, Profile, Resolver, StylesheetOrder};
+
+/// Built-in profiles for `extends`, and `resolve_plugin` for `plugin`.
+struct JsResolver {
+    resolve_plugin: Option<js_sys::Function>,
+}
+
+impl Resolver for JsResolver {
+    fn resolve(&mut self, spec: &str, _from: Option<&str>) -> Option<(String, String)> {
+        crate::extends::builtin(spec)
+    }
+
+    /// Calls `resolve_plugin(name, from)`, `from` being the package whose
+    /// profile names `name` (`undefined` for the profile passed in).
+    fn resolve_plugin(&mut self, name: &str, from: Option<&str>) -> Option<(String, String)> {
+        let callback = self.resolve_plugin.as_ref()?;
+        let from = from
+            .and_then(|from| from.strip_prefix("plugin:"))
+            .map_or(JsValue::UNDEFINED, JsValue::from_str);
+        let yaml = callback
+            .call2(&JsValue::NULL, &JsValue::from_str(name), &from)
+            .ok()?
+            .as_string()?;
+        Some((format!("plugin:{name}"), yaml))
+    }
+}
 
 fn language(name: &str) -> Result<Language, JsError> {
     match name {
@@ -23,7 +48,11 @@ fn language(name: &str) -> Result<Language, JsError> {
 /// `class_order` is a built-in class order name (`tailwind`, `bootstrap`) or a class order
 /// YAML text; it overrides the profile's `classOrder`. `stylesheet_order` is a
 /// built-in stylesheet order name (`default`) or a stylesheet order YAML text;
-/// it overrides the profile's `stylesheet.order`.
+/// it overrides the profile's `stylesheet.order`. `resolve_plugin(name, from)`
+/// returns the YAML text of the profile of package `name` for the profile's
+/// `plugin` entries, or `undefined` when there is none. `on_warning(message)`
+/// receives the problems that don't stop formatting, such as a `plugin` entry
+/// skipped because its version pin doesn't match.
 #[wasm_bindgen]
 pub fn format(
     input: &str,
@@ -31,6 +60,8 @@ pub fn format(
     profile: Option<String>,
     class_order: Option<String>,
     stylesheet_order: Option<String>,
+    resolve_plugin: Option<js_sys::Function>,
+    on_warning: Option<js_sys::Function>,
 ) -> Result<String, JsError> {
     let language = self::language(language)?;
     let config = match profile {
@@ -38,8 +69,14 @@ pub fn format(
         Some(spec) => {
             let profile = match Profile::builtin(&spec) {
                 Some(profile) => profile,
-                None => Profile::from_yaml(&spec)?,
+                None => Profile::from_yaml_with(&spec, &mut JsResolver { resolve_plugin })?,
             };
+            if let Some(on_warning) = &on_warning {
+                for warning in profile.warnings() {
+                    // A throwing callback must not stop formatting.
+                    let _ = on_warning.call1(&JsValue::NULL, &JsValue::from_str(warning));
+                }
+            }
             Config::new(language, profile)
         }
     };

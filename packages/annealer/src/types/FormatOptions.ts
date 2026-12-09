@@ -22,6 +22,20 @@ export type FormatOptions = {
    * standalone stylesheets default to `default`.
    */
   stylesheetOrder?: string;
+  /**
+   * Loads the profiles a profile's `plugin` entries name: returns the YAML
+   * text of package `name`'s profile (`node_modules/<name>/annealer.yaml`),
+   * or `undefined` when it has none. `from` is the package whose profile
+   * names `name`, or `undefined` for `profile` itself. Without it, a profile
+   * with `plugin` entries is an error.
+   */
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
+  /**
+   * Receives problems that don't stop formatting, such as a `plugin` entry
+   * skipped because the rule version it pins (`<package>@<version>`) doesn't
+   * match the package's profile. Defaults to `console.warn`.
+   */
+  onWarning?: (message: string) => void;
 };
 
 /** Default `format` options. */
