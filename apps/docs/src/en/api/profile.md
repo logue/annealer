@@ -44,18 +44,19 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 
 ## Top level
 
-| Key             | Type               | Required | Description                                                                        |
-| --------------- | ------------------ | -------- | ---------------------------------------------------------------------------------- |
-| `schemaVersion` | `1`                | yes      | Profile format version.                                                            |
-| `name`          | string             | yes      | Profile name.                                                                      |
-| `description`   | string             |          | Human-readable summary.                                                            |
-| `extends`       | string \| string[] |          | Profiles to build on. See [`extends`](#extends).                                   |
-| `plugin`        | string \| string[] |          | Packages whose profile to build on. See [`plugin`](#plugin).                       |
-| `normalize`     | object             |          | Attribute name rewrites.                                                           |
-| `layout`        | object             |          | Start-tag layout rules.                                                            |
-| `groups`        | array              | yes¹     | Attribute groups in output order.                                                  |
-| `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                     |
-| `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order. |
+| Key             | Type               | Required | Description                                                                            |
+| --------------- | ------------------ | -------- | -------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                | yes      | Profile format version.                                                                |
+| `name`          | string             | yes      | Profile name.                                                                          |
+| `description`   | string             |          | Human-readable summary.                                                                |
+| `version`       | integer \| string  |          | Version of this profile's rules, for `plugin` pins. See [Version pins](#version-pins). |
+| `extends`       | string \| string[] |          | Profiles to build on. See [`extends`](#extends).                                       |
+| `plugin`        | string \| string[] |          | Packages whose profile to build on. See [`plugin`](#plugin).                           |
+| `normalize`     | object             |          | Attribute name rewrites.                                                               |
+| `layout`        | object             |          | Start-tag layout rules.                                                                |
+| `groups`        | array              | yes¹     | Attribute groups in output order.                                                      |
+| `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                         |
+| `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order.     |
 
 ¹ Not required with `extends` or `plugin`; the merged profile must have them.
 
@@ -115,7 +116,27 @@ The packages are merged after `extends`, in the order listed, so **the last one 
 - **A package without `annealer.yaml` is an error.**
 - **The JavaScript API** has no file system: give `format()` a [`resolvePlugin`](./javascript.md) function that returns the YAML text.
 
-Version pins (`<package>@<version>`) are not supported yet.
+### Version pins
+
+An entry can pin the version of the package's rules: `<package>@<version>`. The version is the `version` the package's `annealer.yaml` declares, not the npm package version, so a project can keep a rule change out even when it updates the package.
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **Without a pin**, the installed rules are used, whatever their version.
+- **A pin matches by leading components.** `@1` matches `1`, `1.2` and `1.2.3`; `@1.2` matches `1.2` and `1.2.3`.
+- **Rules of another version are not applied.** annealer warns and goes on without that package; a profile without `version` matches no pin. The CLI prints the warning to stderr, the JavaScript API passes it to `onWarning`.
+- **`version` is not inherited.** It describes the file it is in.
 
 ## `normalize`
 

@@ -44,18 +44,19 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 
 ## 顶层 {#top-level}
 
-| 键              | 类型               | 必需 | 说明                                              |
-| --------------- | ------------------ | ---- | ------------------------------------------------- |
-| `schemaVersion` | `1`                | 是   | 配置文件格式版本。                                |
-| `name`          | string             | 是   | 配置文件名称。                                    |
-| `description`   | string             |      | 供人阅读的简介。                                  |
-| `extends`       | string \| string[] |      | 作为基础的配置文件。参见 [`extends`](#extends)。  |
-| `plugin`        | string \| string[] |      | 提供基础配置文件的包。参见 [`plugin`](#plugin)。  |
-| `normalize`     | object             |      | 属性名改写。                                      |
-| `layout`        | object             |      | 起始标签的布局规则。                              |
-| `groups`        | array              | 是¹  | 按输出顺序排列的属性分组。                        |
-| `stylesheet`    | object             |      | 样式表格式化。省略时样式表保持不变。              |
-| `classOrder`    | string \| object   |      | 静态 `class` 属性的类顺序。省略时类保持原有顺序。 |
+| 键              | 类型               | 必需 | 说明                                                                        |
+| --------------- | ------------------ | ---- | --------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                | 是   | 配置文件格式版本。                                                          |
+| `name`          | string             | 是   | 配置文件名称。                                                              |
+| `description`   | string             |      | 供人阅读的简介。                                                            |
+| `version`       | integer \| string  |      | 该配置文件规则的版本，用于 `plugin` 的固定。参见[版本固定](#version-pins)。 |
+| `extends`       | string \| string[] |      | 作为基础的配置文件。参见 [`extends`](#extends)。                            |
+| `plugin`        | string \| string[] |      | 提供基础配置文件的包。参见 [`plugin`](#plugin)。                            |
+| `normalize`     | object             |      | 属性名改写。                                                                |
+| `layout`        | object             |      | 起始标签的布局规则。                                                        |
+| `groups`        | array              | 是¹  | 按输出顺序排列的属性分组。                                                  |
+| `stylesheet`    | object             |      | 样式表格式化。省略时样式表保持不变。                                        |
+| `classOrder`    | string \| object   |      | 静态 `class` 属性的类顺序。省略时类保持原有顺序。                           |
 
 ¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
 
@@ -115,7 +116,27 @@ plugin:
 - **没有 `annealer.yaml` 的包会报错。**
 - **JavaScript API** 没有文件系统：向 `format()` 传入返回 YAML 文本的 [`resolvePlugin`](./javascript.md) 函数。
 
-暂不支持版本固定（`<package>@<version>`）。
+### 版本固定 {#version-pins}
+
+每一项都可以用 `<package>@<version>` 固定包的规则版本。该版本是包的 `annealer.yaml` 声明的 `version`，而不是 npm 包的版本，因此即使更新了包，项目也可以暂不引入规则的变更。
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **不固定时**，无论版本如何，都使用已安装的规则。
+- **按前导部分匹配。** `@1` 匹配 `1`、`1.2` 和 `1.2.3`；`@1.2` 匹配 `1.2` 和 `1.2.3`。
+- **不应用其他版本的规则。** annealer 会发出警告，并在不使用该包的情况下继续处理；没有 `version` 的配置文件不匹配任何固定。CLI 将警告输出到标准错误，JavaScript API 将其传给 `onWarning`。
+- **`version` 不会被继承。** 它描述的是其所在的文件本身。
 
 ## `normalize`
 
