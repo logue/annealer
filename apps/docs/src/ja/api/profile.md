@@ -143,7 +143,7 @@ JavaScript API にはファイルシステムがないため、`extends` には�
 | `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](../guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
 | `styleAttribute` | 真偽値                 | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                                                    |
 
-`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
 ## `classOrder`
 

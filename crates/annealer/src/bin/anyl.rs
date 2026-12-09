@@ -208,17 +208,23 @@ fn run(cli: &Cli) -> Result<bool, String> {
     }
 
     let mut any_changed = false;
-    let mut failed = false;
+    let mut skipped = 0usize;
     for path in &expanded.files {
         match process_file(path, cli, &options) {
             Ok(changed) => any_changed |= changed,
             Err(message) => {
                 eprintln!("error: {message}");
-                failed = true;
+                skipped += 1;
             }
         }
     }
-    if failed {
+    // On stderr: stdout carries the formatted output or the `--check` list.
+    let total = expanded.files.len();
+    eprintln!(
+        "Total: {total}, processed: {}, skipped: {skipped}",
+        total - skipped
+    );
+    if skipped > 0 {
         return Err("some files could not be formatted".to_owned());
     }
     Ok(any_changed)

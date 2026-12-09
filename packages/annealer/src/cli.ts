@@ -66,7 +66,7 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
   }
 
   let changed = false;
-  let failed = false;
+  let skipped = 0;
   for (const file of files) {
     try {
       const language = languageFromPath(file);
@@ -91,10 +91,14 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
       }
     } catch (error) {
       console.error(`error: ${file}: ${message(error)}`);
-      failed = true;
+      skipped += 1;
     }
   }
-  if (failed) {
+  // On stderr: stdout carries the formatted output or the `--check` list.
+  console.error(
+    `Total: ${String(files.length)}, processed: ${String(files.length - skipped)}, skipped: ${String(skipped)}`
+  );
+  if (skipped > 0) {
     return 2;
   }
   return options.check && changed ? 1 : 0;

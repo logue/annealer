@@ -16,7 +16,7 @@ import type { UnpluginFactory } from 'unplugin';
 const LOG_PREFIX = '♨️ [annealer]';
 
 /** Ids of the files Annealer supports, by extension. */
-const SUPPORTED = new RegExp(`\\.(?:${Object.keys(Language).join('|')})$`, 'u');
+const SUPPORTED = new RegExp(String.raw`\.(?:${Object.keys(Language).join('|')})$`, 'u');
 
 /**
  * Ids that must never be processed: a query (`App.vue?vue&type=style&index=0`,
@@ -29,8 +29,12 @@ const printWarning = (message: string): void => {
   console.warn(`${LOG_PREFIX} ${message}`);
 };
 
-const toArray = <T>(value: T | readonly T[] | null | undefined): T[] =>
-  value === undefined || value === null ? [] : Array.isArray(value) ? [...value] : [value as T];
+const toArray = <T>(value: T | readonly T[] | null | undefined): T[] => {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  return Array.isArray(value) ? [...value] : [value as T];
+};
 
 export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (options = {}) => {
   const {
@@ -54,6 +58,20 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
   }));
   let ready: Promise<void> | undefined;
   let serving = false;
+  /** Files checked since the last summary; a file loaded twice counts once. */
+  const results: Map<string, 'processed' | 'skipped'> = new Map();
+
+  /** Prints how many files were checked, then starts over for the next (watch) build. */
+  const printSummary = (): void => {
+    if (results.size === 0) {
+      return;
+    }
+    const skipped = [...results.values()].filter(result => result === 'skipped').length;
+    console.info(
+      `${LOG_PREFIX} Total: ${String(results.size)}, processed: ${String(results.size - skipped)}, skipped: ${String(skipped)}`
+    );
+    results.clear();
+  };
 
   /** `formatOptions` with every matching override merged over it, last wins. */
   const resolve = (file: string): FormatOptions => {
@@ -84,10 +102,12 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
     try {
       sorted = format(code, { ...resolved, language });
     } catch (error) {
+      results.set(file, 'skipped');
       // Broken input is the job of other tools to report; don't fail the build.
       warn(`skipped ${file}: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
+    results.set(file, 'processed');
     if (sorted === code) {
       return;
     }
@@ -112,6 +132,10 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
           this.warn(message);
         });
       }
+    },
+
+    buildEnd() {
+      printSummary();
     },
 
     vite: {

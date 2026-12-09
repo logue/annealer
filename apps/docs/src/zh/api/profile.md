@@ -143,7 +143,7 @@ JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文
 | `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](../guide/concepts/stylesheets.md#stylesheet-orders)。 |
 | `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                                      |
 
-没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。独立样式表文件不使用此部分，而是直接使用样式表顺序。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件不使用此部分，而是直接使用样式表顺序。
 
 ## `classOrder` {#classorder}
 

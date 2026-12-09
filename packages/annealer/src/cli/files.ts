@@ -68,7 +68,8 @@ const search = (root: string, keep: (file: string) => boolean): string[] => {
   const found: string[] = [];
   const walk = (directory: string, inherited: Rule[]): void => {
     const rules = [...inherited, ...readRules(directory)];
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entries = readdirSync(directory, { withFileTypes: true });
+    for (const entry of entries) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules') {
         continue;
       }
@@ -116,7 +117,10 @@ export const expand = (arguments_: string[]): Expanded => {
 
   const files: Set<string> = new Set();
   const unmatched: string[] = [];
-  for (const argument of arguments_.filter(argument => !argument.startsWith('!'))) {
+  for (const argument of arguments_) {
+    if (argument.startsWith('!')) {
+      continue;
+    }
     let found: string[] = [];
     if (isGlob(argument)) {
       found = searchGlob(argument);

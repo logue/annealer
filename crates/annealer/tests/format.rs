@@ -743,6 +743,27 @@ mod stylesheets {
     }
 
     #[test]
+    fn explicit_order_applies_to_style_blocks_without_a_stylesheet_section() {
+        let yaml = "schemaVersion: 1\nname: x\ngroups:\n  - name: other\n    fallback: true\n";
+        let input = concat!(
+            "<template>\n  <p style=\"color: red; display: block\">x</p>\n</template>\n",
+            "<style scoped>\n.a { color: red; display: block; }\n</style>\n",
+        );
+        let config = Config::new(Language::Vue, Profile::from_yaml(yaml).unwrap());
+        assert_eq!(format(input, &config).unwrap(), input);
+
+        // `style` attributes stay opt-in (`styleAttribute`).
+        let config = config.with_stylesheet_order(StylesheetOrder::builtin("default"));
+        assert_eq!(
+            format(input, &config).unwrap(),
+            input.replace(
+                ".a { color: red; display: block; }",
+                ".a { display: block; color: red; }"
+            )
+        );
+    }
+
+    #[test]
     fn moves_vendor_prefixed_declarations_first_alphabetically() {
         assert_eq!(
             run(

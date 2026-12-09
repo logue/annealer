@@ -47,6 +47,7 @@ export default defineConfig({
 - 不作为模块加载的 HTML：Vite 开发服务器上的 `index.html`（Vite 构建时它会作为模块加载），以及 Rsbuild 的 `html.template` 指定为单个路径时的文件。按入口用函数指定的模板不会检查。
 - 带查询参数的请求（如 `App.vue?vue&type=style&index=0`）会被跳过。它们只包含文件的一部分，写回会破坏文件。整个 `.vue` 文件（包括 `<style>` 块）只检查一次。
 - annealer 无法解析的输入会以警告报告并保持原样，不会导致构建失败。
+- 构建结束时会显示数量，例如 `Total: 5, processed: 4, skipped: 1`。processed 包括无需更改的文件；skipped 是无法解析的文件。Vite 开发服务器在关闭时显示。
 
 ## 选项
 

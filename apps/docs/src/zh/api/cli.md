@@ -65,6 +65,8 @@ glob 由 `anyl` 自身展开，因此在任何 shell 和 package.json scripts �
 
 指定多个文件时，annealer 会格式化所有文件并逐一报告错误；只要有一个失败，就以 `2` 退出。
 
+指定文件时，`anyl` 最后会在标准错误输出中显示数量，例如 `Total: 5, processed: 4, skipped: 1`。processed 包括无需更改的文件；skipped 是因错误而无法处理的文件。搜索时排除的文件不计入。
+
 ## 示例
 
 ```bash

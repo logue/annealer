@@ -143,7 +143,7 @@ See [Stylesheets](../guide/concepts/stylesheets.md) for details.
 | `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](../guide/concepts/stylesheets.md#stylesheet-orders). |
 | `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                 |
 
-Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 

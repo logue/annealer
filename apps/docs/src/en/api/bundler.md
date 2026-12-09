@@ -47,6 +47,7 @@ export default defineConfig({
 - HTML entries that aren't modules: `index.html` on the Vite dev server (a Vite build loads it as a module anyway), and the Rsbuild `html.template` file when it is a single path. Per-entry template functions are not checked.
 - Requests with a query, such as `App.vue?vue&type=style&index=0`, are skipped. They carry only part of a file, and writing them back would destroy it. The whole `.vue` file, `<style>` blocks included, is checked once.
 - Input annealer can't parse is reported as a warning and left alone. It doesn't fail the build.
+- When a build ends, the counts are printed, e.g. `Total: 5, processed: 4, skipped: 1`. Processed files include those already in order; skipped files are those annealer can't parse. The Vite dev server prints them when it closes.
 
 ## Options
 

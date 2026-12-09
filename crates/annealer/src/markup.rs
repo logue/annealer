@@ -106,7 +106,7 @@ pub(crate) struct Scanner<'a> {
     profile: &'a Profile,
     class_order: Option<&'a ClassOrder>,
     /// Order for `<style>` blocks and `style` attributes; `None` leaves them
-    /// untouched (the profile has no `stylesheet` section).
+    /// untouched (neither the config nor the profile gives one).
     stylesheet_order: Option<&'a StylesheetOrder>,
     vue: bool,
     disabled: Disabled,

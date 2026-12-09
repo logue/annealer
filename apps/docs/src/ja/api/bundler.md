@@ -47,6 +47,7 @@ export default defineConfig({
 - モジュールとして読み込まれない HTML。Vite の dev サーバーでの `index.html`（Vite のビルドではモジュールとして読み込まれます）と、Rsbuild の `html.template` に 1 つのパスを指定した場合のファイルです。エントリごとの関数で指定したテンプレートは検査しません。
 - `App.vue?vue&type=style&index=0` のようなクエリ付きのリクエストは処理しません。ファイルの一部しか含まないため、書き戻すとファイルが壊れます。`.vue` ファイルは `<style>` ブロックも含めて、ファイル全体を 1 回検査します。
 - annealer が解析できない入力は警告を出してそのままにします。ビルドは止めません。
+- ビルドの終了時に `Total: 5, processed: 4, skipped: 1` のような件数を表示します。processed には変更が不要だったファイルも含みます。skipped は解析できなかったファイルです。Vite の dev サーバーでは終了時に表示します。
 
 ## オプション
 

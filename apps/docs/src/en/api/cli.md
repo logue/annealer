@@ -65,6 +65,8 @@ Other extensions are reported as unsupported.
 
 When several files are given, annealer formats all of them, reports each error, and exits with `2` if any failed.
 
+When files are given, `anyl` ends by printing the counts to stderr, e.g. `Total: 5, processed: 4, skipped: 1`. Processed files include those already in order; skipped files are those that failed with an error. Files excluded from the search are not counted.
+
 ## Examples
 
 ```bash

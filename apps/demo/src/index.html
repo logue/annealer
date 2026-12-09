@@ -52,38 +52,25 @@
       <cds-column sm="4" md="8" lg="16">
         <cds-accordion>
           <cds-accordion-item id="profile-editor" title="Custom profile (YAML)">
-            <cds-textarea
-              id="profile-yaml"
-              label="Custom profile YAML"
-              helper-text="Enter the annealer profile (annealer.yaml). See Guide / Library profiles for detail."
-              hide-label
-              rows="12"
-              spellcheck="false"
-            ></cds-textarea>
+            <code-mirror id="profile-yaml" basic tab></code-mirror>
+            <p class="cds--form__helper-text">
+              Enter the annealer profile (annealer.yaml). See Guide / Library profiles for detail.
+            </p>
           </cds-accordion-item>
         </cds-accordion>
       </cds-column>
 
       <cds-column sm="4" md="4" lg="8">
-        <cds-textarea
-          id="input"
-          label="Input"
-          rows="20"
-          spellcheck="false"
-          helper-text="Enter the HTML or other code you want to format in Annealer."
-        >
-        </cds-textarea>
+        <div class="cds--label">Input</div>
+        <code-mirror id="input" basic tab></code-mirror>
+        <p class="cds--form__helper-text">
+          Enter the HTML or other code you want to format in Annealer.
+        </p>
       </cds-column>
       <cds-column sm="4" md="4" lg="8">
-        <cds-textarea
-          id="output"
-          label="Output"
-          helper-text="The results of the plastic surgery will be displayed here."
-          rows="20"
-          readonly
-          spellcheck="false"
-        >
-        </cds-textarea>
+        <div class="cds--label">Output</div>
+        <code-mirror id="output" basic readonly></code-mirror>
+        <p class="cds--form__helper-text">The formatted result will be displayed here.</p>
       </cds-column>
 
       <cds-column sm="4" md="8" lg="16">

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'rstack/test';
+import { afterEach, beforeEach, describe, expect, it, rs } from 'rstack/test';
 
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -37,7 +37,12 @@ const transform = async (
     return [];
   }
   const warnings: string[] = [];
-  await hook.handler.call({ warn: (message: unknown) => warnings.push(String(message)) }, code, id);
+  const context = {
+    warn: (message: unknown) => {
+      warnings.push(String(message));
+    }
+  };
+  await hook.handler.call(context, code, id);
   return warnings;
 };
 
@@ -102,6 +107,26 @@ describe('unplugin-annealer', () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toMatch(/^skipped .*unterminated/u);
     expect(await readFile(file, 'utf8')).toBe('<div class="a"');
+  });
+
+  it('prints the file counts once per build', async () => {
+    const info = rs.spyOn(console, 'info').mockImplementation(rs.fn());
+    try {
+      const plugin = unpluginFactory({}, { framework: 'vite' } as UnpluginContextMeta);
+      const { handler } = plugin.transform as unknown as TransformHook;
+      const buildEnd = plugin.buildEnd as unknown as () => void;
+      const context = { warn: rs.fn() };
+      await handler.call(context, UNSORTED, path.join(directory, 'App.vue'));
+      await handler.call(context, UNSORTED, path.join(directory, 'App.vue'));
+      await handler.call(context, '<p>x</p>\n', path.join(directory, 'index.html'));
+      await handler.call(context, '<div class="a"', path.join(directory, 'Broken.vue'));
+      buildEnd();
+      buildEnd();
+      expect(info).toHaveBeenCalledTimes(1);
+      expect(info.mock.calls[0]?.[0]).toContain('Total: 3, processed: 2, skipped: 1');
+    } finally {
+      info.mockRestore();
+    }
   });
 
   describe('formatOptions and overrides', () => {

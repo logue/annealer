@@ -83,11 +83,20 @@
   row-gap: $spacing-05;
 }
 
-.demo-controls cds-select,
-.demo-editors cds-textarea,
-.profile-editor cds-textarea {
+.demo-controls cds-select {
   display: block;
   width: 100%;
+}
+
+code-mirror {
+  --editor-height: 30rem;
+
+  display: block;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+#profile-yaml {
+  --editor-height: 20rem;
 }
 
 .demo-section__heading {
