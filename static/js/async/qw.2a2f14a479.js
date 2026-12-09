@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunk_annealer_docs=self.rspackChunk_annealer_docs||[]).push([["qw"],{QQ(){}}]);

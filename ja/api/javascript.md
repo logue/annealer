@@ -29,6 +29,8 @@ function format(input: string, options?: FormatOptions): string;
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
 - `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
+- `options.resolvePlugin`: `(name, from?) => string | undefined`。プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージ `name` のプロファイルの YAML テキストを返します。ない場合は `undefined` を返します。`from` は `name` を指定したプロファイルのパッケージです。指定しないと、`plugin` を持つプロファイルはエラーになります。
+- `options.onWarning`: `(message) => void`。整形を止めない問題を受け取ります。たとえば、バージョンの固定が一致しないために読み飛ばした [`plugin`](/annealer/ja/api/profile.md#version-pins) の項目です。既定は `console.warn` です。
 
 入力やプロファイルが不正な場合は `Error` を投げます。
 
@@ -39,6 +41,7 @@ format('<a title="Home" href="/" id="home">Home</a>');
 format(source, { language: 'vue' });
 format(source, { language: 'html', profile: yamlText });
 format(source, { language: 'vue', classOrder: 'tailwind' });
+format(source, { language: 'vue', profile: yamlText, resolvePlugin: name => profiles[name] });
 ```
 
 ## `init()`
@@ -99,6 +102,8 @@ type FormatOptions = {
   profile?: string;
   classOrder?: string;
   stylesheetOrder?: string;
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
+  onWarning?: (message: string) => void;
 };
 
 type Meta = {

@@ -849,7 +849,7 @@ url: /annealer/guide/design/library-profiles.md
 # Library profiles
 
 :::info Status
-Planned. The discovery policy below is decided; the implementation is not done yet.
+Applying a package's profile by name is implemented as [`plugin`](/annealer/api/profile.md#plugin). Discovery is planned: the policy below is decided; the implementation is not done yet.
 :::
 
 annealer will support rule settings specific to a library (a UI kit, a CSS framework). These reuse the existing profile mechanism instead of adding code branches:
@@ -994,17 +994,17 @@ An argument that matches no file is an error (exit `2`), unless `--no-error-on-u
 
 ## Options
 
-| Option                            | Description                                                                                                                                                                                                          |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                                                          |
-| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                                                     |
-| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language.                                                                               |
-| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`.                                  |
-| `--stylesheet-order <ORDER>`      | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`. |
-| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                                                     |
-| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                                                         |
-| `-h`, `--help`                    | Show help.                                                                                                                                                                                                           |
-| `-V`, `--version`                 | Show the version.                                                                                                                                                                                                    |
+| Option                            | Description                                                                                                                                                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                                                                |
+| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                                                           |
+| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language. The packages the profile names in `plugin` are looked up from the file's directory. |
+| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`.                                        |
+| `--stylesheet-order <ORDER>`      | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`.       |
+| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                                                           |
+| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                                                               |
+| `-h`, `--help`                    | Show help.                                                                                                                                                                                                                 |
+| `-V`, `--version`                 | Show the version.                                                                                                                                                                                                          |
 
 ## Languages
 
@@ -1028,6 +1028,8 @@ Other extensions are reported as unsupported.
 
 When several files are given, annealer formats all of them, reports each error, and exits with `2` if any failed.
 
+When files are given, `anyl` ends by printing the counts to stderr, e.g. `Total: 5, processed: 4, skipped: 1`. Processed files include those already in order; skipped files are those that failed with an error. Files excluded from the search are not counted.
+
 ## Examples
 
 ```bash
@@ -1036,6 +1038,7 @@ anyl --write "src/**/*.vue"               # format in place
 anyl --write . "!src/legacy/**"          # a directory, minus a pattern
 anyl --check index.html                   # use in CI
 anyl --profile my-profile.yaml page.html  # custom profile
+anyl --profile annealer.yaml --write "src/**/*.vue" # profile with plugin packages
 anyl --class-order tailwind "src/**/*.vue" # order Tailwind classes
 anyl --stylesheet-order my-order.yaml "src/**/*.scss" # custom stylesheet order
 cat App.vue | anyl --language vue         # stdin
@@ -1078,6 +1081,8 @@ Reorders attributes (HTML, Vue) or declarations (CSS, SCSS, Sass, Less).
 - `options.profile`: a built-in profile name (`'html'`, `'vue'`) or the YAML text of a profile. Default: the built-in profile for `language`.
 - `options.classOrder`: a built-in class order name (`'tailwind'`, or the experimental, unofficial `'bootstrap'`) or the YAML text of a class order. Orders the classes of static `class` attributes and overrides the profile's `classOrder`. Default: classes keep their order. See [Class order](/annealer/guide/features/class-order.md).
 - `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: `default` for standalone stylesheets, the profile's `stylesheet.order` in markup. See [Stylesheets](/annealer/guide/concepts/stylesheets.md#stylesheet-orders).
+- `options.resolvePlugin`: `(name, from?) => string | undefined`. Returns the YAML text of package `name`'s profile for the profile's [`plugin`](/annealer/api/profile.md#plugin) entries, or `undefined` when there is none. `from` is the package whose profile names `name`. Without it, a profile with `plugin` entries is an error.
+- `options.onWarning`: `(message) => void`. Receives problems that don't stop formatting, such as a [`plugin`](/annealer/api/profile.md#version-pins) entry skipped because its version pin doesn't match. Default: `console.warn`.
 
 Throws an `Error` when the input or the profile is invalid.
 
@@ -1088,6 +1093,7 @@ format('<a title="Home" href="/" id="home">Home</a>');
 format(source, { language: 'vue' });
 format(source, { language: 'html', profile: yamlText });
 format(source, { language: 'vue', classOrder: 'tailwind' });
+format(source, { language: 'vue', profile: yamlText, resolvePlugin: name => profiles[name] });
 ```
 
 ## `init()`
@@ -1148,6 +1154,8 @@ type FormatOptions = {
   profile?: string;
   classOrder?: string;
   stylesheetOrder?: string;
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
+  onWarning?: (message: string) => void;
 };
 
 type Meta = {
@@ -1210,6 +1218,7 @@ export default defineConfig({
 - HTML entries that aren't modules: `index.html` on the Vite dev server (a Vite build loads it as a module anyway), and the Rsbuild `html.template` file when it is a single path. Per-entry template functions are not checked.
 - Requests with a query, such as `App.vue?vue&type=style&index=0`, are skipped. They carry only part of a file, and writing them back would destroy it. The whole `.vue` file, `<style>` blocks included, is checked once.
 - Input annealer can't parse is reported as a warning and left alone. It doesn't fail the build.
+- When a build ends, the counts are printed, e.g. `Total: 5, processed: 4, skipped: 1`. Processed files include those already in order; skipped files are those annealer can't parse. The Vite dev server prints them when it closes.
 
 ## Options
 
@@ -1232,6 +1241,16 @@ annealer({
 | `overrides`     | `[]`                 | Format options for some files only. See [Overrides](#overrides).                                                        |
 
 `formatOptions` takes the [`format()` options](/annealer/api/javascript.md) except `language`, which comes from each file's extension. Vue and HTML files contain `<style>` blocks and `style` attributes, so `stylesheetOrder` applies to them too, not only to standalone stylesheets.
+
+The packages a profile names in [`plugin`](/annealer/api/profile.md#plugin) are read from `node_modules/<package>/annealer.yaml`, looked up from the project root. Give `resolvePlugin` in `formatOptions` to load them another way.
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
 
 ### Overrides
 
@@ -1315,19 +1334,21 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 
 ## Top level
 
-| Key             | Type                | Required | Description                                                                        |
-| --------------- | ------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `schemaVersion` | `1`                 | yes      | Profile format version.                                                            |
-| `name`          | string              | yes      | Profile name.                                                                      |
-| `description`   | string              |          | Human-readable summary.                                                            |
-| `extends`       | string \| string\[] |          | Profiles to build on. See [`extends`](#extends).                                   |
-| `normalize`     | object              |          | Attribute name rewrites.                                                           |
-| `layout`        | object              |          | Start-tag layout rules.                                                            |
-| `groups`        | array               | yes¹     | Attribute groups in output order.                                                  |
-| `stylesheet`    | object              |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                     |
-| `classOrder`    | string \| object    |          | Class order for static `class` attributes. Omit it to keep classes in their order. |
+| Key             | Type                | Required | Description                                                                            |
+| --------------- | ------------------- | -------- | -------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                 | yes      | Profile format version.                                                                |
+| `name`          | string              | yes      | Profile name.                                                                          |
+| `description`   | string              |          | Human-readable summary.                                                                |
+| `version`       | integer \| string   |          | Version of this profile's rules, for `plugin` pins. See [Version pins](#version-pins). |
+| `extends`       | string \| string\[] |          | Profiles to build on. See [`extends`](#extends).                                       |
+| `plugin`        | string \| string\[] |          | Packages whose profile to build on. See [`plugin`](#plugin).                           |
+| `normalize`     | object              |          | Attribute name rewrites.                                                               |
+| `layout`        | object              |          | Start-tag layout rules.                                                                |
+| `groups`        | array               | yes¹     | Attribute groups in output order.                                                      |
+| `stylesheet`    | object              |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                         |
+| `classOrder`    | string \| object    |          | Class order for static `class` attributes. Omit it to keep classes in their order.     |
 
-¹ Not required with `extends`; the merged profile must have them.
+¹ Not required with `extends` or `plugin`; the merged profile must have them.
 
 ## `extends`
 
@@ -1364,6 +1385,48 @@ The profiles are merged in order, so **the later one wins**: each entry of `exte
 The chain is flattened first: a base that has `extends` of its own brings its bases in front of it. Validation runs once, on the merged result, so a base may be partial (no `groups`, no fallback group). A profile that extends itself, directly or not, is an error.
 
 The JavaScript API has no file system: there, `extends` can only name built-in profiles.
+
+## `plugin`
+
+Builds a profile on the profiles that packages ship: a package name, or a list of them. A package provides its profile as `annealer.yaml` in its package root.
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+The packages are merged after `extends`, in the order listed, so **the last one listed wins**, and the profile itself overrides them all. They merge the same way as [`extends`](#extends).
+
+- **Lookup.** `node_modules/<package>/annealer.yaml`, in the directory of the profile file or the nearest parent directory that has it. A package named by another package's profile is looked up from that package first. The [bundler plugin](/annealer/api/bundler.md) starts from the project root.
+- **Each profile is merged once.** A base that several layers share, such as `extends: vue` in the project and in each package, is merged where it first appears and skipped after that, so it doesn't undo what came in between.
+- **A package without `annealer.yaml` is an error.**
+- **The JavaScript API** has no file system: give `format()` a [`resolvePlugin`](/annealer/api/javascript.md) function that returns the YAML text.
+
+### Version pins
+
+An entry can pin the version of the package's rules: `<package>@<version>`. The version is the `version` the package's `annealer.yaml` declares, not the npm package version, so a project can keep a rule change out even when it updates the package.
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **Without a pin**, the installed rules are used, whatever their version.
+- **A pin matches by leading components.** `@1` matches `1`, `1.2` and `1.2.3`; `@1.2` matches `1.2` and `1.2.3`.
+- **Rules of another version are not applied.** annealer warns and goes on without that package; a profile without `version` matches no pin. The CLI prints the warning to stderr, the JavaScript API passes it to `onWarning`.
+- **`version` is not inherited.** It describes the file it is in.
 
 ## `normalize`
 
@@ -1414,7 +1477,7 @@ See [Stylesheets](/annealer/guide/concepts/stylesheets.md) for details.
 | `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](/annealer/guide/concepts/stylesheets.md#stylesheet-orders). |
 | `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                        |
 
-Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
 
 ## `classOrder`
 

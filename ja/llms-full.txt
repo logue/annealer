@@ -849,7 +849,7 @@ url: /annealer/ja/guide/design/library-profiles.md
 # ライブラリプロファイル
 
 :::info 状況
-計画段階です。以下の検出方針は決定済みですが、実装はまだです。
+パッケージのプロファイルを名前で適用する機能は [`plugin`](/annealer/ja/api/profile.md#plugin) として実装済みです。検出は計画段階です。以下の方針は決定済みですが、実装はまだです。
 :::
 
 annealer は、ライブラリ（UI キットや CSS フレームワーク）固有のルール設定に対応する予定です。これはコードの分岐を増やすのではなく、既存のプロファイルの仕組みを再利用します。
@@ -998,7 +998,7 @@ anyl [OPTIONS] [FILE/DIR/GLOB]...
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `-w`, `--write`                   | ファイルをその場で上書きします。`--check` とは併用できません。                                                                                                   |
 | `-c`, `--check`                   | 変更が必要なファイルのパスを出力し、1 つでもあれば終了コード 1 で終了します。                                                                                              |
-| `-p`, `--profile <PROFILE>`       | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。                                                          |
+| `-p`, `--profile <PROFILE>`       | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。プロファイルの `plugin` に記載されたパッケージは、そのファイルのディレクトリから探します。        |
 | `--class-order <CLASS_ORDER>`     | 静的な `class` 属性のクラスを並べ替えます。組み込みのクラス順の名前（`tailwind`、`bootstrap`）またはクラス順 YAML ファイルのパス。プロファイルの `classOrder` より優先されます。                      |
 | `--stylesheet-order <ORDER>`      | スタイルシートの宣言の順序（単体のスタイルシート、`<style>`、`style`）。組み込みのスタイルシート順序の名前（`default`）またはスタイルシート順序 YAML ファイルのパス。プロファイルの `stylesheet.order` より優先されます。 |
 | `-l`, `--language <LANGUAGE>`     | 標準入力の言語: `html`（既定）、`vue`、`css`、`scss`、`sass`、`less`                                                                                   |
@@ -1028,6 +1028,8 @@ anyl [OPTIONS] [FILE/DIR/GLOB]...
 
 複数のファイルを指定した場合は、すべてを処理してエラーを個別に報告し、1 つでも失敗があれば `2` で終了します。
 
+ファイルを指定した場合は、最後に `Total: 5, processed: 4, skipped: 1` のような件数を標準エラー出力に表示します。processed には変更が不要だったファイルも含みます。skipped はエラーで処理できなかったファイルです。探索で除外されたファイルは数えません。
+
 ## 例
 
 ```bash
@@ -1036,6 +1038,7 @@ anyl --write "src/**/*.vue"               # その場で上書き
 anyl --write . "!src/legacy/**"          # ディレクトリからパターンを除外
 anyl --check index.html                   # CI で使う
 anyl --profile my-profile.yaml page.html  # 独自プロファイル
+anyl --profile annealer.yaml --write "src/**/*.vue" # plugin のパッケージを使うプロファイル
 anyl --class-order tailwind "src/**/*.vue" # Tailwind のクラスを並べ替える
 anyl --stylesheet-order my-order.yaml "src/**/*.scss" # 独自のスタイルシート順序
 cat App.vue | anyl --language vue         # 標準入力
@@ -1078,6 +1081,8 @@ function format(input: string, options?: FormatOptions): string;
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
 - `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
+- `options.resolvePlugin`: `(name, from?) => string | undefined`。プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージ `name` のプロファイルの YAML テキストを返します。ない場合は `undefined` を返します。`from` は `name` を指定したプロファイルのパッケージです。指定しないと、`plugin` を持つプロファイルはエラーになります。
+- `options.onWarning`: `(message) => void`。整形を止めない問題を受け取ります。たとえば、バージョンの固定が一致しないために読み飛ばした [`plugin`](/annealer/ja/api/profile.md#version-pins) の項目です。既定は `console.warn` です。
 
 入力やプロファイルが不正な場合は `Error` を投げます。
 
@@ -1088,6 +1093,7 @@ format('<a title="Home" href="/" id="home">Home</a>');
 format(source, { language: 'vue' });
 format(source, { language: 'html', profile: yamlText });
 format(source, { language: 'vue', classOrder: 'tailwind' });
+format(source, { language: 'vue', profile: yamlText, resolvePlugin: name => profiles[name] });
 ```
 
 ## `init()`
@@ -1148,6 +1154,8 @@ type FormatOptions = {
   profile?: string;
   classOrder?: string;
   stylesheetOrder?: string;
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
+  onWarning?: (message: string) => void;
 };
 
 type Meta = {
@@ -1216,6 +1224,7 @@ export default defineConfig({
 - モジュールとして読み込まれない HTML。Vite の dev サーバーでの `index.html`（Vite のビルドではモジュールとして読み込まれます）と、Rsbuild の `html.template` に 1 つのパスを指定した場合のファイルです。エントリごとの関数で指定したテンプレートは検査しません。
 - `App.vue?vue&type=style&index=0` のようなクエリ付きのリクエストは処理しません。ファイルの一部しか含まないため、書き戻すとファイルが壊れます。`.vue` ファイルは `<style>` ブロックも含めて、ファイル全体を 1 回検査します。
 - annealer が解析できない入力は警告を出してそのままにします。ビルドは止めません。
+- ビルドの終了時に `Total: 5, processed: 4, skipped: 1` のような件数を表示します。processed には変更が不要だったファイルも含みます。skipped は解析できなかったファイルです。Vite の dev サーバーでは終了時に表示します。
 
 ## オプション
 
@@ -1238,6 +1247,16 @@ annealer({
 | `overrides`     | `[]`             | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。                                                           |
 
 `formatOptions` には [`format()` のオプション](/annealer/ja/api/javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
+
+プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージは、プロジェクトのルートから探した `node_modules/<package>/annealer.yaml` から読み込みます。別の方法で読み込むには、`formatOptions` に `resolvePlugin` を指定します。
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
 
 ### オーバーライド \{#overrides}
 
@@ -1321,19 +1340,21 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 
 ## トップレベル
 
-| キー              | 型             | 必須 | 説明                                     |
-| --------------- | ------------- | -- | -------------------------------------- |
-| `schemaVersion` | `1`           | ○  | プロファイル形式のバージョン                         |
-| `name`          | 文字列           | ○  | プロファイル名                                |
-| `description`   | 文字列           |    | 人間向けの概要                                |
-| `extends`       | 文字列 \| 文字列\[] |    | 土台にするプロファイル。[`extends`](#extends) を参照  |
-| `normalize`     | オブジェクト        |    | 属性名の書き換え                               |
-| `layout`        | オブジェクト        |    | 開始タグのレイアウト規則                           |
-| `groups`        | 配列            | ○¹ | 出力順に並べた属性グループ                          |
-| `stylesheet`    | オブジェクト        |    | スタイルシートの整形。省略するとスタイルシートには手を加えません。      |
-| `classOrder`    | 文字列 \| オブジェクト |    | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。 |
+| キー              | 型             | 必須 | 説明                                                                |
+| --------------- | ------------- | -- | ----------------------------------------------------------------- |
+| `schemaVersion` | `1`           | ○  | プロファイル形式のバージョン                                                    |
+| `name`          | 文字列           | ○  | プロファイル名                                                           |
+| `description`   | 文字列           |    | 人間向けの概要                                                           |
+| `version`       | 整数 \| 文字列     |    | このプロファイルのルールのバージョン。`plugin` の固定に使います。[バージョンの固定](#version-pins)を参照 |
+| `extends`       | 文字列 \| 文字列\[] |    | 土台にするプロファイル。[`extends`](#extends) を参照                             |
+| `plugin`        | 文字列 \| 文字列\[] |    | 土台にするプロファイルを提供するパッケージ。[`plugin`](#plugin) を参照                     |
+| `normalize`     | オブジェクト        |    | 属性名の書き換え                                                          |
+| `layout`        | オブジェクト        |    | 開始タグのレイアウト規則                                                      |
+| `groups`        | 配列            | ○¹ | 出力順に並べた属性グループ                                                     |
+| `stylesheet`    | オブジェクト        |    | スタイルシートの整形。省略するとスタイルシートには手を加えません。                                 |
+| `classOrder`    | 文字列 \| オブジェクト |    | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。                            |
 
-¹ `extends` があるときは省略できます。マージ後のプロファイルには必要です。
+¹ `extends` か `plugin` があるときは省略できます。マージ後のプロファイルには必要です。
 
 ## `extends` \{#extends}
 
@@ -1370,6 +1391,48 @@ groups:
 継承の連鎖は先に平坦化されます。自身も `extends` を持つ土台は、その土台を自分の前に展開します。検証はマージ結果に対して 1 回だけ行うので、土台は部分的（`groups` やフォールバックのグループがない）でも構いません。直接・間接を問わず自分自身を継承するとエラーになります。
 
 JavaScript API にはファイルシステムがないため、`extends` には組み込みプロファイルしか指定できません。
+
+## `plugin` \{#plugin}
+
+パッケージが提供するプロファイルを土台にします。パッケージ名、またはそのリストを指定します。パッケージは、パッケージのルートに置いた `annealer.yaml` でプロファイルを提供します。
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+パッケージは `extends` の後に、記載した順にマージされるので、**最後に書いたものが優先**されます。プロファイル自身はそのすべてを上書きします。マージの仕方は [`extends`](#extends) と同じです。
+
+- **探索。** `node_modules/<package>/annealer.yaml` を、プロファイルファイルのディレクトリ、またはそれを持つ最も近い親ディレクトリから探します。別のパッケージのプロファイルが指定したパッケージは、まずそのパッケージから探します。[バンドラープラグイン](/annealer/ja/api/bundler.md)はプロジェクトのルートから探します。
+- **各プロファイルは 1 回だけマージされます。** プロジェクトと各パッケージの `extends: vue` のように複数のレイヤーが共有する土台は、最初に現れた位置でマージされ、以降は読み飛ばされます。そのため、間に適用された内容を元に戻しません。
+- **`annealer.yaml` のないパッケージはエラーになります。**
+- **JavaScript API** にはファイルシステムがないため、YAML テキストを返す [`resolvePlugin`](/annealer/ja/api/javascript.md) 関数を `format()` に渡します。
+
+### バージョンの固定 \{#version-pins}
+
+各項目には、パッケージのルールのバージョンを `<package>@<version>` の形で固定できます。このバージョンは npm パッケージのバージョンではなく、パッケージの `annealer.yaml` が宣言する `version` です。そのため、パッケージを更新してもルールの変更は取り込まずにおけます。
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **固定しない場合**は、バージョンにかかわらずインストール済みのルールを使います。
+- **固定は先頭からの一致で判定します。** `@1` は `1`、`1.2`、`1.2.3` に一致し、`@1.2` は `1.2` と `1.2.3` に一致します。
+- **バージョンが異なるルールは適用しません。** annealer は警告を出し、そのパッケージを除いて処理を続けます。`version` のないプロファイルはどの固定にも一致しません。CLI は警告を標準エラー出力に表示し、JavaScript API は `onWarning` に渡します。
+- **`version` は継承されません。** 記載されたファイル自身のバージョンを表します。
 
 ## `normalize`
 
@@ -1420,7 +1483,7 @@ JavaScript API にはファイルシステムがないため、`extends` には�
 | `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
 | `styleAttribute` | 真偽値           | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                 |
 
-`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
 ## `classOrder`
 

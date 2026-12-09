@@ -12,7 +12,7 @@
 - [类顺序](/annealer/zh/guide/features/class-order.md): 使用可替换的类顺序配置文件对静态 class 属性中的类排序，内置与 eslint-plugin-tailwindcss 一致的 Tailwind CSS 顺序。
 - [禁用指令](/annealer/zh/guide/features/disable-directives.md): 在标记和样式表中通过注释针对某个区域或下一行关闭 annealer。
 - [值排序](/annealer/zh/guide/design/value-ordering.md): 使用库专用的类顺序配置文件对静态 class 属性中的标记进行排序的原则，以及仍待解决的问题。
-- [库配置文件](/annealer/zh/guide/design/library-profiles.md): 计划中的库专用配置文件，以及在项目依赖中发现它们的既定策略。
+- [库配置文件](/annealer/zh/guide/design/library-profiles.md): 通过 plugin 按包名应用的库专用配置文件，以及在项目依赖中发现它们的既定策略。
 - [设计决策](/annealer/zh/guide/design/decisions.md): annealer 的架构，以及实现过程中做出的设计决策及其理由。
 
 ## API

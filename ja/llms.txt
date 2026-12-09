@@ -12,7 +12,7 @@
 - [クラス順](/annealer/ja/guide/features/class-order.md): 差し替え可能なクラス順プロファイルで静的な class 属性内のクラスを並べ替える機能と、eslint-plugin-tailwindcss と同じ並び順になる組み込みの Tailwind CSS 順。
 - [無効化ディレクティブ](/annealer/ja/guide/features/disable-directives.md): マークアップとスタイルシートで、範囲または次の行について annealer を無効にするコメント。
 - [値の並べ替え](/annealer/ja/guide/design/value-ordering.md): 静的な class 属性内のトークンを、ライブラリ固有のクラス順プロファイルで並べ替える仕組みの原則と、残っている論点。
-- [ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md): 計画中のライブラリ固有プロファイルと、プロジェクトの依存関係からそれを検出する方針（合意済み）。
+- [ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md): パッケージ名を plugin に指定して適用するライブラリ固有プロファイルと、プロジェクトの依存関係からそれを検出する方針（合意済み）。
 - [設計判断](/annealer/ja/guide/design/decisions.md): annealer のアーキテクチャと、実装中に行った設計判断およびその理由。
 
 ## API

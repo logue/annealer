@@ -33,7 +33,7 @@ glob 由 `anyl` 自身展开，因此在任何 shell 和 package.json scripts �
 | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `-w`, `--write`                   | 直接覆盖文件。不能与 `--check` 同时使用。                                                                           |
 | `-c`, `--check`                   | 输出会被修改的文件路径；只要有一个文件会被修改，就以状态码 1 退出。                                                                  |
-| `-p`, `--profile <PROFILE>`       | 内置配置文件名（`html`、`vue`）或配置文件 YAML 的路径。默认使用与各文件语言对应的内置配置文件。                                             |
+| `-p`, `--profile <PROFILE>`       | 内置配置文件名（`html`、`vue`）或配置文件 YAML 的路径。默认使用与各文件语言对应的内置配置文件。配置文件在 `plugin` 中列出的包从该文件所在目录开始查找。            |
 | `--class-order <CLASS_ORDER>`     | 对静态 `class` 属性中的类排序：内置类顺序名（`tailwind`、`bootstrap`）或类顺序 YAML 文件的路径。会覆盖配置文件中的 `classOrder`。            |
 | `--stylesheet-order <ORDER>`      | 样式表声明的顺序（独立样式表、`<style>`、`style`）：内置样式表顺序名（`default`）或样式表顺序 YAML 文件的路径。会覆盖配置文件中的 `stylesheet.order`。 |
 | `-l`, `--language <LANGUAGE>`     | 标准输入的语言：`html`（默认）、`vue`、`css`、`scss`、`sass`、`less`。                                                 |
@@ -63,6 +63,8 @@ glob 由 `anyl` 自身展开，因此在任何 shell 和 package.json scripts �
 
 指定多个文件时，annealer 会格式化所有文件并逐一报告错误；只要有一个失败，就以 `2` 退出。
 
+指定文件时，`anyl` 最后会在标准错误输出中显示数量，例如 `Total: 5, processed: 4, skipped: 1`。processed 包括无需更改的文件；skipped 是因错误而无法处理的文件。搜索时排除的文件不计入。
+
 ## 示例
 
 ```bash
@@ -71,6 +73,7 @@ anyl --write "src/**/*.vue"               # 直接覆盖
 anyl --write . "!src/legacy/**"          # 目录中排除某个模式
 anyl --check index.html                   # 在 CI 中使用
 anyl --profile my-profile.yaml page.html  # 自定义配置文件
+anyl --profile annealer.yaml --write "src/**/*.vue" # 使用 plugin 包的配置文件
 anyl --class-order tailwind "src/**/*.vue" # 对 Tailwind 类排序
 anyl --stylesheet-order my-order.yaml "src/**/*.scss" # 自定义样式表顺序
 cat App.vue | anyl --language vue         # 标准输入

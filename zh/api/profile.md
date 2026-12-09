@@ -42,19 +42,21 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 
 ## 顶层 \{#top-level}
 
-| 键               | 类型                  | 必需 | 说明                                  |
-| --------------- | ------------------- | -- | ----------------------------------- |
-| `schemaVersion` | `1`                 | 是  | 配置文件格式版本。                           |
-| `name`          | string              | 是  | 配置文件名称。                             |
-| `description`   | string              |    | 供人阅读的简介。                            |
-| `extends`       | string \| string\[] |    | 作为基础的配置文件。参见 [`extends`](#extends)。 |
-| `normalize`     | object              |    | 属性名改写。                              |
-| `layout`        | object              |    | 起始标签的布局规则。                          |
-| `groups`        | array               | 是¹ | 按输出顺序排列的属性分组。                       |
-| `stylesheet`    | object              |    | 样式表格式化。省略时样式表保持不变。                  |
-| `classOrder`    | string \| object    |    | 静态 `class` 属性的类顺序。省略时类保持原有顺序。       |
+| 键               | 类型                  | 必需 | 说明                                                  |
+| --------------- | ------------------- | -- | --------------------------------------------------- |
+| `schemaVersion` | `1`                 | 是  | 配置文件格式版本。                                           |
+| `name`          | string              | 是  | 配置文件名称。                                             |
+| `description`   | string              |    | 供人阅读的简介。                                            |
+| `version`       | integer \| string   |    | 该配置文件规则的版本，用于 `plugin` 的固定。参见[版本固定](#version-pins)。 |
+| `extends`       | string \| string\[] |    | 作为基础的配置文件。参见 [`extends`](#extends)。                 |
+| `plugin`        | string \| string\[] |    | 提供基础配置文件的包。参见 [`plugin`](#plugin)。                  |
+| `normalize`     | object              |    | 属性名改写。                                              |
+| `layout`        | object              |    | 起始标签的布局规则。                                          |
+| `groups`        | array               | 是¹ | 按输出顺序排列的属性分组。                                       |
+| `stylesheet`    | object              |    | 样式表格式化。省略时样式表保持不变。                                  |
+| `classOrder`    | string \| object    |    | 静态 `class` 属性的类顺序。省略时类保持原有顺序。                       |
 
-¹ 使用 `extends` 时可省略；合并后的配置文件必须具备。
+¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
 
 ## `extends` \{#extends}
 
@@ -91,6 +93,48 @@ groups:
 继承链会先被展平：自身带有 `extends` 的基础配置文件会把它的基础展开在自己之前。校验只在合并结果上进行一次，因此基础配置文件可以是部分的（没有 `groups`、没有 fallback 分组）。直接或间接继承自身会报错。
 
 JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文件。
+
+## `plugin` \{#plugin}
+
+以包提供的配置文件为基础：指定一个包名，或包名列表。包通过其包根目录下的 `annealer.yaml` 提供配置文件。
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+这些包在 `extends` 之后按列出的顺序合并，因此**最后列出的优先**，配置文件自身覆盖所有项。合并方式与 [`extends`](#extends) 相同。
+
+- **查找。** 从配置文件所在目录，或最近的包含它的父目录中查找 `node_modules/<package>/annealer.yaml`。由另一个包的配置文件指定的包，会先从那个包开始查找。[打包工具插件](/annealer/zh/api/bundler.md)从项目根目录开始查找。
+- **每个配置文件只合并一次。** 多个层共享的基础（例如项目和每个包中的 `extends: vue`）在首次出现的位置合并，之后跳过，因此不会撤销其间应用的内容。
+- **没有 `annealer.yaml` 的包会报错。**
+- **JavaScript API** 没有文件系统：向 `format()` 传入返回 YAML 文本的 [`resolvePlugin`](/annealer/zh/api/javascript.md) 函数。
+
+### 版本固定 \{#version-pins}
+
+每一项都可以用 `<package>@<version>` 固定包的规则版本。该版本是包的 `annealer.yaml` 声明的 `version`，而不是 npm 包的版本，因此即使更新了包，项目也可以暂不引入规则的变更。
+
+```yaml
+# annealer.yaml of the project
+plugin:
+  - vue-codemirror6@1
+```
+
+```yaml
+# node_modules/vue-codemirror6/annealer.yaml
+schemaVersion: 1
+name: vue-codemirror6
+version: 1
+```
+
+- **不固定时**，无论版本如何，都使用已安装的规则。
+- **按前导部分匹配。** `@1` 匹配 `1`、`1.2` 和 `1.2.3`；`@1.2` 匹配 `1.2` 和 `1.2.3`。
+- **不应用其他版本的规则。** annealer 会发出警告，并在不使用该包的情况下继续处理；没有 `version` 的配置文件不匹配任何固定。CLI 将警告输出到标准错误，JavaScript API 将其传给 `onWarning`。
+- **`version` 不会被继承。** 它描述的是其所在的文件本身。
 
 ## `normalize`
 
@@ -141,7 +185,7 @@ JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文
 | `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
 | `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                          |
 
-没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。独立样式表文件不使用此部分，而是直接使用样式表顺序。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件不使用此部分，而是直接使用样式表顺序。
 
 ## `classOrder` \{#classorder}
 

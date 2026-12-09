@@ -29,6 +29,8 @@ function format(input: string, options?: FormatOptions): string;
 - `options.profile`：内置配置文件名（`'html'`、`'vue'`）或配置文件的 YAML 文本。默认：与 `language` 对应的内置配置文件。
 - `options.classOrder`：内置类顺序名（`'tailwind'`，或实验性、非官方的 `'bootstrap'`）或类顺序的 YAML 文本。对静态 `class` 属性中的类排序，并覆盖配置文件中的 `classOrder`。默认：类保持原有顺序。参见[类顺序](/annealer/zh/guide/features/class-order.md)。
 - `options.stylesheetOrder`：内置样式表顺序名（`'default'`）或样式表顺序的 YAML 文本。对样式表声明（独立样式表、`<style>`、`style`）排序，并覆盖配置文件中的 `stylesheet.order`。默认：独立样式表使用 `default`，标记中使用配置文件的 `stylesheet.order`。参见[样式表](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。
+- `options.resolvePlugin`：`(name, from?) => string | undefined`。为配置文件的 [`plugin`](/annealer/zh/api/profile.md#plugin) 项返回包 `name` 的配置文件 YAML 文本，没有时返回 `undefined`。`from` 是指定 `name` 的配置文件所属的包。未提供时，带有 `plugin` 的配置文件会报错。
+- `options.onWarning`：`(message) => void`。接收不会中止格式化的问题，例如因版本固定不匹配而跳过的 [`plugin`](/annealer/zh/api/profile.md#version-pins) 项。默认：`console.warn`。
 
 当输入或配置文件无效时抛出 `Error`。
 
@@ -39,6 +41,7 @@ format('<a title="Home" href="/" id="home">Home</a>');
 format(source, { language: 'vue' });
 format(source, { language: 'html', profile: yamlText });
 format(source, { language: 'vue', classOrder: 'tailwind' });
+format(source, { language: 'vue', profile: yamlText, resolvePlugin: name => profiles[name] });
 ```
 
 ## `init()`
@@ -99,6 +102,8 @@ type FormatOptions = {
   profile?: string;
   classOrder?: string;
   stylesheetOrder?: string;
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
+  onWarning?: (message: string) => void;
 };
 
 type Meta = {

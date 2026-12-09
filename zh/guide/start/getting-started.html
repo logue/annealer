@@ -3,17 +3,17 @@
   <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>快速开始 - annealer</title>
-<script>{;var defaultLang = "en", langs = ["en","ja","zh"];if (!/bot|spider|crawl|lighthouse/i.test(window.navigator.userAgent)) {;var firstVisitKey = 'rspress-visited', visited = localStorage.getItem(firstVisitKey);if (!visited) {;localStorage.setItem(firstVisitKey, '1');var targetLang = window.navigator.language.split('-')[0], { pathname, search } = window.location, base = "/annealer", cleanPathname = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname, pathSegments = cleanPathname.split('/').filter(Boolean), currentLang = langs.includes(pathSegments[0]) ? pathSegments[0] : defaultLang;if (langs.includes(targetLang) && targetLang !== currentLang) {;var newPathSegments = pathSegments.slice();if (targetLang === defaultLang) {;newPathSegments.splice(0, 1);} else if (currentLang === defaultLang) {;newPathSegments.splice(0, 0, targetLang);} else {;newPathSegments[0] = targetLang;};;var newPathname = '/' + newPathSegments.join('/'), trailingSlash = newPathname !== '/' && cleanPathname.endsWith('/') ? '/' : '';window.location['replace'](base + newPathname + trailingSlash + search);};};};}</script>
+<script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["zh",{"en":"/annealer/guide/start/getting-started","ja":"/annealer/ja/guide/start/getting-started"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && n.languages[0] === n.language ? n.languages : [n.language];for (const r of B) {const t = N(r);for (let c = t; c && !g; c = c.slice(0, Math.max(0, c.lastIndexOf('-')))) g = L.find(x => N(x) === c);if (!g && t) { const b = t.split('-')[0]; g = L.find(x => N(x).split('-')[0] === b); }if (g) break;}}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
-<link href="/annealer/static/css/styles.e63dd79621.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-b6afbaca06af.91244820b5.js" as="script">
-<script defer src="/annealer/static/js/styles.5c70317d97.js"></script>
-<script defer src="/annealer/static/js/lib-react.daa73e3eb1.js"></script>
-<script defer src="/annealer/static/js/lib-router.9b9ae351f4.js"></script>
-<script defer src="/annealer/static/js/i.6dadbb4315.js"></script>
-<script defer src="/annealer/static/js/index.812d896ae8.js"></script>
+<link href="/annealer/static/css/styles.dc4cb2fa8d.css" rel="stylesheet">
+<link rel="preload" href="/annealer/static/js/async/route-b6afbaca06af.365fdc93cf.js" as="script">
+<script defer src="/annealer/static/js/styles.049ebda21e.js"></script>
+<script defer src="/annealer/static/js/lib-react.07e09b5b6a.js"></script>
+<script defer src="/annealer/static/js/lib-router.0d2ccfe06c.js"></script>
+<script defer src="/annealer/static/js/nh.7181fdb444.js"></script>
+<script defer src="/annealer/static/js/index.bbdd9833cb.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Rspress v2.1.5">
+<meta name="generator" content="Rspress v2.1.6">
 <meta name="author" content="Logue">
 <link rel="alternate" hreflang="en" href="/annealer/guide/start/getting-started">
 <link rel="alternate" hreflang="ja" href="/annealer/ja/guide/start/getting-started">

@@ -50,6 +50,7 @@ export default defineConfig({
 - モジュールとして読み込まれない HTML。Vite の dev サーバーでの `index.html`（Vite のビルドではモジュールとして読み込まれます）と、Rsbuild の `html.template` に 1 つのパスを指定した場合のファイルです。エントリごとの関数で指定したテンプレートは検査しません。
 - `App.vue?vue&type=style&index=0` のようなクエリ付きのリクエストは処理しません。ファイルの一部しか含まないため、書き戻すとファイルが壊れます。`.vue` ファイルは `<style>` ブロックも含めて、ファイル全体を 1 回検査します。
 - annealer が解析できない入力は警告を出してそのままにします。ビルドは止めません。
+- ビルドの終了時に `Total: 5, processed: 4, skipped: 1` のような件数を表示します。processed には変更が不要だったファイルも含みます。skipped は解析できなかったファイルです。Vite の dev サーバーでは終了時に表示します。
 
 ## オプション
 
@@ -72,6 +73,16 @@ annealer({
 | `overrides`     | `[]`             | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。                                                           |
 
 `formatOptions` には [`format()` のオプション](/annealer/ja/api/javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
+
+プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージは、プロジェクトのルートから探した `node_modules/<package>/annealer.yaml` から読み込みます。別の方法で読み込むには、`formatOptions` に `resolvePlugin` を指定します。
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
 
 ### オーバーライド \{#overrides}
 

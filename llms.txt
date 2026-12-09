@@ -12,7 +12,7 @@
 - [Class order](/annealer/guide/features/class-order.md): Ordering the classes of static class attributes with a swappable class order profile, with a built-in Tailwind CSS order that matches eslint-plugin-tailwindcss.
 - [Disable directives](/annealer/guide/features/disable-directives.md): Comments that switch annealer off for a region or for the next line, in markup and in stylesheets.
 - [Value ordering](/annealer/guide/design/value-ordering.md): Principles behind ordering the tokens inside static class attributes with library-specific class order profiles, and what is still open.
-- [Library profiles](/annealer/guide/design/library-profiles.md): Planned library-specific profiles, and the agreed policy for discovering them in a project's dependencies.
+- [Library profiles](/annealer/guide/design/library-profiles.md): Library-specific profiles, applied by package name with plugin, and the agreed policy for discovering them in a project's dependencies.
 - [Design decisions](/annealer/guide/design/decisions.md): Architecture of annealer and the design decisions made during implementation, with their reasons.
 
 ## API
