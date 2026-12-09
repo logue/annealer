@@ -32,10 +32,9 @@ allowBuilds:
   '@ibm/plex-sans-thai-looped': false
   '@ibm/plex-serif': false
   '@parcel/watcher': true
-  # Pulled in through webpack (minimizer-webpack-plugin); nothing here runs it.
-  esbuild: false
-  unrs-resolver: true
-  vue-demi: true
+
+catalog:
+  rstack: ^0.10.1
 
 overrides:
   minimatch: '>=11.0.4'

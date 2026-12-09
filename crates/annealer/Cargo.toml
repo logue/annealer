@@ -1,6 +1,6 @@
 [package]
 name = "annealer"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 description = "Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles."
 readme = "../../README.md"
@@ -40,4 +40,4 @@ path = "src/bin/anyl.rs"
 required-features = ["cli"]
 
 [dev-dependencies]
-jsonschema = "0.63"
+jsonschema = "0.65"
