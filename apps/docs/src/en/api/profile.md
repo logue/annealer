@@ -50,13 +50,14 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 | `name`          | string             | yes      | Profile name.                                                                      |
 | `description`   | string             |          | Human-readable summary.                                                            |
 | `extends`       | string \| string[] |          | Profiles to build on. See [`extends`](#extends).                                   |
+| `plugin`        | string \| string[] |          | Packages whose profile to build on. See [`plugin`](#plugin).                       |
 | `normalize`     | object             |          | Attribute name rewrites.                                                           |
 | `layout`        | object             |          | Start-tag layout rules.                                                            |
 | `groups`        | array              | yes¹     | Attribute groups in output order.                                                  |
 | `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                     |
 | `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order. |
 
-¹ Not required with `extends`; the merged profile must have them.
+¹ Not required with `extends` or `plugin`; the merged profile must have them.
 
 ## `extends`
 
@@ -93,6 +94,28 @@ The profiles are merged in order, so **the later one wins**: each entry of `exte
 The chain is flattened first: a base that has `extends` of its own brings its bases in front of it. Validation runs once, on the merged result, so a base may be partial (no `groups`, no fallback group). A profile that extends itself, directly or not, is an error.
 
 The JavaScript API has no file system: there, `extends` can only name built-in profiles.
+
+## `plugin`
+
+Builds a profile on the profiles that packages ship: a package name, or a list of them. A package provides its profile as `annealer.yaml` in its package root.
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+The packages are merged after `extends`, in the order listed, so **the last one listed wins**, and the profile itself overrides them all. They merge the same way as [`extends`](#extends).
+
+- **Lookup.** `node_modules/<package>/annealer.yaml`, in the directory of the profile file or the nearest parent directory that has it. A package named by another package's profile is looked up from that package first. The [bundler plugin](./bundler.md) starts from the project root.
+- **Each profile is merged once.** A base that several layers share, such as `extends: vue` in the project and in each package, is merged where it first appears and skipped after that, so it doesn't undo what came in between.
+- **A package without `annealer.yaml` is an error.**
+- **The JavaScript API** has no file system: give `format()` a [`resolvePlugin`](./javascript.md) function that returns the YAML text.
+
+Version pins (`<package>@<version>`) are not supported yet.
 
 ## `normalize`
 

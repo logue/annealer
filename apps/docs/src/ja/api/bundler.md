@@ -71,6 +71,16 @@ annealer({
 
 `formatOptions` には [`format()` のオプション](./javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
 
+プロファイルの [`plugin`](./profile.md#plugin) に記載されたパッケージは、プロジェクトのルートから探した `node_modules/<package>/annealer.yaml` から読み込みます。別の方法で読み込むには、`formatOptions` に `resolvePlugin` を指定します。
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
+
 ### オーバーライド {#overrides}
 
 ディレクトリやファイルの種類によって設定を変えたいときは `overrides` を使います。各エントリには次を指定します。

@@ -50,13 +50,14 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 | `name`          | string             | 是   | 配置文件名称。                                    |
 | `description`   | string             |      | 供人阅读的简介。                                  |
 | `extends`       | string \| string[] |      | 作为基础的配置文件。参见 [`extends`](#extends)。  |
+| `plugin`        | string \| string[] |      | 提供基础配置文件的包。参见 [`plugin`](#plugin)。  |
 | `normalize`     | object             |      | 属性名改写。                                      |
 | `layout`        | object             |      | 起始标签的布局规则。                              |
 | `groups`        | array              | 是¹  | 按输出顺序排列的属性分组。                        |
 | `stylesheet`    | object             |      | 样式表格式化。省略时样式表保持不变。              |
 | `classOrder`    | string \| object   |      | 静态 `class` 属性的类顺序。省略时类保持原有顺序。 |
 
-¹ 使用 `extends` 时可省略；合并后的配置文件必须具备。
+¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
 
 ## `extends` {#extends}
 
@@ -93,6 +94,28 @@ groups:
 继承链会先被展平：自身带有 `extends` 的基础配置文件会把它的基础展开在自己之前。校验只在合并结果上进行一次，因此基础配置文件可以是部分的（没有 `groups`、没有 fallback 分组）。直接或间接继承自身会报错。
 
 JavaScript API 没有文件系统，因此 `extends` 只能指定内置配置文件。
+
+## `plugin` {#plugin}
+
+以包提供的配置文件为基础：指定一个包名，或包名列表。包通过其包根目录下的 `annealer.yaml` 提供配置文件。
+
+```yaml
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm
+```
+
+这些包在 `extends` 之后按列出的顺序合并，因此**最后列出的优先**，配置文件自身覆盖所有项。合并方式与 [`extends`](#extends) 相同。
+
+- **查找。** 从配置文件所在目录，或最近的包含它的父目录中查找 `node_modules/<package>/annealer.yaml`。由另一个包的配置文件指定的包，会先从那个包开始查找。[打包工具插件](./bundler.md)从项目根目录开始查找。
+- **每个配置文件只合并一次。** 多个层共享的基础（例如项目和每个包中的 `extends: vue`）在首次出现的位置合并，之后跳过，因此不会撤销其间应用的内容。
+- **没有 `annealer.yaml` 的包会报错。**
+- **JavaScript API** 没有文件系统：向 `format()` 传入返回 YAML 文本的 [`resolvePlugin`](./javascript.md) 函数。
+
+暂不支持版本固定（`<package>@<version>`）。
 
 ## `normalize`
 

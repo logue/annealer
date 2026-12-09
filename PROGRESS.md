@@ -270,7 +270,7 @@
       or in a parent directory. Layers: `extends` bases, then the plugins in
       order (last wins), then the profile itself; merged like `extends`.
 - [x] Each profile is merged once: a base shared by several layers (`extends:
-  vue` in a project and in each plugin) is skipped after its first use, so
+vue` in a project and in each plugin) is skipped after its first use, so
       it doesn't undo what came in between. This also changes diamond
       `extends` chains, which used to re-apply the shared base.
 - [x] Rust CLI (`FileResolver` in `anyl.rs`), Node CLI and the bundler plugin
@@ -280,4 +280,5 @@
       (`crates/annealer/tests/plugin.rs` with `tests/plugin/`, unit and JS tests).
 - [x] Playground: "Plugins example" profile and "Component plugins" sample
       (vue-codemirror6's own profile, a stand-in for vue-vrm's).
-- [ ] `@<version>` pins; documentation pages.
+- [x] Documentation (en, ja, zh): profile, JavaScript, bundler and CLI references; Library profiles status.
+- [ ] `@<version>` pins.

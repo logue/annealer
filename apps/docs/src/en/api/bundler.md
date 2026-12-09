@@ -71,6 +71,16 @@ annealer({
 
 `formatOptions` takes the [`format()` options](./javascript.md) except `language`, which comes from each file's extension. Vue and HTML files contain `<style>` blocks and `style` attributes, so `stylesheetOrder` applies to them too, not only to standalone stylesheets.
 
+The packages a profile names in [`plugin`](./profile.md#plugin) are read from `node_modules/<package>/annealer.yaml`, looked up from the project root. Give `resolvePlugin` in `formatOptions` to load them another way.
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
+
 ### Overrides
 
 Use `overrides` when directories or file types need different settings. Each entry has:

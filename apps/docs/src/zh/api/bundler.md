@@ -71,6 +71,16 @@ annealer({
 
 `formatOptions` 接受 [`format()` 选项](./javascript.md)中除 `language` 以外的选项，`language` 由每个文件的扩展名决定。Vue 和 HTML 文件包含 `<style>` 块和 `style` 属性，因此 `stylesheetOrder` 不仅适用于独立的样式表，也适用于它们。
 
+配置文件在 [`plugin`](./profile.md#plugin) 中列出的包，从项目根目录开始查找 `node_modules/<package>/annealer.yaml` 并读取。如需以其他方式加载，请在 `formatOptions` 中提供 `resolvePlugin`。
+
+```ts
+import { readFileSync } from 'node:fs';
+
+annealer({
+  formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
+});
+```
+
 ### 覆盖配置 {#overrides}
 
 当不同目录或文件类型需要不同设置时，使用 `overrides`。每个条目包含：

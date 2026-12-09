@@ -31,6 +31,7 @@ Reorders attributes (HTML, Vue) or declarations (CSS, SCSS, Sass, Less).
 - `options.profile`: a built-in profile name (`'html'`, `'vue'`) or the YAML text of a profile. Default: the built-in profile for `language`.
 - `options.classOrder`: a built-in class order name (`'tailwind'`, or the experimental, unofficial `'bootstrap'`) or the YAML text of a class order. Orders the classes of static `class` attributes and overrides the profile's `classOrder`. Default: classes keep their order. See [Class order](../guide/features/class-order.md).
 - `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: `default` for standalone stylesheets, the profile's `stylesheet.order` in markup. See [Stylesheets](../guide/concepts/stylesheets.md#stylesheet-orders).
+- `options.resolvePlugin`: `(name, from?) => string | undefined`. Returns the YAML text of package `name`'s profile for the profile's [`plugin`](./profile.md#plugin) entries, or `undefined` when there is none. `from` is the package whose profile names `name`. Without it, a profile with `plugin` entries is an error.
 
 Throws an `Error` when the input or the profile is invalid.
 
@@ -41,6 +42,7 @@ format('<a title="Home" href="/" id="home">Home</a>');
 format(source, { language: 'vue' });
 format(source, { language: 'html', profile: yamlText });
 format(source, { language: 'vue', classOrder: 'tailwind' });
+format(source, { language: 'vue', profile: yamlText, resolvePlugin: name => profiles[name] });
 ```
 
 ## `init()`
@@ -101,6 +103,7 @@ type FormatOptions = {
   profile?: string;
   classOrder?: string;
   stylesheetOrder?: string;
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
 };
 
 type Meta = {
