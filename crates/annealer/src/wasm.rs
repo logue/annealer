@@ -50,7 +50,9 @@ fn language(name: &str) -> Result<Language, JsError> {
 /// built-in stylesheet order name (`default`) or a stylesheet order YAML text;
 /// it overrides the profile's `stylesheet.order`. `resolve_plugin(name, from)`
 /// returns the YAML text of the profile of package `name` for the profile's
-/// `plugin` entries, or `undefined` when there is none.
+/// `plugin` entries, or `undefined` when there is none. `on_warning(message)`
+/// receives the problems that don't stop formatting, such as a `plugin` entry
+/// skipped because its version pin doesn't match.
 #[wasm_bindgen]
 pub fn format(
     input: &str,
@@ -59,6 +61,7 @@ pub fn format(
     class_order: Option<String>,
     stylesheet_order: Option<String>,
     resolve_plugin: Option<js_sys::Function>,
+    on_warning: Option<js_sys::Function>,
 ) -> Result<String, JsError> {
     let language = self::language(language)?;
     let config = match profile {
@@ -68,6 +71,12 @@ pub fn format(
                 Some(profile) => profile,
                 None => Profile::from_yaml_with(&spec, &mut JsResolver { resolve_plugin })?,
             };
+            if let Some(on_warning) = &on_warning {
+                for warning in profile.warnings() {
+                    // A throwing callback must not stop formatting.
+                    let _ = on_warning.call1(&JsValue::NULL, &JsValue::from_str(warning));
+                }
+            }
             Config::new(language, profile)
         }
     };

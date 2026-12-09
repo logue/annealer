@@ -63,6 +63,14 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
   /** Project root: where `plugin` packages of a profile are looked up. */
   let root = process.cwd();
   let resolvePlugin: ReturnType<typeof pluginResolver> | undefined;
+  /** Profile warnings already printed: the profile is loaded for every file. */
+  const warned: Set<string> = new Set();
+  const onWarning = (message: string): void => {
+    if (!warned.has(message)) {
+      warned.add(message);
+      printWarning(message);
+    }
+  };
   /** Files checked since the last summary; a file loaded twice counts once. */
   const results: Map<string, 'processed' | 'skipped'> = new Map();
 
@@ -106,7 +114,7 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
     let sorted: string;
     try {
       resolvePlugin ??= pluginResolver(root);
-      sorted = format(code, { resolvePlugin, ...resolved, language });
+      sorted = format(code, { resolvePlugin, onWarning, ...resolved, language });
     } catch (error) {
       results.set(file, 'skipped');
       // Broken input is the job of other tools to report; don't fail the build.

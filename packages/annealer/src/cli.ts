@@ -40,6 +40,7 @@ const message = (error: unknown): string =>
 
 /** Returns the exit code: 0 success, 1 `--check` found changes, 2 error. */
 const run = async (patterns: string[], options: CliOptions): Promise<number> => {
+  const warned: Set<string> = new Set();
   const shared: FormatOptions = {
     profile: options.profile === undefined ? undefined : load(options.profile, BUILTIN_PROFILES),
     classOrder:
@@ -53,7 +54,14 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
       options.profile === undefined || BUILTIN_PROFILES.has(options.profile)
         ? '.'
         : path.dirname(options.profile)
-    )
+    ),
+    // The profile is loaded for every file; report each problem once.
+    onWarning: message => {
+      if (!warned.has(message)) {
+        warned.add(message);
+        console.error(`warning: ${options.profile ?? ''}: ${message}`);
+      }
+    }
   };
 
   if (patterns.length === 0) {

@@ -171,6 +171,18 @@ fn schema_and_loader_agree() {
         ),
         ("schemaVersion: 1\nname: x\nextends: 1\n".to_owned(), false),
         ("schemaVersion: 1\nname: x\nplugin: 1\n".to_owned(), false),
+        (
+            "schemaVersion: 1\nname: x\nversion: 2\nextends: vue\n".to_owned(),
+            true,
+        ),
+        (
+            "schemaVersion: 1\nname: x\nversion: '1.2'\nextends: vue\n".to_owned(),
+            true,
+        ),
+        (
+            "schemaVersion: 1\nname: x\nversion: v1\nextends: vue\n".to_owned(),
+            false,
+        ),
         ("schemaVersion: 1\nname: x\nplugin: [1]\n".to_owned(), false),
         (
             "schemaVersion: 1\nname: x\nextends: html\ngroups:\n  - name: bs\n    match: [x]\n    before: data\n    after: data\n".to_owned(),

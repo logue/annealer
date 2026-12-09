@@ -128,3 +128,33 @@ fn reports_a_package_without_a_profile() {
         "{stderr}"
     );
 }
+
+#[test]
+fn skips_a_package_whose_rules_have_another_version() {
+    let project = Project::new("pin");
+    let yaml = fs::read_to_string(fixture("annealer.yaml")).unwrap();
+    let pinned = |pin: &str| yaml.replace("vue-vrm@1", &format!("vue-vrm@{pin}"));
+
+    // `vue-vrm` declares `version: 1`.
+    let output = project.anyl(&project.profile(&pinned("1")));
+    assert!(output.status.success());
+    assert!(
+        output.stderr.is_empty() || !String::from_utf8_lossy(&output.stderr).contains("warning")
+    );
+
+    let output = project.anyl(&project.profile(&pinned("2")));
+    assert!(output.status.success(), "a skipped package is not an error");
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr.contains("warning:")
+            && stderr
+                .contains("plugin `vue-vrm@2` skipped: the profile of `vue-vrm` has version `1`"),
+        "{stderr}"
+    );
+    // vue-codemirror6 still applies; vue-vrm's groups don't, so its props
+    // keep their source order in the fallback group.
+    let formatted = String::from_utf8(output.stdout).unwrap();
+    let at = |text: &str| formatted.find(text).unwrap();
+    assert!(at("v-model=\"code\"") < at("basic"), "{formatted}");
+    assert!(at(":camera-euler") < at(":model-data"), "{formatted}");
+}

@@ -14,7 +14,10 @@
 //!
 //! `plugin` names packages whose `annealer.yaml` is layered on top in the same
 //! way, after the `extends` bases and before the profile itself, so the last
-//! plugin listed wins over the ones before it. Each profile is merged once:
+//! plugin listed wins over the ones before it. An entry may pin the rule
+//! version the package's profile declares (`version`, not the npm version):
+//! `vue-codemirror6@1` matches `version: 1`, `1.2` or `1.2.3`. A profile whose
+//! version doesn't match is skipped with a warning. Each profile is merged once:
 //! a base that two layers share (`extends: vue` in a project and in each of
 //! its plugins) is applied where it first appears and skipped after that, so
 //! it does not undo what came in between.
@@ -68,6 +71,8 @@ pub(crate) fn builtin(spec: &str) -> Option<(String, String)> {
 
 const EXTENDS: &str = "extends";
 const PLUGIN: &str = "plugin";
+/// The rule version of a profile itself; never inherited.
+const VERSION: &str = "version";
 const GROUPS: &str = "groups";
 const CLASS_ORDER: &str = "classOrder";
 const BEFORE: &str = "before";
@@ -79,20 +84,74 @@ const AFTER: &str = "after";
 /// profile after the profiles it extends), and the layers are merged in order
 /// onto one profile. So a mixin's `before`/`after` can name a group of any
 /// profile listed before it, not only of the profiles it extends itself.
-pub(crate) fn resolve(yaml: &str, resolver: &mut dyn Resolver) -> Result<Value, ProfileError> {
+///
+/// Also returns the warnings of the merge (plugins skipped for their version).
+pub(crate) fn resolve(
+    yaml: &str,
+    resolver: &mut dyn Resolver,
+) -> Result<(Value, Vec<String>), ProfileError> {
     let value: Value = yaml_serde::from_str(yaml)?;
     let Value::Mapping(own) = value else {
         // Not a profile; let validation report it.
-        return Ok(value);
+        return Ok((value, Vec::new()));
     };
     let mut merged = Mapping::new();
     let mut state = State {
         resolver,
         stack: Vec::new(),
         applied: Vec::new(),
+        warnings: Vec::new(),
     };
     apply(own, None, &mut state, &mut merged)?;
-    Ok(Value::Mapping(merged))
+    Ok((Value::Mapping(merged), state.warnings))
+}
+
+/// Splits a `plugin` entry into the package name and the version pin:
+/// `vue-codemirror6@1` → (`vue-codemirror6`, `Some("1")`). A leading `@` is
+/// the scope of the name (`@scope/kit@2`).
+fn split_pin(spec: &str) -> Result<(&str, Option<&str>), ProfileError> {
+    let Some(at) = spec.rfind('@').filter(|&at| at > 0) else {
+        return Ok((spec, None));
+    };
+    let (name, pin) = (&spec[..at], &spec[at + 1..]);
+    if !is_version(pin) {
+        return Err(ProfileError::Plugin(format!(
+            "`{spec}`: the version after `@` must be numbers separated by dots, like `1` or `1.2`"
+        )));
+    }
+    Ok((name, Some(pin)))
+}
+
+/// `1`, `1.2`, `1.2.3`, …
+fn is_version(version: &str) -> bool {
+    version
+        .split('.')
+        .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
+/// Whether `version` starts with the components of `pin`: `1` matches `1`,
+/// `1.2` and `1.2.3`; `1.2` matches `1.2` and `1.2.3`.
+fn matches_pin(version: &str, pin: &str) -> bool {
+    let mut version = version.split('.');
+    pin.split('.').all(|part| {
+        version
+            .next()
+            .is_some_and(|own| own.trim_start_matches('0') == part.trim_start_matches('0'))
+    })
+}
+
+/// The `version` a profile declares: an integer or a string like `1.2`.
+fn declared_version(profile: &Mapping) -> Result<Option<String>, ProfileError> {
+    let version = match profile.get(VERSION) {
+        None => return Ok(None),
+        Some(Value::Number(number)) if number.is_u64() => number.to_string(),
+        Some(Value::String(version)) if is_version(version) => version.clone(),
+        Some(other) => {
+            let text = yaml_serde::to_string(other).unwrap_or_default();
+            return Err(ProfileError::Version(text.trim().to_owned()));
+        }
+    };
+    Ok(Some(version))
 }
 
 /// Where a layer comes from.
@@ -108,6 +167,7 @@ struct State<'a> {
     stack: Vec<String>,
     /// Ids of the profiles already merged.
     applied: Vec<String>,
+    warnings: Vec<String>,
 }
 
 /// The strings of `extends` or `plugin`: one string or a list of them.
@@ -147,6 +207,8 @@ fn apply(
             u32::try_from(version).unwrap_or(u32::MAX),
         ));
     }
+    declared_version(&own)?;
+    own.remove(VERSION);
     let bases = specs(own.remove(EXTENDS), EXTENDS)?;
     let plugins = specs(own.remove(PLUGIN), PLUGIN)?;
     let layers = bases
@@ -167,6 +229,10 @@ fn layer(
     state: &mut State<'_>,
     merged: &mut Mapping,
 ) -> Result<(), ProfileError> {
+    let (name, pin) = match kind {
+        Kind::Extends => (spec, None),
+        Kind::Plugin => split_pin(spec)?,
+    };
     let (base_id, base_yaml) = match kind {
         Kind::Extends => state
             .resolver
@@ -174,8 +240,8 @@ fn layer(
             .ok_or_else(|| ProfileError::UnknownProfile(spec.to_owned()))?,
         Kind::Plugin => state
             .resolver
-            .resolve_plugin(spec, id)
-            .ok_or_else(|| ProfileError::UnknownPlugin(spec.to_owned()))?,
+            .resolve_plugin(name, id)
+            .ok_or_else(|| ProfileError::UnknownPlugin(name.to_owned()))?,
     };
     if state.stack.contains(&base_id) || id == Some(base_id.as_str()) {
         return Err(ProfileError::Extends(format!("`{spec}` extends itself")));
@@ -195,6 +261,22 @@ fn layer(
         Value::Mapping(base) => base,
         _ => return Err(in_base(ProfileError::Extends("not a mapping".to_owned()))),
     };
+    if let Some(pin) = pin {
+        let version = declared_version(&base).map_err(in_base)?;
+        if !version
+            .as_deref()
+            .is_some_and(|version| matches_pin(version, pin))
+        {
+            let found = version.map_or_else(
+                || "declares no `version`".to_owned(),
+                |version| format!("has version `{version}`"),
+            );
+            state.warnings.push(format!(
+                "plugin `{spec}` skipped: the profile of `{name}` {found}"
+            ));
+            return Ok(());
+        }
+    }
     state.stack.push(base_id.clone());
     apply(base, Some(&base_id), state, merged).map_err(in_base)?;
     state.stack.pop();

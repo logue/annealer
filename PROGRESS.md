@@ -281,4 +281,8 @@ vue` in a project and in each plugin) is skipped after its first use, so
 - [x] Playground: "Plugins example" profile and "Component plugins" sample
       (vue-codemirror6's own profile, a stand-in for vue-vrm's).
 - [x] Documentation (en, ja, zh): profile, JavaScript, bundler and CLI references; Library profiles status.
-- [ ] `@<version>` pins.
+- [x] `@<version>` pins on `plugin` entries, matched against the package
+      profile's own `version` (not the npm version) by leading components.
+      A mismatch skips the package with a warning (`Profile::warnings`,
+      `onWarning` in JS, stderr in both CLIs, printed once by the bundler
+      plugin). `version` is validated in every layer and never inherited.

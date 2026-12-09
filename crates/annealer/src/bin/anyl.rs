@@ -82,8 +82,12 @@ fn load_profile(spec: &str) -> Result<Profile, String> {
     let yaml = std::fs::read_to_string(spec).map_err(|error| format!("{spec}: {error}"))?;
     let id = std::fs::canonicalize(spec)
         .map_or_else(|_| spec.to_owned(), |path| path.display().to_string());
-    Profile::from_yaml_with(&yaml, &mut FileResolver { root: id })
-        .map_err(|error| format!("{spec}: {error}"))
+    let profile = Profile::from_yaml_with(&yaml, &mut FileResolver { root: id })
+        .map_err(|error| format!("{spec}: {error}"))?;
+    for warning in profile.warnings() {
+        eprintln!("warning: {spec}: {warning}");
+    }
+    Ok(profile)
 }
 
 /// Loads the profiles a profile file names: `extends` as a built-in profile

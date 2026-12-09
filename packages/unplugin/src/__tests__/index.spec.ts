@@ -226,5 +226,29 @@ describe('unplugin-annealer', () => {
       expect(warnings).toHaveLength(1);
       expect(warnings[0]).toContain('plugin `widget` not found');
     });
+
+    it('prints a version mismatch once and keeps formatting', async () => {
+      const warn = rs.spyOn(console, 'warn').mockImplementation(rs.fn());
+      try {
+        const plugin = unpluginFactory(
+          { formatOptions: { profile: PROFILE.replace('plugin: widget', 'plugin: widget@2') } },
+          { framework: 'vite' } as UnpluginContextMeta
+        );
+        const vite = plugin.vite as { configResolved: (config: object) => void };
+        vite.configResolved({ command: 'build', root: directory });
+        const { handler } = plugin.transform as unknown as TransformHook;
+        const context = { warn: rs.fn() };
+        await handler.call(context, INPUT, path.join(directory, 'A.vue'));
+        await handler.call(context, INPUT, path.join(directory, 'B.vue'));
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0]?.[0]).toContain(
+          'plugin `widget@2` skipped: the profile of `widget` declares no `version`'
+        );
+        // Formatting goes on without the package: `basic tab` is already in order.
+        expect(context.warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
+    });
   });
 });

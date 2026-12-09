@@ -241,6 +241,7 @@ pub struct Profile {
     pub(crate) layout: Layout,
     pub(crate) stylesheet: Option<ProfileStylesheet>,
     pub(crate) class_order: Option<ClassOrder>,
+    warnings: Vec<String>,
 }
 
 impl Profile {
@@ -254,7 +255,8 @@ impl Profile {
     /// `extends` names with `resolver`. Later entries of `extends` override
     /// earlier ones, and the profile itself overrides them all.
     pub fn from_yaml_with(yaml: &str, resolver: &mut dyn Resolver) -> Result<Self, ProfileError> {
-        let raw: RawProfile = yaml_serde::from_value(extends::resolve(yaml, resolver)?)?;
+        let (merged, warnings) = extends::resolve(yaml, resolver)?;
+        let raw: RawProfile = yaml_serde::from_value(merged)?;
         if raw.schema_version != SCHEMA_VERSION {
             return Err(ProfileError::SchemaVersion(raw.schema_version));
         }
@@ -304,6 +306,7 @@ impl Profile {
             layout: raw.layout,
             stylesheet: raw.stylesheet.map(RawStylesheet::resolve).transpose()?,
             class_order: raw.class_order.map(class_order_of).transpose()?,
+            warnings,
         })
     }
 
@@ -330,6 +333,12 @@ impl Profile {
 
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// Problems found while loading that did not stop it, such as a `plugin`
+    /// entry skipped because its version pin doesn't match.
+    pub fn warnings(&self) -> &[String] {
+        &self.warnings
     }
 
     pub fn description(&self) -> Option<&str> {
@@ -751,5 +760,95 @@ mod tests {
             Profile::from_yaml_with(not_a_string, &mut Packages(WIDGETS)),
             Err(ProfileError::Plugin(_))
         ));
+    }
+
+    const VERSIONED: &[(&str, &str)] = &[
+        (
+            "kit",
+            "schemaVersion: 1\nname: kit\nversion: '1.2'\ngroups:\n  - name: kit\n    match: [kit-prop]\n    after: global\n",
+        ),
+        (
+            "@scope/kit",
+            "schemaVersion: 1\nname: scoped\nversion: 2\ngroups:\n  - name: kit\n    match: [scoped-prop]\n    after: global\n",
+        ),
+        (
+            "plain",
+            "schemaVersion: 1\nname: plain\ngroups:\n  - name: kit\n    match: [plain-prop]\n    after: global\n",
+        ),
+    ];
+
+    /// Loads `vue` plus `plugin: [<entry>]`; returns the group of `prop` and the warnings.
+    fn with_plugin(entry: &str, prop: &str) -> (String, Vec<String>) {
+        let yaml = format!("schemaVersion: 1\nname: app\nextends: vue\nplugin: ['{entry}']\n");
+        let profile = Profile::from_yaml_with(&yaml, &mut Packages(VERSIONED)).unwrap();
+        (
+            group_of(&profile, prop).to_owned(),
+            profile.warnings().to_vec(),
+        )
+    }
+
+    #[test]
+    fn a_version_pin_matches_by_leading_components() {
+        for entry in ["kit", "kit@1", "kit@1.2", "kit@01"] {
+            assert_eq!(
+                with_plugin(entry, "kit-prop"),
+                ("kit".to_owned(), vec![]),
+                "{entry}"
+            );
+        }
+        assert_eq!(with_plugin("@scope/kit@2", "scoped-prop").0, "kit");
+        assert_eq!(with_plugin("@scope/kit", "scoped-prop").0, "kit");
+    }
+
+    #[test]
+    fn a_profile_whose_version_does_not_match_is_skipped_with_a_warning() {
+        for (entry, found) in [
+            ("kit@2", "has version `1.2`"),
+            ("kit@1.3", "has version `1.2`"),
+            ("kit@1.2.0", "has version `1.2`"),
+            ("@scope/kit@1", "has version `2`"),
+            ("plain@1", "declares no `version`"),
+        ] {
+            let prop = if entry.starts_with('@') {
+                "scoped-prop"
+            } else {
+                "kit-prop"
+            };
+            let prop = if entry.starts_with("plain") {
+                "plain-prop"
+            } else {
+                prop
+            };
+            let (group, warnings) = with_plugin(entry, prop);
+            assert_eq!(group, "other", "{entry}");
+            assert_eq!(warnings.len(), 1, "{entry}");
+            assert!(
+                warnings[0].contains(&format!("plugin `{entry}` skipped")),
+                "{warnings:?}"
+            );
+            assert!(warnings[0].contains(found), "{warnings:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_bad_versions() {
+        for entry in ["kit@", "kit@v1", "kit@1.", "kit@^1"] {
+            let yaml = format!("schemaVersion: 1\nname: app\nextends: vue\nplugin: ['{entry}']\n");
+            assert!(
+                matches!(
+                    Profile::from_yaml_with(&yaml, &mut Packages(VERSIONED)),
+                    Err(ProfileError::Plugin(_))
+                ),
+                "{entry}"
+            );
+        }
+        let own = "schemaVersion: 1\nname: app\nversion: v1\nextends: vue\n";
+        assert!(matches!(
+            Profile::from_yaml(own),
+            Err(ProfileError::Version(version)) if version == "v1"
+        ));
+        // The version is the profile's own: it is accepted and not inherited.
+        let own = "schemaVersion: 1\nname: app\nversion: 3\nplugin: ['kit@1']\nextends: vue\n";
+        assert!(Profile::from_yaml_with(own, &mut Packages(VERSIONED)).is_ok());
     }
 }

@@ -89,12 +89,16 @@ const showStatus = (
 
 const render = (): void => {
   const inputLanguage = language.value as Language;
+  const warnings: string[] = [];
   try {
     output.value = format(input.value, {
       language: inputLanguage,
       profile: selectedProfile(),
       classOrder: classOrder.value === 'keep' ? undefined : classOrder.value,
-      resolvePlugin: name => PLUGIN_PROFILES[name]
+      resolvePlugin: name => PLUGIN_PROFILES[name],
+      onWarning: message => {
+        warnings.push(message);
+      }
     });
   } catch (error) {
     output.value = '';
@@ -107,6 +111,9 @@ const render = (): void => {
     inputLanguage === 'html' || inputLanguage === 'vue' ? findMarkupIssues(input.value) : [];
   if (issues.length > 0) {
     showStatus('warning', 'Repaired and formatted', `Recovered from: ${issues.join('; ')}.`);
+  } else if (warnings.length > 0) {
+    // For example a `plugin` entry whose version pin doesn't match.
+    showStatus('warning', 'Formatted with warnings', warnings.join('; '));
   } else {
     showStatus('success', 'Formatted', 'No problems found.');
   }

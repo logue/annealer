@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'rstack/test';
+import { describe, expect, rs, test } from 'rstack/test';
 
 import {
   builtinClassOrder,
@@ -99,6 +99,58 @@ describe('format', () => {
       expect(() => run('missing')).toThrow(/plugin `missing` not found/u);
       const profile = 'schemaVersion: 1\nname: app\nextends: vue\nplugin: first\n';
       expect(() => format(input, { language: 'vue', profile })).toThrow(/plugin `first`/u);
+    });
+
+    describe('version pins', () => {
+      const versioned: Record<string, string> = {
+        first: `${packages.first}version: '1.2'\n`
+      };
+      const pinned = (entry: string, onWarning?: (message: string) => void): string =>
+        format(input, {
+          language: 'vue',
+          profile: `schemaVersion: 1\nname: app\nextends: vue\nplugin: ['${entry}']\n`,
+          resolvePlugin: name => versioned[name],
+          onWarning
+        });
+
+      test('applies a package whose rule version matches the pin', () => {
+        const onWarning = rs.fn();
+        for (const entry of ['first', 'first@1', 'first@1.2']) {
+          expect(pinned(entry, onWarning)).toContain('<code-mirror basic tab />');
+        }
+        expect(onWarning).not.toHaveBeenCalled();
+      });
+
+      test('skips a package of another rule version with a warning', () => {
+        const messages: string[] = [];
+        // Without `first`, `tab` and `basic` keep their order in the fallback group.
+        const output = format('<template>\n<code-mirror tab basic />\n</template>\n', {
+          language: 'vue',
+          profile: "schemaVersion: 1\nname: app\nextends: vue\nplugin: ['first@2']\n",
+          resolvePlugin: name => versioned[name],
+          onWarning: message => {
+            messages.push(message);
+          }
+        });
+        expect(output).toContain('<code-mirror tab basic />');
+        expect(messages).toEqual([
+          'plugin `first@2` skipped: the profile of `first` has version `1.2`'
+        ]);
+      });
+
+      test('warns on the console by default', () => {
+        const warn = rs.spyOn(console, 'warn').mockImplementation(rs.fn());
+        try {
+          pinned('first@2');
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`first@2` skipped'));
+        } finally {
+          warn.mockRestore();
+        }
+      });
+
+      test('throws for a malformed pin', () => {
+        expect(() => pinned('first@v1')).toThrow(/invalid `plugin`/u);
+      });
     });
   });
 

@@ -62,6 +62,9 @@ pub enum ProfileError {
     #[error("invalid `plugin`: {0}")]
     Plugin(String),
 
+    #[error("invalid `version` `{0}`: use an integer or a string like `1.2`")]
+    Version(String),
+
     #[error("unknown built-in class order `{0}`")]
     UnknownClassOrder(String),
 

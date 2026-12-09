@@ -39,7 +39,9 @@ export interface Options {
    *
    * The `plugin` packages a `profile` names are read from
    * `node_modules/<package>/annealer.yaml`, looked up from the project root
-   * upwards, unless `resolvePlugin` is given.
+   * upwards, unless `resolvePlugin` is given. Warnings, such as a `plugin`
+   * entry skipped for its version pin, are printed once unless `onWarning`
+   * is given.
    *
    * @example
    * formatOptions: { profile: readFileSync('annealer.yaml', 'utf8') }
@@ -57,6 +59,4 @@ export interface Options {
    * ]
    */
   overrides?: AnnealerOverride[];
-  // TODO: an optional `@<version>` pin on `plugin` entries; see "Package
-  // profile references" in PLAN.md.
 }

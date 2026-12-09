@@ -7,6 +7,8 @@
 # standard HTML attributes (`width`, `loop`, `tabindex`) to it.
 schemaVersion: 1
 name: vue-vrm
+# Version of these rules, for `plugin: [vue-vrm@1]`; not the npm version.
+version: 1
 description: Attribute order for the <vrm-canvas> tag of vue-vrm.
 extends: vue
 

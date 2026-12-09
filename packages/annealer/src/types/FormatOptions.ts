@@ -30,6 +30,12 @@ export type FormatOptions = {
    * with `plugin` entries is an error.
    */
   resolvePlugin?: (name: string, from?: string) => string | undefined;
+  /**
+   * Receives problems that don't stop formatting, such as a `plugin` entry
+   * skipped because the rule version it pins (`<package>@<version>`) doesn't
+   * match the package's profile. Defaults to `console.warn`.
+   */
+  onWarning?: (message: string) => void;
 };
 
 /** Default `format` options. */

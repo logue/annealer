@@ -374,7 +374,7 @@ rule-based class order, for the same diff-stability reason as attributes.
 
 ### Package profile references
 
-Implemented as the `plugin` key, except version pins (see PROGRESS.md). This
+Implemented as the `plugin` key (see PROGRESS.md). This
 builds on "Library profile discovery" above: discovery finds candidates, and a
 reference is the explicit step that applies one.
 
@@ -385,7 +385,7 @@ name: my-app
 extends: vue
 plugin:
   - vue-codemirror6
-  - vue-vrm # wins over vue-codemirror6
+  - vue-vrm@1 # wins over vue-codemirror6; only while its rules are 1.x
 ```
 
 - **Source.** A package ships a profile as `node_modules/<package>/annealer.yaml`.
@@ -393,15 +393,15 @@ plugin:
   (Vite, Rsbuild) or in its own root `annealer.yaml`. The named package's
   `annealer.yaml` is then loaded and overrides what came before it.
 - **Version pin.** A reference may end in `@<version>` (`<package>@<version>`).
-  The version is the one declared in the package's `annealer.yaml`, which is
-  separate from the npm package version, so a profile change can be held back
-  even when the package itself is updated. If the installed profile's version
-  does not match the pin, annealer only warns and does not apply that profile
-  (for now).
+  The version is the `version` declared in the package's `annealer.yaml`,
+  which is separate from the npm package version, so a profile change can be
+  held back even when the package itself is updated. Without a pin the
+  installed profile is used. A pin matches by leading components (`@1`
+  matches `1`, `1.2`, `1.2.3`). If the installed profile's version does not
+  match, annealer warns and does not apply that profile.
 - **Order.** References are applied in order and the last one loaded wins.
 
-Still open: the version field and its comparison rule (exact match or a
-range), naming packages in the bundler plugin options as well, and how this
+Still open: naming packages in the bundler plugin options as well, and how this
 relates to the rule YAML split in "Profile composition (under consideration)".
 
 ### Implementation
