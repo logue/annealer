@@ -3,6 +3,10 @@
 //! Sass, Less) by property group, following a stylesheet order profile. Only
 //! the order changes; formatting is left to a formatter.
 //!
+//! annealer is before 1.0: any release can change the output for the same
+//! input, the profile format and this API. Pin the exact version
+//! (`annealer = "=x.y.z"`) and review the diff when you upgrade.
+//!
 //! ```
 //! use annealer::{Config, Language, format};
 //!
