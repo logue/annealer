@@ -65,7 +65,8 @@ export const format = (input: string, options: FormatOptions = {}): string => {
     options.language ?? FormatOptions.language,
     options.profile,
     options.classOrder,
-    options.stylesheetOrder
+    options.stylesheetOrder,
+    options.resolvePlugin
   );
 };
 

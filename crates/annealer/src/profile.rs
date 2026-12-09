@@ -633,4 +633,123 @@ mod tests {
             Err(ProfileError::Fallback(2))
         ));
     }
+
+    /// Packages for `plugin`, plus the built-in profiles for `extends`.
+    struct Packages(&'static [(&'static str, &'static str)]);
+
+    impl Resolver for Packages {
+        fn resolve(&mut self, spec: &str, _from: Option<&str>) -> Option<(String, String)> {
+            crate::extends::builtin(spec)
+        }
+
+        fn resolve_plugin(&mut self, name: &str, _from: Option<&str>) -> Option<(String, String)> {
+            let (_, yaml) = self.0.iter().find(|(package, _)| *package == name)?;
+            Some((format!("plugin:{name}"), (*yaml).to_owned()))
+        }
+    }
+
+    const WIDGETS: &[(&str, &str)] = &[
+        (
+            "widget-a",
+            "schemaVersion: 1\nname: widget-a\nextends: vue\nlayout:\n  oneAttributePerLine: false\ngroups:\n  - name: widget\n    match: [only-a, shared]\n    before: other\n",
+        ),
+        (
+            "widget-b",
+            "schemaVersion: 1\nname: widget-b\nextends: vue\ngroups:\n  - name: widget\n    match: [only-b, shared]\n    before: other\n  - name: dimensions\n    match: [width, height, size]\n",
+        ),
+    ];
+
+    #[test]
+    fn later_plugins_win() {
+        let yaml = "schemaVersion: 1\nname: app\nextends: vue\nplugin: [widget-a, widget-b]\n";
+        let profile = Profile::from_yaml_with(yaml, &mut Packages(WIDGETS)).unwrap();
+        assert_eq!(profile.name(), "app");
+        // `widget-b` replaces the `match` of the `widget` group `widget-a` added.
+        assert_eq!(group_of(&profile, "only-b"), "widget");
+        assert_eq!(group_of(&profile, "only-a"), "other");
+        let groups = names(&profile);
+        let other = groups.iter().position(|g| *g == "other").unwrap();
+        assert_eq!(groups[other - 1], "widget");
+        // Mappings still merge key by key, and `vue` is not applied again.
+        assert!(!profile.layout.one_attribute_per_line);
+        assert!(profile.layout.closing_bracket_newline);
+
+        let yaml = "schemaVersion: 1\nname: app\nextends: vue\nplugin: [widget-b, widget-a]\n";
+        let profile = Profile::from_yaml_with(yaml, &mut Packages(WIDGETS)).unwrap();
+        assert_eq!(group_of(&profile, "only-a"), "widget");
+        assert_eq!(group_of(&profile, "only-b"), "other");
+        // `vue`, which `widget-a` extends, doesn't undo what `widget-b` changed.
+        assert_eq!(group_of(&profile, "size"), "dimensions");
+    }
+
+    #[test]
+    fn a_profile_overrides_its_plugins() {
+        // Without `extends`, the plugins provide the whole profile.
+        let yaml = concat!(
+            "schemaVersion: 1\nname: app\nplugin: widget-a\n",
+            "layout:\n  oneAttributePerLine: true\n",
+            "groups:\n  - name: widget\n    match: [mine]\n",
+        );
+        let profile = Profile::from_yaml_with(yaml, &mut Packages(WIDGETS)).unwrap();
+        assert!(profile.layout.one_attribute_per_line);
+        assert_eq!(group_of(&profile, "mine"), "widget");
+        assert_eq!(group_of(&profile, "shared"), "other");
+        assert_eq!(group_of(&profile, "v-if"), "conditionals");
+    }
+
+    #[test]
+    fn a_plugin_may_name_plugins() {
+        let mut from_seen = Vec::new();
+        let mut resolver = PluginLog(&mut from_seen);
+        let yaml = "schemaVersion: 1\nname: app\nplugin: kit\n";
+        let profile = Profile::from_yaml_with(yaml, &mut resolver).unwrap();
+        assert_eq!(group_of(&profile, "only-a"), "widget");
+        assert_eq!(
+            from_seen,
+            [
+                ("kit".to_owned(), None),
+                ("widget-a".to_owned(), Some("plugin:kit".to_owned()))
+            ]
+        );
+    }
+
+    /// Records which profile names each plugin.
+    struct PluginLog<'a>(&'a mut Vec<(String, Option<String>)>);
+
+    impl Resolver for PluginLog<'_> {
+        fn resolve(&mut self, spec: &str, _from: Option<&str>) -> Option<(String, String)> {
+            crate::extends::builtin(spec)
+        }
+
+        fn resolve_plugin(&mut self, name: &str, from: Option<&str>) -> Option<(String, String)> {
+            self.0.push((name.to_owned(), from.map(str::to_owned)));
+            if name == "kit" {
+                return Some((
+                    "plugin:kit".to_owned(),
+                    "schemaVersion: 1\nplugin: widget-a\n".to_owned(),
+                ));
+            }
+            Packages(WIDGETS).resolve_plugin(name, from)
+        }
+    }
+
+    #[test]
+    fn rejects_bad_plugins() {
+        let unknown = "schemaVersion: 1\nname: x\nextends: vue\nplugin: nope\n";
+        assert!(matches!(
+            Profile::from_yaml_with(unknown, &mut Packages(WIDGETS)),
+            Err(ProfileError::UnknownPlugin(name)) if name == "nope"
+        ));
+        // Without a resolver that knows packages, no plugin is found.
+        let known = "schemaVersion: 1\nname: x\nextends: vue\nplugin: widget-a\n";
+        assert!(matches!(
+            Profile::from_yaml(known),
+            Err(ProfileError::UnknownPlugin(_))
+        ));
+        let not_a_string = "schemaVersion: 1\nname: x\nextends: vue\nplugin: [1]\n";
+        assert!(matches!(
+            Profile::from_yaml_with(not_a_string, &mut Packages(WIDGETS)),
+            Err(ProfileError::Plugin(_))
+        ));
+    }
 }

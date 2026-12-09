@@ -22,6 +22,14 @@ export type FormatOptions = {
    * standalone stylesheets default to `default`.
    */
   stylesheetOrder?: string;
+  /**
+   * Loads the profiles a profile's `plugin` entries name: returns the YAML
+   * text of package `name`'s profile (`node_modules/<name>/annealer.yaml`),
+   * or `undefined` when it has none. `from` is the package whose profile
+   * names `name`, or `undefined` for `profile` itself. Without it, a profile
+   * with `plugin` entries is an error.
+   */
+  resolvePlugin?: (name: string, from?: string) => string | undefined;
 };
 
 /** Default `format` options. */

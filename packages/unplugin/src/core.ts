@@ -7,6 +7,8 @@ import { format, init, Language, languageFromPath, type FormatOptions } from 'an
 import type { Options } from '@/types/Options';
 import type { UnpluginFactory } from 'unplugin';
 
+import { pluginResolver } from '@/plugins';
+
 /**
  * Prefix of the lines this plugin prints itself. Messages sent through
  * `this.warn` get the bundler's own plugin prefix instead. The emoji is
@@ -58,6 +60,9 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
   }));
   let ready: Promise<void> | undefined;
   let serving = false;
+  /** Project root: where `plugin` packages of a profile are looked up. */
+  let root = process.cwd();
+  let resolvePlugin: ReturnType<typeof pluginResolver> | undefined;
   /** Files checked since the last summary; a file loaded twice counts once. */
   const results: Map<string, 'processed' | 'skipped'> = new Map();
 
@@ -100,7 +105,8 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
 
     let sorted: string;
     try {
-      sorted = format(code, { ...resolved, language });
+      resolvePlugin ??= pluginResolver(root);
+      sorted = format(code, { resolvePlugin, ...resolved, language });
     } catch (error) {
       results.set(file, 'skipped');
       // Broken input is the job of other tools to report; don't fail the build.
@@ -141,6 +147,7 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
     vite: {
       configResolved(config) {
         serving = config.command === 'serve';
+        root = config.root;
       },
       // The dev server serves HTML entries without `transform` (a build sends
       // them through it), so check them here only while serving.
@@ -159,6 +166,7 @@ export const unpluginFactory: UnpluginFactory<Options | undefined, false> = (opt
       // The HTML template is not a module either. Only a single template
       // path (a string) is checked; per-entry template functions are not.
       setup(api) {
+        root = api.context.rootPath;
         api.onBeforeCreateCompiler(async () => {
           const { template } = api.getNormalizedConfig().html;
           if (typeof template !== 'string') {

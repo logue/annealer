@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { text } from 'node:stream/consumers';
 
 import { Command, InvalidArgumentError, Option } from 'commander';
 
 import { expand } from '@/cli/files';
+import { pluginResolver } from '@/cli/plugins';
 import { format, languageFromPath, type FormatOptions, type Language } from '@/index';
 
 type CliOptions = {
@@ -45,7 +47,13 @@ const run = async (patterns: string[], options: CliOptions): Promise<number> => 
     stylesheetOrder:
       options.stylesheetOrder === undefined
         ? undefined
-        : load(options.stylesheetOrder, BUILTIN_STYLESHEET_ORDERS)
+        : load(options.stylesheetOrder, BUILTIN_STYLESHEET_ORDERS),
+    // `plugin` packages are found next to the profile file or above it.
+    resolvePlugin: pluginResolver(
+      options.profile === undefined || BUILTIN_PROFILES.has(options.profile)
+        ? '.'
+        : path.dirname(options.profile)
+    )
   };
 
   if (patterns.length === 0) {

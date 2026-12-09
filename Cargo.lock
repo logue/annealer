@@ -38,6 +38,7 @@ dependencies = [
  "clap",
  "globset",
  "ignore",
+ "js-sys",
  "jsonschema",
  "malva",
  "raffia",

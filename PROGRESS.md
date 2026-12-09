@@ -262,3 +262,22 @@
 - [x] `declarationOrder` moved into the stylesheet order (off by default);
       `declarationOrderGroupBy` replaced by `runBoundary`.
 - [ ] Review the built-in `default` groups (membership and order).
+
+## Package profile references: `plugin` (2026-12-09)
+
+- [x] `plugin` key in profiles: a package name or a list of them. Each names
+      `node_modules/<package>/annealer.yaml`, found next to the naming profile
+      or in a parent directory. Layers: `extends` bases, then the plugins in
+      order (last wins), then the profile itself; merged like `extends`.
+- [x] Each profile is merged once: a base shared by several layers (`extends:
+  vue` in a project and in each plugin) is skipped after its first use, so
+      it doesn't undo what came in between. This also changes diamond
+      `extends` chains, which used to re-apply the shared base.
+- [x] Rust CLI (`FileResolver` in `anyl.rs`), Node CLI and the bundler plugin
+      (`pluginResolver`, kept in sync between `packages/annealer/src/cli/` and
+      `packages/unplugin/src/`), JS `format` option `resolvePlugin(name, from)`.
+- [x] Schema (`plugin`; a profile with `plugin` may be partial), tests
+      (`crates/annealer/tests/plugin.rs` with `tests/plugin/`, unit and JS tests).
+- [x] Playground: "Plugins example" profile and "Component plugins" sample
+      (vue-codemirror6's own profile, a stand-in for vue-vrm's).
+- [ ] `@<version>` pins; documentation pages.

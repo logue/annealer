@@ -1,8 +1,11 @@
 import '@carbon/web-components/es/components/accordion/index.js';
 import { type Language, Meta, builtinProfile, format, init } from 'annealer';
+import codemirrorProfile from 'vue-codemirror6/annealer.yaml?raw';
 
 import { createEditor } from './editor';
 import { findMarkupIssues } from './markup-issues';
+import pluginExample from './plugins/annealer.yaml?raw';
+import vrmProfile from './plugins/vue-vrm.yaml?raw';
 
 import type CDSAccordionItem from '@carbon/web-components/es/components/accordion/accordion-item.js';
 import '@carbon/web-components/es/components/grid/index.js';
@@ -16,7 +19,17 @@ import '@carbon/web-components/es/components/tag/tag.js';
 import './index.scss';
 
 /** Sample flavors selectable in the Sample dropdown. */
-type SampleVariant = 'default' | 'repairable' | 'invalid';
+type SampleVariant = 'default' | 'repairable' | 'invalid' | 'plugin';
+
+/**
+ * Profiles of the packages a profile's `plugin` entries can name, as
+ * `node_modules/<package>/annealer.yaml` would provide them. vue-codemirror6
+ * ships its own; the vue-vrm one is a stand-in until vue-vrm ships one.
+ */
+const PLUGIN_PROFILES: Record<string, string> = {
+  'vue-codemirror6': codemirrorProfile,
+  'vue-vrm': vrmProfile
+};
 
 /**
  * Samples available per language. Each entry maps to a text file under
@@ -24,7 +37,7 @@ type SampleVariant = 'default' | 'repairable' | 'invalid';
  * `{language}.{variant}.txt`.
  */
 const SAMPLE_VARIANTS: Record<Language, readonly SampleVariant[]> = {
-  vue: ['default', 'repairable', 'invalid'],
+  vue: ['default', 'repairable', 'invalid', 'plugin'],
   html: ['default', 'repairable', 'invalid'],
   css: ['default', 'invalid'],
   scss: ['default', 'invalid'],
@@ -54,7 +67,9 @@ const selectedProfile = (): string | undefined => {
   switch (profile.value) {
     case 'default':
       return undefined;
+    // The plugins example starts from its own YAML, editable like a custom one.
     case 'custom':
+    case 'plugin':
       return profileYaml.value;
     default:
       return profile.value;
@@ -78,7 +93,8 @@ const render = (): void => {
     output.value = format(input.value, {
       language: inputLanguage,
       profile: selectedProfile(),
-      classOrder: classOrder.value === 'keep' ? undefined : classOrder.value
+      classOrder: classOrder.value === 'keep' ? undefined : classOrder.value,
+      resolvePlugin: name => PLUGIN_PROFILES[name]
     });
   } catch (error) {
     output.value = '';
@@ -145,6 +161,12 @@ const syncEditorLanguage = (): void => {
   void output.setLanguage(selected);
 };
 
+/** Shows the plugins example in the profile editor, ready to edit as a custom profile. */
+const showPluginExample = (): void => {
+  profileYaml.value = pluginExample;
+  profileEditor.open = true;
+};
+
 const applyTheme = (dark: boolean): void => {
   document.documentElement.classList.toggle('cds--white', !dark);
   document.documentElement.classList.toggle('cds--g100', dark);
@@ -160,13 +182,22 @@ language.addEventListener('cds-select-selected', () => {
   syncEditorLanguage();
   applySample();
 });
-sample.addEventListener('cds-select-selected', applySample);
+sample.addEventListener('cds-select-selected', () => {
+  // The component sample is meant for the profile that names their plugins.
+  if (sample.value === 'plugin' && profile.value !== 'custom') {
+    profile.value = 'plugin';
+    showPluginExample();
+  }
+  applySample();
+});
 profile.addEventListener('cds-select-selected', () => {
   if (profile.value === 'custom') {
     if (profileYaml.value === '') {
       profileYaml.value = builtinProfile(language.value === 'vue' ? 'vue' : 'html');
     }
     profileEditor.open = true;
+  } else if (profile.value === 'plugin') {
+    showPluginExample();
   }
   render();
 });

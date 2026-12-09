@@ -20,12 +20,13 @@ crate-type = ["cdylib", "rlib"]
 default = ["cli"]
 cli = ["dep:clap", "dep:globset", "dep:ignore"]
 # JavaScript bindings for the npm package (`wasm-pack build --features wasm`).
-wasm = ["dep:wasm-bindgen"]
+wasm = ["dep:wasm-bindgen", "dep:js-sys"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"], optional = true }
 globset = { version = "0.4", optional = true }
 ignore = { version = "0.4", optional = true }
+js-sys = { version = "0.3", optional = true }
 malva = { version = "0.16", features = ["config_serde"] }
 raffia = { version = "0.13", features = ["serialize"] }
 serde = { version = "1", features = ["derive"] }

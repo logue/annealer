@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, rs } from 'rstack/test';
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -170,6 +170,61 @@ describe('unplugin-annealer', () => {
       };
       expect(await transform(UNSORTED, path.join(directory, 'page.tpl'), options)).toHaveLength(1);
       expect(await transform(UNSORTED, path.join(directory, 'page.txt'), options)).toEqual([]);
+    });
+  });
+
+  describe('plugin profiles', () => {
+    const INPUT = '<template>\n  <code-mirror basic tab />\n</template>\n';
+    const PROFILE = 'schemaVersion: 1\nname: app\nextends: vue\nplugin: widget\n';
+
+    beforeEach(async () => {
+      await mkdir(path.join(directory, 'node_modules/widget'), { recursive: true });
+      await writeFile(
+        path.join(directory, 'node_modules/widget/annealer.yaml'),
+        'schemaVersion: 1\nname: widget\ngroups:\n  - name: widget\n    match: [tab]\n    after: global\n'
+      );
+    });
+
+    /** Runs a Vite build rooted at `directory`, formatting `file` with `fix`. */
+    const build = async (file: string, options: AnnealerPluginOptions): Promise<string[]> => {
+      const plugin = unpluginFactory({ fix: true, ...options }, {
+        framework: 'vite'
+      } as UnpluginContextMeta);
+      const vite = plugin.vite as { configResolved: (config: object) => void };
+      vite.configResolved({ command: 'build', root: directory });
+      const { handler } = plugin.transform as unknown as TransformHook;
+      const warnings: string[] = [];
+      await handler.call(
+        {
+          warn: (message: unknown) => {
+            warnings.push(String(message));
+          }
+        },
+        INPUT,
+        file
+      );
+      return warnings;
+    };
+
+    it('reads the packages a profile names from node_modules under the root', async () => {
+      const file = path.join(directory, 'src/App.vue');
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, INPUT);
+      expect(await build(file, { formatOptions: { profile: PROFILE } })).toEqual([]);
+      expect(await readFile(file, 'utf8')).toContain('<code-mirror tab basic />');
+    });
+
+    it('uses resolvePlugin when given', async () => {
+      const file = path.join(directory, 'App.vue');
+      await writeFile(file, INPUT);
+      const warnings = await build(file, {
+        formatOptions: {
+          profile: PROFILE,
+          resolvePlugin: name => new Map<string, string>().get(name)
+        }
+      });
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain('plugin `widget` not found');
     });
   });
 });

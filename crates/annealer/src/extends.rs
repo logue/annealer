@@ -11,6 +11,13 @@
 //!   place, key by key (its `match` list is replaced, not appended to); a new
 //!   group is appended. `before`/`after` (a group name) place the group, new or
 //!   existing, next to another one.
+//!
+//! `plugin` names packages whose `annealer.yaml` is layered on top in the same
+//! way, after the `extends` bases and before the profile itself, so the last
+//! plugin listed wins over the ones before it. Each profile is merged once:
+//! a base that two layers share (`extends: vue` in a project and in each of
+//! its plugins) is applied where it first appears and skipped after that, so
+//! it does not undo what came in between.
 
 use yaml_serde::{Mapping, Value};
 
@@ -26,6 +33,14 @@ use crate::error::ProfileError;
 /// profile.
 pub trait Resolver {
     fn resolve(&mut self, spec: &str, from: Option<&str>) -> Option<(String, String)>;
+
+    /// Loads the profile of the package `name` a `plugin` entry names
+    /// (`node_modules/<name>/annealer.yaml`), as [`Resolver::resolve`] does
+    /// for `extends`. The default knows no packages.
+    fn resolve_plugin(&mut self, name: &str, from: Option<&str>) -> Option<(String, String)> {
+        let _ = (name, from);
+        None
+    }
 }
 
 impl<F> Resolver for F
@@ -52,6 +67,7 @@ pub(crate) fn builtin(spec: &str) -> Option<(String, String)> {
 }
 
 const EXTENDS: &str = "extends";
+const PLUGIN: &str = "plugin";
 const GROUPS: &str = "groups";
 const CLASS_ORDER: &str = "classOrder";
 const BEFORE: &str = "before";
@@ -70,16 +86,58 @@ pub(crate) fn resolve(yaml: &str, resolver: &mut dyn Resolver) -> Result<Value, 
         return Ok(value);
     };
     let mut merged = Mapping::new();
-    apply(own, None, resolver, &mut Vec::new(), &mut merged)?;
+    let mut state = State {
+        resolver,
+        stack: Vec::new(),
+        applied: Vec::new(),
+    };
+    apply(own, None, &mut state, &mut merged)?;
     Ok(Value::Mapping(merged))
 }
 
-/// Merges the profiles `own` extends, then `own`, onto `merged`.
+/// Where a layer comes from.
+#[derive(Clone, Copy)]
+enum Kind {
+    Extends,
+    Plugin,
+}
+
+struct State<'a> {
+    resolver: &'a mut dyn Resolver,
+    /// Ids of the profiles being merged, for cycle detection.
+    stack: Vec<String>,
+    /// Ids of the profiles already merged.
+    applied: Vec<String>,
+}
+
+/// The strings of `extends` or `plugin`: one string or a list of them.
+fn specs(value: Option<Value>, key: &str) -> Result<Vec<String>, ProfileError> {
+    let error = |message: String| match key {
+        PLUGIN => ProfileError::Plugin(message),
+        _ => ProfileError::Extends(message),
+    };
+    match value {
+        None => Ok(Vec::new()),
+        Some(Value::String(spec)) => Ok(vec![spec]),
+        Some(Value::Sequence(specs)) => specs
+            .into_iter()
+            .map(|spec| match spec {
+                Value::String(spec) => Ok(spec),
+                _ => Err(error(format!("`{key}` entries must be strings"))),
+            })
+            .collect(),
+        Some(_) => Err(error(format!(
+            "`{key}` must be a string or a list of strings"
+        ))),
+    }
+}
+
+/// Merges the profiles `own` extends, then its plugins, then `own`, onto
+/// `merged`.
 fn apply(
     mut own: Mapping,
     id: Option<&str>,
-    resolver: &mut dyn Resolver,
-    stack: &mut Vec<String>,
+    state: &mut State<'_>,
     merged: &mut Mapping,
 ) -> Result<(), ProfileError> {
     if let Some(version) = own.get("schemaVersion").and_then(Value::as_u64)
@@ -89,47 +147,59 @@ fn apply(
             u32::try_from(version).unwrap_or(u32::MAX),
         ));
     }
-    let specs = match own.remove(EXTENDS) {
-        None => Vec::new(),
-        Some(Value::String(spec)) => vec![spec],
-        Some(Value::Sequence(specs)) => specs
-            .into_iter()
-            .map(|spec| match spec {
-                Value::String(spec) => Ok(spec),
-                _ => Err(ProfileError::Extends(
-                    "`extends` entries must be strings".to_owned(),
-                )),
-            })
-            .collect::<Result<_, _>>()?,
-        Some(_) => {
-            return Err(ProfileError::Extends(
-                "`extends` must be a string or a list of strings".to_owned(),
-            ));
-        }
-    };
-
-    for spec in specs {
-        let (base_id, base_yaml) = resolver
-            .resolve(&spec, id)
-            .ok_or_else(|| ProfileError::UnknownProfile(spec.clone()))?;
-        if stack.contains(&base_id) || id == Some(base_id.as_str()) {
-            return Err(ProfileError::Extends(format!("`{spec}` extends itself")));
-        }
-        let in_base = |error: ProfileError| match error {
-            ProfileError::Extends(message) => {
-                ProfileError::Extends(format!("in `{spec}`: {message}"))
-            }
-            error => ProfileError::Extends(format!("in `{spec}`: {error}")),
-        };
-        let base = match yaml_serde::from_str(&base_yaml).map_err(|error| in_base(error.into()))? {
-            Value::Mapping(base) => base,
-            _ => return Err(in_base(ProfileError::Extends("not a mapping".to_owned()))),
-        };
-        stack.push(base_id.clone());
-        apply(base, Some(&base_id), resolver, stack, merged).map_err(in_base)?;
-        stack.pop();
+    let bases = specs(own.remove(EXTENDS), EXTENDS)?;
+    let plugins = specs(own.remove(PLUGIN), PLUGIN)?;
+    let layers = bases
+        .into_iter()
+        .map(|spec| (Kind::Extends, spec))
+        .chain(plugins.into_iter().map(|name| (Kind::Plugin, name)));
+    for (kind, spec) in layers {
+        layer(kind, &spec, id, state, merged)?;
     }
     merge(merged, own)
+}
+
+/// Merges the profile an `extends` or `plugin` entry of profile `id` names.
+fn layer(
+    kind: Kind,
+    spec: &str,
+    id: Option<&str>,
+    state: &mut State<'_>,
+    merged: &mut Mapping,
+) -> Result<(), ProfileError> {
+    let (base_id, base_yaml) = match kind {
+        Kind::Extends => state
+            .resolver
+            .resolve(spec, id)
+            .ok_or_else(|| ProfileError::UnknownProfile(spec.to_owned()))?,
+        Kind::Plugin => state
+            .resolver
+            .resolve_plugin(spec, id)
+            .ok_or_else(|| ProfileError::UnknownPlugin(spec.to_owned()))?,
+    };
+    if state.stack.contains(&base_id) || id == Some(base_id.as_str()) {
+        return Err(ProfileError::Extends(format!("`{spec}` extends itself")));
+    }
+    if state.applied.contains(&base_id) {
+        return Ok(());
+    }
+    let label = match kind {
+        Kind::Extends => format!("`{spec}`"),
+        Kind::Plugin => format!("plugin `{spec}`"),
+    };
+    let in_base = |error: ProfileError| match error {
+        ProfileError::Extends(message) => ProfileError::Extends(format!("in {label}: {message}")),
+        error => ProfileError::Extends(format!("in {label}: {error}")),
+    };
+    let base = match yaml_serde::from_str(&base_yaml).map_err(|error| in_base(error.into()))? {
+        Value::Mapping(base) => base,
+        _ => return Err(in_base(ProfileError::Extends("not a mapping".to_owned()))),
+    };
+    state.stack.push(base_id.clone());
+    apply(base, Some(&base_id), state, merged).map_err(in_base)?;
+    state.stack.pop();
+    state.applied.push(base_id);
+    Ok(())
 }
 
 /// Merges `over` into `base`; `over` wins.

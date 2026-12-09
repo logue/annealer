@@ -36,6 +36,22 @@
         }
       ]
     },
+    "plugin": {
+      "description": "Packages whose profile (`node_modules/<package>/annealer.yaml`) this profile builds on: a package name, or a list of them. They are applied after `extends`, in order, so a later package overrides an earlier one, and this profile overrides them all. Profiles are merged as with `extends`.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
     "normalize": {
       "description": "Attribute name rewrites applied before classification.",
       "type": "object",
@@ -270,7 +286,7 @@
     }
   },
   "if": {
-    "required": ["extends"]
+    "anyOf": [{ "required": ["extends"] }, { "required": ["plugin"] }]
   },
   "then": {
     "properties": {

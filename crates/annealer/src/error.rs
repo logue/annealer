@@ -56,6 +56,12 @@ pub enum ProfileError {
     #[error("invalid `extends`: {0}")]
     Extends(String),
 
+    #[error("plugin `{0}` not found: no `node_modules/{0}/annealer.yaml`")]
+    UnknownPlugin(String),
+
+    #[error("invalid `plugin`: {0}")]
+    Plugin(String),
+
     #[error("unknown built-in class order `{0}`")]
     UnknownClassOrder(String),
 

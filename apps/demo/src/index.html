@@ -27,6 +27,9 @@
           <cds-select-item value="invalid" label="Unrecoverable error">
             Unrecoverable error
           </cds-select-item>
+          <cds-select-item value="plugin" label="Component plugins">
+            Component plugins
+          </cds-select-item>
         </cds-select>
       </cds-column>
       <cds-column sm="4" md="4" lg="4">
@@ -36,6 +39,9 @@
           </cds-select-item>
           <cds-select-item value="html" label="html">html</cds-select-item>
           <cds-select-item value="vue" label="vue">vue</cds-select-item>
+          <cds-select-item value="plugin" label="Plugins example (vue-codemirror6, vue-vrm)">
+            Plugins example (vue-codemirror6, vue-vrm)
+          </cds-select-item>
           <cds-select-item value="custom" label="Custom YAML…"> Custom YAML… </cds-select-item>
         </cds-select>
       </cds-column>
@@ -55,6 +61,7 @@
             <code-mirror id="profile-yaml" basic tab></code-mirror>
             <p class="cds--form__helper-text">
               Enter the annealer profile (annealer.yaml). See Guide / Library profiles for detail.
+              <code>plugin</code> can name <code>vue-codemirror6</code> and <code>vue-vrm</code>.
             </p>
           </cds-accordion-item>
         </cds-accordion>

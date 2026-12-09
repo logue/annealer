@@ -1,0 +1,9 @@
+# The project's own profile. Each package in `plugin` ships its rules as
+# `node_modules/<package>/annealer.yaml`. They are applied after `extends`, in
+# order, so the last one listed wins, and this file overrides them all.
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm

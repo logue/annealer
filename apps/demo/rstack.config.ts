@@ -27,5 +27,13 @@ define.app({
     },
     cleanDistPath: true,
     filenameHash: true
+  },
+  tools: {
+    rspack: {
+      module: {
+        // Profiles imported as text (`annealer.yaml?raw`) for the plugins example.
+        rules: [{ test: /\.ya?ml$/u, resourceQuery: /raw/u, type: 'asset/source' }]
+      }
+    }
   }
 });

@@ -372,12 +372,21 @@ rule-based class order, for the same diff-stability reason as attributes.
   in their config. Installing or updating a dependency must never change
   annealer's output by itself.
 
-### Package profile references (planned)
+### Package profile references
 
-Not implemented in the core yet; the bundler plugin (`@annealer/unplugin`,
-covering Vite, Rsbuild and others) carries only a TODO until it is. This builds on "Library profile
-discovery" above: discovery finds candidates, and a reference is the explicit
-step that applies one.
+Implemented as the `plugin` key, except version pins (see PROGRESS.md). This
+builds on "Library profile discovery" above: discovery finds candidates, and a
+reference is the explicit step that applies one.
+
+```yaml
+# annealer.yaml of the project
+schemaVersion: 1
+name: my-app
+extends: vue
+plugin:
+  - vue-codemirror6
+  - vue-vrm # wins over vue-codemirror6
+```
 
 - **Source.** A package ships a profile as `node_modules/<package>/annealer.yaml`.
 - **Selection.** The project names the package in the bundler plugin options
@@ -392,7 +401,7 @@ step that applies one.
 - **Order.** References are applied in order and the last one loaded wins.
 
 Still open: the version field and its comparison rule (exact match or a
-range), the syntax of references in the root `annealer.yaml`, and how this
+range), naming packages in the bundler plugin options as well, and how this
 relates to the rule YAML split in "Profile composition (under consideration)".
 
 ### Implementation
