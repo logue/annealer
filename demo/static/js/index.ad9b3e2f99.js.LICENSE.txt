@@ -4,6 +4,6 @@
 * @description Reorders HTML/Vue attributes by semantic meaning using swappable YAML profiles.
 * @author Logue <logue@hotmail.co.jp>
 * @license MIT
-* @version 0.3.1
+* @version 0.4.0
 * @see {@link https://github.com/logue/annealer}
 */
