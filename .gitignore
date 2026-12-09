@@ -36,8 +36,9 @@ packages/annealer/README.md
 
 # Production / Build output
 dist/
-docs/
+/docs/
 src-docs/public/demo/
+apps/docs/src/public/demo/
 storybook-static/
 target/
 
