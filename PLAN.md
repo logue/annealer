@@ -152,14 +152,17 @@ according to a swappable, YAML-defined stylesheet order.
   is raw text, so tags inside it are left untouched). Detecting it is the job of
   a linter or validator.
 - XML-based formats such as XAML, SVG, MathML, and RDF are currently preserved
-  as written. A future direction is to format them individually as XML rather
-  than apply HTML rules. This could cover standalone documents and, for XML
-  embedded in HTML, run after HTML formatting by extracting and formatting the
-  XML regions separately. The implementation must account for
-  whitespace-sensitive content and mixed vocabularies such as HTML inside SVG
-  `foreignObject`. Indentation should be read from the calling project's
-  `.editorconfig` and applied through an explicit option, without reflowing
-  unrelated surrounding content.
+  as written, with one exception. In HTML and Vue templates this covers
+  `<svg>`, `<math>`, namespace-prefixed elements (`<rdf:RDF>`) and elements
+  whose `xmlns` is not XHTML, from start tag to end tag. The only rule applied
+  there is that namespace declarations come first (`xmlns`, then `xmlns:*`). A
+  future direction is to format them individually as XML rather than apply HTML
+  rules. This could cover standalone documents and, for XML embedded in HTML,
+  run after HTML formatting by extracting and formatting the XML regions
+  separately. The implementation must account for whitespace-sensitive content
+  and mixed vocabularies such as HTML inside SVG `foreignObject`. Indentation
+  should be read from the calling project's `.editorconfig` and applied through
+  an explicit option, without reflowing unrelated surrounding content.
 - Twig and Blade are not currently supported, and support is a future
   possibility with no committed schedule. Their template syntax needs to be
   recognized so control-flow blocks and markup are not mistaken for plain

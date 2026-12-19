@@ -286,3 +286,12 @@ vue` in a project and in each plugin) is skipped after its first use, so
       A mismatch skips the package with a warning (`Profile::warnings`,
       `onWarning` in JS, stderr in both CLIs, printed once by the bundler
       plugin). `version` is validated in every layer and never inherited.
+
+## Embedded XML excluded from the HTML rules (2026-12-19)
+
+- [x] `<svg>`, `<math>`, namespace-prefixed elements and elements with a
+      non-XHTML `xmlns` are copied as written, content included, in HTML and
+      Vue templates. They used to be formatted with the HTML rules.
+- [x] Only XML rule for now: namespace declarations come first in each start
+      tag, `xmlns` before `xmlns:*`.
+- [ ] Further XML rules (see the Non-goals in PLAN.md).

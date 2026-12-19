@@ -218,7 +218,7 @@ mod vue_profile {
                 r#"<MyComp :itemCount="n" maxLength="3" @updateValue="u"><input maxLength="3"><svg><clipPath clipPathUnits="x"/></svg></MyComp>"#
             )),
             sfc(
-                r#"<MyComp :item-count="n" max-length="3" @updateValue="u"><input maxLength="3" /><svg><clipPath clipPathUnits="x" /></svg></MyComp>"#
+                r#"<MyComp :item-count="n" max-length="3" @updateValue="u"><input maxLength="3" /><svg><clipPath clipPathUnits="x"/></svg></MyComp>"#
             )
         );
     }
@@ -1092,5 +1092,136 @@ mod class_order {
             ),
             Err(annealer::ProfileError::UnknownClassOrder(name)) if name == "bulma"
         ));
+    }
+}
+
+mod embedded_xml {
+    use super::*;
+
+    /// Asserts that `xml` is untouched while the HTML around it is formatted.
+    fn assert_untouched(xml: &str) {
+        let input = format!(r#"<p title="t" id="a">{xml}</p><p title="t" id="b">x</p>"#);
+        let expected = format!(r#"<p id="a" title="t">{xml}</p><p id="b" title="t">x</p>"#);
+        assert_eq!(html(&input), expected);
+        assert_eq!(vue(&sfc(&input)), sfc(&expected), "in Vue");
+    }
+
+    #[test]
+    fn leaves_svg_mathml_and_prefixed_elements_untouched() {
+        assert_untouched(r#"<svg width="1" class="c" id="i"><g fill="n" id="g"></g></svg>"#);
+        assert_untouched(r#"<svg width="1" class="c"/>"#);
+        assert_untouched(r#"<math display="block" id="m"><mi title="t" id="x">x</mi></math>"#);
+        assert_untouched(
+            r#"<rdf:RDF xmlns:rdf="r" id="i"><cc:Work rdf:about="" id="w"></cc:Work></rdf:RDF>"#,
+        );
+    }
+
+    #[test]
+    fn leaves_elements_in_other_default_namespaces_untouched() {
+        assert_untouched(r#"<RDF xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#" id="i"/>"#);
+        assert_eq!(
+            html(r#"<html lang="en" xmlns="http://www.w3.org/1999/xhtml" id="i">"#),
+            r#"<html id="i" lang="en" xmlns="http://www.w3.org/1999/xhtml">"#
+        );
+    }
+
+    #[test]
+    fn leaves_html_inside_foreign_object_untouched() {
+        assert_untouched(
+            r#"<svg><foreignObject><div title="t" id="d"><br></div></foreignObject></svg>"#,
+        );
+    }
+
+    #[test]
+    fn finds_the_matching_end_tag() {
+        assert_untouched(r#"<svg><svg y="1" id="n"></svg><svg/><g y="1" id="g"/></svg>"#);
+        assert_untouched(r#"<svg><!-- </svg> --><g y="1" id="g"/></svg>"#);
+        assert_untouched(r#"<svg><![CDATA[</svg>]]><g y="1" id="g"/></svg>"#);
+        assert_untouched(r#"<svg><a title="</svg>" id="a"/><g y="1" id="g"/></svg>"#);
+        assert_untouched(r#"<svg><script>if (i<n) f("x)</script><g y="1" id="g"/></svg>"#);
+    }
+
+    #[test]
+    fn skips_interpolations_in_vue() {
+        let input = sfc(r#"<svg @click="c" id="i"><text>{{ a<b ? '</svg>' : '' }}</text></svg>"#);
+        assert_eq!(vue(&input), input);
+    }
+
+    #[test]
+    fn formats_svg_named_components_in_vue() {
+        assert_eq!(
+            vue(&sfc(r#"<Svg title="t" id="i"></Svg>"#)),
+            sfc(r#"<Svg id="i" title="t" />"#)
+        );
+    }
+
+    #[test]
+    fn leaves_styles_and_classes_untouched() {
+        let input =
+            r#"<svg class="p-4 flex"><style>a { color: red; position: static; }</style></svg>"#;
+        let mut config = Config::for_language(Language::Html);
+        config.stylesheet_order = Some(StylesheetOrder::builtin("default").unwrap());
+        config.class_order = Some(annealer::ClassOrder::builtin("tailwind").unwrap());
+        assert_eq!(format(input, &config).unwrap(), input);
+    }
+
+    #[test]
+    fn moves_namespace_declarations_first() {
+        assert_eq!(
+            html(
+                r##"<svg width="1" xmlns:xlink="l" class="c" xmlns="s"><g id="g" xmlns:a="a"/><use y="1" href="#g"/></svg>"##
+            ),
+            r##"<svg xmlns="s" xmlns:xlink="l" width="1" class="c"><g xmlns:a="a" id="g"/><use y="1" href="#g"/></svg>"##
+        );
+        assert_eq!(
+            html(r#"<rdf:RDF id="i" xmlns:rdf="r" xmlns:cc="c"/>"#),
+            r#"<rdf:RDF xmlns:rdf="r" xmlns:cc="c" id="i"/>"#
+        );
+        assert_eq!(
+            vue(&sfc(r#"<svg @click="c" xmlns="s"></svg>"#)),
+            sfc(r#"<svg xmlns="s" @click="c"></svg>"#)
+        );
+    }
+
+    #[test]
+    fn keeps_line_breaks_when_moving_namespace_declarations() {
+        assert_eq!(
+            html("<svg width=\"1\" height=\"2\"\n  xmlns=\"s\"></svg>"),
+            "<svg xmlns=\"s\" width=\"1\"\n  height=\"2\"></svg>"
+        );
+    }
+
+    #[test]
+    fn keeps_unquoted_values_separate() {
+        assert_eq!(
+            html(r#"<svg width=1 xmlns="s"/>"#),
+            r#"<svg xmlns="s" width=1 />"#
+        );
+        assert_eq!(
+            html(r#"<svg id="i"xmlns=s></svg>"#),
+            r#"<svg xmlns=s id="i"></svg>"#
+        );
+    }
+
+    #[test]
+    fn keeps_namespace_declarations_behind_spreads() {
+        assert_eq!(
+            vue(&sfc(r#"<svg id="i" v-bind="o" width="1" xmlns="s"/>"#)),
+            sfc(r#"<svg id="i" v-bind="o" xmlns="s" width="1"/>"#)
+        );
+    }
+
+    #[test]
+    fn respects_disable_directives() {
+        let input = "<!-- annealer-disable-next-line -->\n<svg id=\"i\" xmlns=\"s\"/>";
+        assert_eq!(html(input), input);
+    }
+
+    #[test]
+    fn does_not_mistake_urls_for_prefixed_elements() {
+        assert_eq!(
+            html(r#"<https://example.com> <p title="t" id="a">"#),
+            r#"<https://example.com> <p id="a" title="t">"#
+        );
     }
 }

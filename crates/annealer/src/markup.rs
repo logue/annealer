@@ -30,6 +30,11 @@ const RAW_TEXT_ELEMENTS: &[&str] = &[
     "script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes",
 ];
 
+/// Root elements of XML vocabularies that HTML embeds without a prefix.
+const EMBEDDED_XML_ELEMENTS: &[&str] = &["svg", "math"];
+
+const XHTML_NAMESPACE: &str = "http://www.w3.org/1999/xhtml";
+
 struct Attribute<'a> {
     name: &'a str,
     /// Everything after the name: `="value"`, including any spaces around `=`.
@@ -54,6 +59,9 @@ struct StartTag<'a> {
     /// An `annealer-disable*` directive covers this tag; leave it (and a
     /// `<style>` element's content) untouched.
     disabled: bool,
+    /// The root of embedded XML (see [`Scanner::is_embedded_xml`]); HTML rules
+    /// don't apply to it or its content.
+    embedded_xml: bool,
 }
 
 /// An element whose end tag hasn't been seen yet.
@@ -275,6 +283,10 @@ impl<'a> Scanner<'a> {
                 self.flush(self.pos);
                 let tag_out_start = self.out.len();
                 let tag = self.start_tag(true)?;
+                if tag.embedded_xml {
+                    self.embedded_xml(&tag)?;
+                    continue;
+                }
                 if tag.closed {
                     continue;
                 }
@@ -489,17 +501,151 @@ impl<'a> Scanner<'a> {
         i
     }
 
+    /// Whether `tag` is the root of XML embedded in HTML: SVG, MathML, an
+    /// element with a namespace prefix (`<rdf:RDF>`), or one that declares a
+    /// default namespace other than XHTML. HTML rules don't apply to these.
+    fn is_embedded_xml(&self, tag: &StartTag<'_>) -> bool {
+        // In Vue, `<Svg>` is a component.
+        let known = EMBEDDED_XML_ELEMENTS.iter().any(|&name| {
+            if self.vue {
+                name == tag.name
+            } else {
+                name.eq_ignore_ascii_case(tag.name)
+            }
+        });
+        // The local part is required: `<https://…>` is not a prefixed element.
+        let prefixed = tag
+            .name
+            .split_once(':')
+            .is_some_and(|(_, local)| !local.is_empty());
+        known
+            || prefixed
+            || tag
+                .attribute("xmlns")
+                .is_some_and(|namespace| !matches!(namespace.trim(), "" | XHTML_NAMESPACE))
+    }
+
+    /// Formats the embedded XML that starts with the start tag `root`, and
+    /// advances past its end tag, or to the end of the input if there is none.
+    fn embedded_xml(&mut self, root: &StartTag<'_>) -> Result<(), FormatError> {
+        self.xmlns_first(root);
+        let mut depth = usize::from(!root.closed);
+        while depth > 0 {
+            let Some(next) = self.bytes[self.pos..]
+                .iter()
+                .position(|&b| b == b'<' || (self.vue && b == b'{'))
+            else {
+                self.pos = self.bytes.len();
+                break;
+            };
+            self.pos += next;
+
+            if self.at("{{") {
+                self.skip_past("}}");
+            } else if self.at("<!--") {
+                self.comment()?;
+            } else if self.at("<![CDATA[") {
+                self.skip_past("]]>");
+            } else if self.at("<?") {
+                self.skip_past("?>");
+            } else if self.at("</") {
+                let name = &self.src[self.pos + 2..self.name_end(self.pos + 2)];
+                if name.eq_ignore_ascii_case(root.name) {
+                    depth -= 1;
+                }
+                self.skip_past(">");
+            } else if self.at_start_tag() {
+                let tag = self.parse_start_tag(self.pos)?;
+                self.xmlns_first(&tag);
+                self.pos = tag.end;
+                if tag.closed {
+                    continue;
+                }
+                if tag.name.eq_ignore_ascii_case(root.name) {
+                    depth += 1;
+                } else if let Some(name) = ["script", "style"]
+                    .into_iter()
+                    .find(|name| name.eq_ignore_ascii_case(tag.name))
+                {
+                    // May hold a bare `<` (`i<n`) that doesn't start a tag.
+                    self.raw_text(name);
+                }
+            } else {
+                self.pos += 1;
+            }
+        }
+        Ok(())
+    }
+
+    /// The only rule for embedded XML: namespace declarations come first,
+    /// `xmlns` before `xmlns:*`. Everything else stays as written.
+    fn xmlns_first(&mut self, tag: &StartTag<'_>) {
+        if self.disabled.covers(tag.start) {
+            return;
+        }
+        // Like other attributes, declarations don't move across a `v-bind` spread.
+        let mut segment = 0usize;
+        let ranks: Vec<(usize, u8)> = tag
+            .attributes
+            .iter()
+            .map(|attribute| {
+                if self.vue && key_of(attribute.name).spread {
+                    segment += 2;
+                    return (segment - 1, 0);
+                }
+                let name = attribute.name.to_ascii_lowercase();
+                let rank = match name.as_str() {
+                    "xmlns" => 0,
+                    _ if name.starts_with("xmlns:") => 1,
+                    _ => 2,
+                };
+                (segment, rank)
+            })
+            .collect();
+        if ranks.is_sorted() {
+            return;
+        }
+        let mut order: Vec<usize> = (0..ranks.len()).collect();
+        order.sort_by_key(|&index| ranks[index]);
+
+        let mut text = format!("<{}", tag.name);
+        // An unquoted value would absorb whatever directly follows it.
+        let mut unquoted = false;
+        for (separator, &index) in tag.separators.iter().zip(&order) {
+            let attribute = &tag.attributes[index];
+            if unquoted && separator.is_empty() {
+                text.push(' ');
+            }
+            text.push_str(separator);
+            text.push_str(attribute.name);
+            text.push_str(attribute.rest);
+            unquoted = attribute.value.is_some() && attribute.quote.is_none();
+        }
+        if unquoted && tag.self_closing && tag.trailing.is_empty() {
+            text.push(' ');
+        }
+        text.push_str(tag.trailing);
+        text.push_str(if tag.self_closing { "/>" } else { ">" });
+        self.replace(tag.start, tag.end, &text);
+    }
+
     /// Tokenizes the start tag at `self.pos`, rewrites it, and advances past it.
-    /// With `self_closing_rules`, applies the profile's self-closing style.
-    fn start_tag(&mut self, self_closing_rules: bool) -> Result<StartTag<'a>, FormatError> {
+    /// With `in_markup` (not an SFC block's own tag), applies the profile's
+    /// self-closing style and leaves embedded XML to [`Self::embedded_xml`].
+    fn start_tag(&mut self, in_markup: bool) -> Result<StartTag<'a>, FormatError> {
         let mut tag = self.parse_start_tag(self.pos)?;
+        if in_markup && self.is_embedded_xml(&tag) {
+            tag.embedded_xml = true;
+            self.pos = tag.end;
+            return Ok(tag);
+        }
         if self.disabled.covers(tag.start) {
             tag.disabled = true;
             self.pos = tag.end;
             return Ok(tag);
         }
         let mut end = tag.end;
-        let closing = if self_closing_rules {
+        let closing = if in_markup {
             self.apply_self_closing(&mut tag, &mut end)
         } else {
             Closing::default()
@@ -622,6 +768,7 @@ impl<'a> Scanner<'a> {
             self_closing: false,
             closed: false,
             disabled: false,
+            embedded_xml: false,
         };
 
         let mut i = name_end;
