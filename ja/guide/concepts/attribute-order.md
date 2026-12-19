@@ -14,12 +14,12 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 各属性は**正規化したキー**で分類します。
 
-| 書き方                        | キー            |
-| -------------------------- | ------------- |
-| `foo`、`:foo`、`v-bind:foo`  | `foo`         |
-| `@click`、`v-on:click`      | `v-on:click`  |
-| `#item`、`v-slot:item`      | `v-slot:item` |
-| `@click.stop`、`:foo.camel` | 修飾子を除去        |
+| 書き方 | キー |
+| - | - |
+| `foo`、`:foo`、`v-bind:foo` | `foo` |
+| `@click`、`v-on:click` | `v-on:click` |
+| `#item`、`v-slot:item` | `v-slot:item` |
+| `@click.stop`、`:foo.camel` | 修飾子を除去 |
 
 プロファイルは、出力順に並んだ**グループ**のリストです。各グループは `match` パターン（完全一致の名前、または `*` で終わるプレフィックス）を持ちます。属性は、**最も具体的に**一致するパターンのグループに入ります。完全一致はどのプレフィックスよりも優先され、長いプレフィックスは短いものより優先されます。どれにも一致しない属性は、ただ 1 つの**フォールバック**グループに入ります。
 
@@ -31,22 +31,22 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 ## HTML プロファイル
 
-| #  | グループ             | 属性                                                                                                                                                   | ソート          |
-| -- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1  | global           | `id`                                                                                                                                                 |              |
-| 2  | class            | `class`                                                                                                                                              |              |
-| 3  | supplementary    | `alt`、`title`、`placeholder`                                                                                                                          | listed       |
-| 4  | semantic         | `type`、`href`、`src`、`srcset`                                                                                                                         | listed       |
-| 5  | key-value        | `name`、`value`、`content`                                                                                                                             | listed       |
-| 6  | dimensions       | `width`、`height`                                                                                                                                     | listed       |
-| 7  | other（フォールバック）   | `disabled`、`checked`、`readonly` などの状態属性                                                                                                              | source       |
-| 8  | aria-role        | `role`                                                                                                                                               |              |
-| 9  | aria-name        | `aria-label`、`aria-labelledby`                                                                                                                       | listed       |
-| 10 | aria-description | `aria-describedby`、`aria-description`、`aria-details`                                                                                                 | listed       |
-| 11 | aria-property    | その他の `aria-*`                                                                                                                                        | source       |
-| 12 | aria-state       | `aria-busy`、`aria-checked`、`aria-current`、`aria-disabled`、`aria-expanded`、`aria-grabbed`、`aria-hidden`、`aria-invalid`、`aria-pressed`、`aria-selected` | source       |
-| 13 | data             | `data-*`                                                                                                                                             | alphabetical |
-| 14 | events           | `on*`                                                                                                                                                | source       |
+| # | グループ | 属性 | ソート |
+| - | - | - | - |
+| 1 | global | `id` | |
+| 2 | class | `class` | |
+| 3 | supplementary | `alt`、`title`、`placeholder` | listed |
+| 4 | semantic | `type`、`href`、`src`、`srcset` | listed |
+| 5 | key-value | `name`、`value`、`content` | listed |
+| 6 | dimensions | `width`、`height` | listed |
+| 7 | other（フォールバック） | `disabled`、`checked`、`readonly` などの状態属性 | source |
+| 8 | aria-role | `role` | |
+| 9 | aria-name | `aria-label`、`aria-labelledby` | listed |
+| 10 | aria-description | `aria-describedby`、`aria-description`、`aria-details` | listed |
+| 11 | aria-property | その他の `aria-*` | source |
+| 12 | aria-state | `aria-busy`、`aria-checked`、`aria-current`、`aria-disabled`、`aria-expanded`、`aria-grabbed`、`aria-hidden`、`aria-invalid`、`aria-pressed`、`aria-selected` | source |
+| 13 | data | `data-*` | alphabetical |
+| 14 | events | `on*` | source |
 
 この順序にした理由:
 
@@ -59,19 +59,19 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 Vue プロファイルは eslint-plugin-vue の `vue/attributes-order` の既定順に従うため、出力は常にそのルールを満たします。
 
-| #  | 階層          | 属性                                             |
-| -- | ----------- | ---------------------------------------------- |
-| 1  | 定義          | `is`、`v-is`                                    |
-| 2  | リストレンダリング   | `v-for`                                        |
-| 3  | 条件          | `v-if`、`v-else-if`、`v-else`、`v-show`、`v-cloak` |
-| 4  | レンダー修飾子     | `v-pre`、`v-once`                               |
-| 5  | グローバル       | `id`                                           |
-| 6  | 一意／スロット     | `ref`、`key`、`slot`、`v-slot*`                   |
-| 7  | 双方向バインディング  | `v-model*`                                     |
-| 8a | その他のディレクティブ | その他の `v-*`                                     |
-| 8b | その他の属性      | HTML プロファイルの `class` から `data` までのグループ（上記）     |
-| 9  | イベント        | `v-on*`（`@…`）                                  |
-| 10 | コンテンツ       | `v-html`、`v-text`                              |
+| # | 階層 | 属性 |
+| - | - | - |
+| 1 | 定義 | `is`、`v-is` |
+| 2 | リストレンダリング | `v-for` |
+| 3 | 条件 | `v-if`、`v-else-if`、`v-else`、`v-show`、`v-cloak` |
+| 4 | レンダー修飾子 | `v-pre`、`v-once` |
+| 5 | グローバル | `id` |
+| 6 | 一意／スロット | `ref`、`key`、`slot`、`v-slot*` |
+| 7 | 双方向バインディング | `v-model*` |
+| 8a | その他のディレクティブ | その他の `v-*` |
+| 8b | その他の属性 | HTML プロファイルの `class` から `data` までのグループ（上記） |
+| 9 | イベント | `v-on*`（`@…`） |
+| 10 | コンテンツ | `v-html`、`v-text` |
 
 階層 8 は「その他のディレクティブ」→「その他の属性」の順に分かれています。これは `vue/attributes-order` の `OTHER_DIRECTIVES` → `OTHER_ATTR` に合わせたものです。HTML プロファイルの細分化は「その他の属性」の階層内で適用されます。
 

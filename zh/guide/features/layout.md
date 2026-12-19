@@ -34,11 +34,11 @@
 
 等效于 `vue/html-self-closing`。按元素种类分别设置为 `always`、`never` 或 `preserve`：
 
-| 种类          | 示例           | 内置 `html` | 内置 `vue` |
-| ----------- | ------------ | --------- | -------- |
-| `void`      | `<br />`     | `always`  | `always` |
-| `normal`    | `<div />`    | –         | `always` |
-| `component` | `<MyComp />` | –         | `always` |
+| 种类 | 示例 | 内置 `html` | 内置 `vue` |
+| - | - | - | - |
+| `void` | `<br />` | `always` | `always` |
+| `normal` | `<div />` | – | `always` |
+| `component` | `<MyComp />` | – | `always` |
 
 - `normal` 和 `component` 仅在 Vue 模板中生效。在纯 HTML 中，`<div />` 是一个未闭合的起始标签。
 - 仅含空白的内容视为空，`pre` 和 `textarea` 除外。

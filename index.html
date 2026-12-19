@@ -3,23 +3,24 @@
   <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>annealer</title>
-<script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["en",{"ja":"/annealer/ja/","zh":"/annealer/zh/"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && n.languages[0] === n.language ? n.languages : [n.language];for (const r of B) {const t = N(r);for (let c = t; c && !g; c = c.slice(0, Math.max(0, c.lastIndexOf('-')))) g = L.find(x => N(x) === c);if (!g && t) { const b = t.split('-')[0]; g = L.find(x => N(x).split('-')[0] === b); }if (g) break;}}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
+<script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["en",{"ja":"/annealer/ja/","zh":"/annealer/zh/"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
-<link href="/annealer/static/css/styles.dc4cb2fa8d.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-d12316459afb.8de08f7b6d.js" as="script">
-<script defer src="/annealer/static/js/styles.049ebda21e.js"></script>
-<script defer src="/annealer/static/js/lib-react.07e09b5b6a.js"></script>
-<script defer src="/annealer/static/js/lib-router.0d2ccfe06c.js"></script>
-<script defer src="/annealer/static/js/nh.7181fdb444.js"></script>
-<script defer src="/annealer/static/js/index.bbdd9833cb.js"></script>
+<link href="/annealer/static/css/styles.54c7e78d6f.css" rel="stylesheet">
+<link rel="preload" href="/annealer/static/js/async/route-d12316459afb.538dd8ca71.js" as="script">
+<script defer src="/annealer/static/js/styles.02ff853dc3.js"></script>
+<script defer src="/annealer/static/js/lib-react.6dc0e351dc.js"></script>
+<script defer src="/annealer/static/js/lib-router.2301b42340.js"></script>
+<script defer src="/annealer/static/js/0.51b6c1eca1.js"></script>
+<script defer src="/annealer/static/js/index.e106a13f09.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Rspress v2.1.6">
+<meta name="generator" content="Rspress v2.2.0">
 <meta name="author" content="Logue">
 <link rel="alternate" hreflang="en" href="/annealer/">
 <link rel="alternate" hreflang="ja" href="/annealer/ja/">
 <link rel="alternate" hreflang="zh" href="/annealer/zh/">
 <link rel="alternate" type="text/markdown" href="/annealer/index.md">
 <link rel="describedby" href="/annealer/llms.txt">
+<link rel="sitemap" type="application/xml" href="/annealer/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="annealer">
 <meta name="description" content="annealer reorders HTML and Vue attributes, and stylesheet declarations, by semantic meaning using swappable YAML profiles.">

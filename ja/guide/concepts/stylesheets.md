@@ -50,15 +50,15 @@ groups:
   # background, font, text, other (fallback), effects, motion
 ```
 
-| キー                 | 型                                                     | 既定値                              | 説明                                                             |
-| ------------------ | ----------------------------------------------------- | -------------------------------- | -------------------------------------------------------------- |
-| `schemaVersion`    | `1`                                                   | –                                | 形式のバージョン。必須                                                    |
-| `name`             | 文字列                                                   | –                                | 名前。必須                                                          |
-| `description`      | 文字列                                                   | –                                | 説明                                                             |
-| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | ベンダープレフィックス付き宣言の配置。[後述](#vendor-prefixes-vendorprefix-start)   |
-| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | まとめて並べる宣言の区間を何で区切るか。既定では空行でも区切る。`non-declaration` は空行をまたいで並べる  |
-| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | –（無効）                            | グループ内を malva の順序でソートする。既定では無効で、グループ内は書かれた順序のまま                 |
-| `groups`           | グループの配列                                               | –                                | 出力順のプロパティグループ（`name`、`match`、`fallback`）。fallback はちょうど 1 つ。必須 |
+| キー | 型 | 既定値 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 形式のバージョン。必須 |
+| `name` | 文字列 | – | 名前。必須 |
+| `description` | 文字列 | – | 説明 |
+| `vendorPrefix` | `alongside` \| `start` | `alongside` | ベンダープレフィックス付き宣言の配置。[後述](#vendor-prefixes-vendorprefix-start) |
+| `runBoundary` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | まとめて並べる宣言の区間を何で区切るか。既定では空行でも区切る。`non-declaration` は空行をまたいで並べる |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical` | –（無効） | グループ内を malva の順序でソートする。既定では無効で、グループ内は書かれた順序のまま |
+| `groups` | グループの配列 | – | 出力順のプロパティグループ（`name`、`match`、`fallback`）。fallback はちょうど 1 つ。必須 |
 
 パターンは **小文字にしてベンダープレフィックスを除いたプロパティ名** と照合します。完全一致か `prefix*` を使い、完全一致はどの接頭辞よりも優先され、接頭辞同士では長いほうが優先されます。どれにも当たらないプロパティは fallback グループに入ります。
 

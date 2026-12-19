@@ -60,13 +60,13 @@ annealer は `vue/attributes-order` と競合するものではなく、その�
 
 Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML の属性を意味に基づいて並べ替えるものはありませんでした。
 
-| ツール                               | 状況                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
+| ツール | 状況 |
+| - | - |
 | Biome（`useSortedAttributes`、HTML） | 分類が固定で文書化されていない。`id` などディレクティブ以外の属性を Vue スタイルガイドどおりに配置しない。既知の不具合（属性の重複・欠落）と基盤を共有している。 |
-| rslint                            | Vue に対応する予定がない（メンテナーの判断）。                                                             |
-| oxlint                            | Vue のルールは正しさの検査のみで、属性順のルールはない。                                                        |
-| oxfmt                             | 設計上、テンプレートのマークアップを扱えない。                                                               |
-| markup_fmt                        | Vue/Svelte/Astro のテンプレートを整形できるが、属性を並べ替えるオプションはない。                                     |
+| rslint | Vue に対応する予定がない（メンテナーの判断）。 |
+| oxlint | Vue のルールは正しさの検査のみで、属性順のルールはない。 |
+| oxfmt | 設計上、テンプレートのマークアップを扱えない。 |
+| markup_fmt | Vue/Svelte/Astro のテンプレートを整形できるが、属性を並べ替えるオプションはない。 |
 
 **annealer が新たに提供するのは、意味に基づく属性のグループ化と、スタイルシートの宣言のプロパティごとのグループ化です。並べ替えで意味が変わりうるところでは、書かれた順序を保ちます。**
 
@@ -207,10 +207,10 @@ export default defineConfig({
 
 組み込みプロファイルは 2 つです。
 
-| プロファイル | 用途                                     | 概要                                              |
-| ------ | -------------------------------------- | ----------------------------------------------- |
-| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 素の HTML 向けの意味に基づく順序                             |
-| `vue`  | `.vue`                                 | `vue/attributes-order` の階層に annealer の細分化を加えたもの |
+| プロファイル | 用途 | 概要 |
+| - | - | - |
+| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 素の HTML 向けの意味に基づく順序 |
+| `vue` | `.vue` | `vue/attributes-order` の階層に annealer の細分化を加えたもの |
 
 カスタマイズするときは、組み込みプロファイル（JavaScript では `builtinProfile('vue')`、または `crates/annealer/profiles/*.yaml`）をもとに YAML を書き、`--profile` または `profile` オプションで渡します。[プロファイルリファレンス](/annealer/ja/api/profile.md)を参照してください。
 
@@ -299,12 +299,12 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 各属性は**正規化したキー**で分類します。
 
-| 書き方                        | キー            |
-| -------------------------- | ------------- |
-| `foo`、`:foo`、`v-bind:foo`  | `foo`         |
-| `@click`、`v-on:click`      | `v-on:click`  |
-| `#item`、`v-slot:item`      | `v-slot:item` |
-| `@click.stop`、`:foo.camel` | 修飾子を除去        |
+| 書き方 | キー |
+| - | - |
+| `foo`、`:foo`、`v-bind:foo` | `foo` |
+| `@click`、`v-on:click` | `v-on:click` |
+| `#item`、`v-slot:item` | `v-slot:item` |
+| `@click.stop`、`:foo.camel` | 修飾子を除去 |
 
 プロファイルは、出力順に並んだ**グループ**のリストです。各グループは `match` パターン（完全一致の名前、または `*` で終わるプレフィックス）を持ちます。属性は、**最も具体的に**一致するパターンのグループに入ります。完全一致はどのプレフィックスよりも優先され、長いプレフィックスは短いものより優先されます。どれにも一致しない属性は、ただ 1 つの**フォールバック**グループに入ります。
 
@@ -316,22 +316,22 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 ## HTML プロファイル
 
-| #  | グループ             | 属性                                                                                                                                                   | ソート          |
-| -- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1  | global           | `id`                                                                                                                                                 |              |
-| 2  | class            | `class`                                                                                                                                              |              |
-| 3  | supplementary    | `alt`、`title`、`placeholder`                                                                                                                          | listed       |
-| 4  | semantic         | `type`、`href`、`src`、`srcset`                                                                                                                         | listed       |
-| 5  | key-value        | `name`、`value`、`content`                                                                                                                             | listed       |
-| 6  | dimensions       | `width`、`height`                                                                                                                                     | listed       |
-| 7  | other（フォールバック）   | `disabled`、`checked`、`readonly` などの状態属性                                                                                                              | source       |
-| 8  | aria-role        | `role`                                                                                                                                               |              |
-| 9  | aria-name        | `aria-label`、`aria-labelledby`                                                                                                                       | listed       |
-| 10 | aria-description | `aria-describedby`、`aria-description`、`aria-details`                                                                                                 | listed       |
-| 11 | aria-property    | その他の `aria-*`                                                                                                                                        | source       |
-| 12 | aria-state       | `aria-busy`、`aria-checked`、`aria-current`、`aria-disabled`、`aria-expanded`、`aria-grabbed`、`aria-hidden`、`aria-invalid`、`aria-pressed`、`aria-selected` | source       |
-| 13 | data             | `data-*`                                                                                                                                             | alphabetical |
-| 14 | events           | `on*`                                                                                                                                                | source       |
+| # | グループ | 属性 | ソート |
+| - | - | - | - |
+| 1 | global | `id` | |
+| 2 | class | `class` | |
+| 3 | supplementary | `alt`、`title`、`placeholder` | listed |
+| 4 | semantic | `type`、`href`、`src`、`srcset` | listed |
+| 5 | key-value | `name`、`value`、`content` | listed |
+| 6 | dimensions | `width`、`height` | listed |
+| 7 | other（フォールバック） | `disabled`、`checked`、`readonly` などの状態属性 | source |
+| 8 | aria-role | `role` | |
+| 9 | aria-name | `aria-label`、`aria-labelledby` | listed |
+| 10 | aria-description | `aria-describedby`、`aria-description`、`aria-details` | listed |
+| 11 | aria-property | その他の `aria-*` | source |
+| 12 | aria-state | `aria-busy`、`aria-checked`、`aria-current`、`aria-disabled`、`aria-expanded`、`aria-grabbed`、`aria-hidden`、`aria-invalid`、`aria-pressed`、`aria-selected` | source |
+| 13 | data | `data-*` | alphabetical |
+| 14 | events | `on*` | source |
 
 この順序にした理由:
 
@@ -344,19 +344,19 @@ annealer は DOM や XML のツリーを構築しません。開始タグ（`<ta
 
 Vue プロファイルは eslint-plugin-vue の `vue/attributes-order` の既定順に従うため、出力は常にそのルールを満たします。
 
-| #  | 階層          | 属性                                             |
-| -- | ----------- | ---------------------------------------------- |
-| 1  | 定義          | `is`、`v-is`                                    |
-| 2  | リストレンダリング   | `v-for`                                        |
-| 3  | 条件          | `v-if`、`v-else-if`、`v-else`、`v-show`、`v-cloak` |
-| 4  | レンダー修飾子     | `v-pre`、`v-once`                               |
-| 5  | グローバル       | `id`                                           |
-| 6  | 一意／スロット     | `ref`、`key`、`slot`、`v-slot*`                   |
-| 7  | 双方向バインディング  | `v-model*`                                     |
-| 8a | その他のディレクティブ | その他の `v-*`                                     |
-| 8b | その他の属性      | HTML プロファイルの `class` から `data` までのグループ（上記）     |
-| 9  | イベント        | `v-on*`（`@…`）                                  |
-| 10 | コンテンツ       | `v-html`、`v-text`                              |
+| # | 階層 | 属性 |
+| - | - | - |
+| 1 | 定義 | `is`、`v-is` |
+| 2 | リストレンダリング | `v-for` |
+| 3 | 条件 | `v-if`、`v-else-if`、`v-else`、`v-show`、`v-cloak` |
+| 4 | レンダー修飾子 | `v-pre`、`v-once` |
+| 5 | グローバル | `id` |
+| 6 | 一意／スロット | `ref`、`key`、`slot`、`v-slot*` |
+| 7 | 双方向バインディング | `v-model*` |
+| 8a | その他のディレクティブ | その他の `v-*` |
+| 8b | その他の属性 | HTML プロファイルの `class` から `data` までのグループ（上記） |
+| 9 | イベント | `v-on*`（`@…`） |
+| 10 | コンテンツ | `v-html`、`v-text` |
 
 階層 8 は「その他のディレクティブ」→「その他の属性」の順に分かれています。これは `vue/attributes-order` の `OTHER_DIRECTIVES` → `OTHER_ATTR` に合わせたものです。HTML プロファイルの細分化は「その他の属性」の階層内で適用されます。
 
@@ -465,15 +465,15 @@ groups:
   # background, font, text, other (fallback), effects, motion
 ```
 
-| キー                 | 型                                                     | 既定値                              | 説明                                                             |
-| ------------------ | ----------------------------------------------------- | -------------------------------- | -------------------------------------------------------------- |
-| `schemaVersion`    | `1`                                                   | –                                | 形式のバージョン。必須                                                    |
-| `name`             | 文字列                                                   | –                                | 名前。必須                                                          |
-| `description`      | 文字列                                                   | –                                | 説明                                                             |
-| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | ベンダープレフィックス付き宣言の配置。[後述](#vendor-prefixes-vendorprefix-start)   |
-| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | まとめて並べる宣言の区間を何で区切るか。既定では空行でも区切る。`non-declaration` は空行をまたいで並べる  |
-| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | –（無効）                            | グループ内を malva の順序でソートする。既定では無効で、グループ内は書かれた順序のまま                 |
-| `groups`           | グループの配列                                               | –                                | 出力順のプロパティグループ（`name`、`match`、`fallback`）。fallback はちょうど 1 つ。必須 |
+| キー | 型 | 既定値 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 形式のバージョン。必須 |
+| `name` | 文字列 | – | 名前。必須 |
+| `description` | 文字列 | – | 説明 |
+| `vendorPrefix` | `alongside` \| `start` | `alongside` | ベンダープレフィックス付き宣言の配置。[後述](#vendor-prefixes-vendorprefix-start) |
+| `runBoundary` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | まとめて並べる宣言の区間を何で区切るか。既定では空行でも区切る。`non-declaration` は空行をまたいで並べる |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical` | –（無効） | グループ内を malva の順序でソートする。既定では無効で、グループ内は書かれた順序のまま |
+| `groups` | グループの配列 | – | 出力順のプロパティグループ（`name`、`match`、`fallback`）。fallback はちょうど 1 つ。必須 |
 
 パターンは **小文字にしてベンダープレフィックスを除いたプロパティ名** と照合します。完全一致か `prefix*` を使い、完全一致はどの接頭辞よりも優先され、接頭辞同士では長いほうが優先されます。どれにも当たらないプロパティは fallback グループに入ります。
 
@@ -561,11 +561,11 @@ url: /annealer/ja/guide/features/layout.md
 
 `vue/html-self-closing` 相当です。要素の種類ごとに `always`、`never`、`preserve` のいずれかを指定します。
 
-| 種類          | 例            | 組み込み `html` | 組み込み `vue` |
-| ----------- | ------------ | ----------- | ---------- |
-| `void`      | `<br />`     | `always`    | `always`   |
-| `normal`    | `<div />`    | –           | `always`   |
-| `component` | `<MyComp />` | –           | `always`   |
+| 種類 | 例 | 組み込み `html` | 組み込み `vue` |
+| - | - | - | - |
+| `void` | `<br />` | `always` | `always` |
+| `normal` | `<div />` | – | `always` |
+| `component` | `<MyComp />` | – | `always` |
 
 - `normal` と `component` は Vue テンプレートでのみ適用します。素の HTML では `<div />` は閉じられていない開始タグになるためです。
 - 空白だけのコンテンツは空とみなします。ただし `pre` と `textarea` は除きます。
@@ -948,12 +948,12 @@ url: /annealer/ja/api/index.md
 
 annealer は 1 つの Rust コアを、いくつかの方法で呼び出せます。
 
-| 入口                        | 用途                                      | リファレンス                                           |
-| ------------------------- | --------------------------------------- | ------------------------------------------------ |
-| `anyl`                    | コマンドラインや CI でのファイル整形                    | [CLI](/annealer/ja/api/cli.md)                   |
-| `annealer`（npm）           | WebAssembly 経由で Node.js、ブラウザー、バンドラーから利用 | [JavaScript API](/annealer/ja/api/javascript.md) |
-| `@annealer/unplugin`（npm） | Vite や Rsbuild が読み込むファイルの検査・修正          | [バンドラープラグイン](/annealer/ja/api/bundler.md)        |
-| プロファイル YAML               | 属性順、レイアウト、スタイルシートのオプションのカスタマイズ          | [プロファイルリファレンス](/annealer/ja/api/profile.md)      |
+| 入口 | 用途 | リファレンス |
+| - | - | - |
+| `anyl` | コマンドラインや CI でのファイル整形 | [CLI](/annealer/ja/api/cli.md) |
+| `annealer`（npm） | WebAssembly 経由で Node.js、ブラウザー、バンドラーから利用 | [JavaScript API](/annealer/ja/api/javascript.md) |
+| `@annealer/unplugin`（npm） | Vite や Rsbuild が読み込むファイルの検査・修正 | [バンドラープラグイン](/annealer/ja/api/bundler.md) |
+| プロファイル YAML | 属性順、レイアウト、スタイルシートのオプションのカスタマイズ | [プロファイルリファレンス](/annealer/ja/api/profile.md) |
 
 Rust の関数 `annealer::format(input, &Config)` は純粋関数で、ファイル I/O を行いません。そのため同じコアが CLI でも WebAssembly でも動きます。
 
@@ -979,12 +979,12 @@ anyl [OPTIONS] [FILE/DIR/GLOB]...
 
 各引数には、Prettier や oxfmt と同じくファイル、ディレクトリ、グロブパターンを指定できます。
 
-| 引数                 | 意味                                           |
-| ------------------ | -------------------------------------------- |
-| `index.html`       | そのファイル                                       |
-| `src`、`.`          | ディレクトリ内の対応ファイルすべて（再帰的）                       |
-| `"src/**/*.vue"`   | グロブに一致する対応ファイル。`*` はディレクトリをまたがず、`**` はまたぎます。 |
-| `"!src/legacy/**"` | 一致するファイルをほかの引数の結果から除外                        |
+| 引数 | 意味 |
+| - | - |
+| `index.html` | そのファイル |
+| `src`、`.` | ディレクトリ内の対応ファイルすべて（再帰的） |
+| `"src/**/*.vue"` | グロブに一致する対応ファイル。`*` はディレクトリをまたがず、`**` はまたぎます。 |
+| `"!src/legacy/**"` | 一致するファイルをほかの引数の結果から除外 |
 
 グロブは `anyl` 自身が展開するので、どのシェルでも、package.json の scripts でも動きます。シェルに先に展開されないよう、クォートしてください。
 
@@ -994,36 +994,36 @@ anyl [OPTIONS] [FILE/DIR/GLOB]...
 
 ## オプション
 
-| オプション                             | 説明                                                                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | ファイルをその場で上書きします。`--check` とは併用できません。                                                                                                   |
-| `-c`, `--check`                   | 変更が必要なファイルのパスを出力し、1 つでもあれば終了コード 1 で終了します。                                                                                              |
-| `-p`, `--profile <PROFILE>`       | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。プロファイルの `plugin` に記載されたパッケージは、そのファイルのディレクトリから探します。        |
-| `--class-order <CLASS_ORDER>`     | 静的な `class` 属性のクラスを並べ替えます。組み込みのクラス順の名前（`tailwind`、`bootstrap`）またはクラス順 YAML ファイルのパス。プロファイルの `classOrder` より優先されます。                      |
-| `--stylesheet-order <ORDER>`      | スタイルシートの宣言の順序（単体のスタイルシート、`<style>`、`style`）。組み込みのスタイルシート順序の名前（`default`）またはスタイルシート順序 YAML ファイルのパス。プロファイルの `stylesheet.order` より優先されます。 |
-| `-l`, `--language <LANGUAGE>`     | 標準入力の言語: `html`（既定）、`vue`、`css`、`scss`、`sass`、`less`                                                                                   |
-| `--no-error-on-unmatched-pattern` | どのファイルにも一致しない引数があってもエラーにしない                                                                                                            |
-| `-h`, `--help`                    | ヘルプを表示します。                                                                                                                             |
-| `-V`, `--version`                 | バージョンを表示します。                                                                                                                           |
+| オプション | 説明 |
+| - | - |
+| `-w`, `--write` | ファイルをその場で上書きします。`--check` とは併用できません。 |
+| `-c`, `--check` | 変更が必要なファイルのパスを出力し、1 つでもあれば終了コード 1 で終了します。 |
+| `-p`, `--profile <PROFILE>` | 組み込みプロファイル名（`html`、`vue`）またはプロファイル YAML ファイルのパス。既定は各ファイルの言語に対応する組み込みプロファイルです。プロファイルの `plugin` に記載されたパッケージは、そのファイルのディレクトリから探します。 |
+| `--class-order <CLASS_ORDER>` | 静的な `class` 属性のクラスを並べ替えます。組み込みのクラス順の名前（`tailwind`、`bootstrap`）またはクラス順 YAML ファイルのパス。プロファイルの `classOrder` より優先されます。 |
+| `--stylesheet-order <ORDER>` | スタイルシートの宣言の順序（単体のスタイルシート、`<style>`、`style`）。組み込みのスタイルシート順序の名前（`default`）またはスタイルシート順序 YAML ファイルのパス。プロファイルの `stylesheet.order` より優先されます。 |
+| `-l`, `--language <LANGUAGE>` | 標準入力の言語: `html`（既定）、`vue`、`css`、`scss`、`sass`、`less` |
+| `--no-error-on-unmatched-pattern` | どのファイルにも一致しない引数があってもエラーにしない |
+| `-h`, `--help` | ヘルプを表示します。 |
+| `-V`, `--version` | バージョンを表示します。 |
 
 ## 言語
 
 ファイルの言語は拡張子から判定します。
 
-| 拡張子                            | 言語      | 既定のプロファイル                     |
-| ------------------------------ | ------- | ----------------------------- |
-| `.html`、`.htm`                 | `html`  | `html`                        |
-| `.vue`                         | `vue`   | `vue`                         |
+| 拡張子 | 言語 | 既定のプロファイル |
+| - | - | - |
+| `.html`、`.htm` | `html` | `html` |
+| `.vue` | `vue` | `vue` |
 | `.css`、`.scss`、`.sass`、`.less` | スタイルシート | `html`（その `stylesheet` セクション） |
 
 それ以外の拡張子は未対応として報告します。
 
 ## 終了コード
 
-| コード | 意味                                                                                  |
-| --- | ----------------------------------------------------------------------------------- |
-| `0` | 成功。`--check` の場合は、変更が必要なファイルがない。                                                    |
-| `1` | `--check` の場合に、変更が必要なファイルが 1 つ以上ある。                                                 |
+| コード | 意味 |
+| - | - |
+| `0` | 成功。`--check` の場合は、変更が必要なファイルがない。 |
+| `1` | `--check` の場合に、変更が必要なファイルが 1 つ以上ある。 |
 | `2` | エラー: ファイルを読めない、未対応のファイル形式、不正なプロファイル、不正な入力、未知の `annealer-*` ディレクティブ、どのファイルにも一致しない引数。 |
 
 複数のファイルを指定した場合は、すべてを処理してエラーを個別に報告し、1 つでも失敗があれば `2` で終了します。
@@ -1238,13 +1238,13 @@ annealer({
 });
 ```
 
-| オプション           | 既定値              | 説明                                                                                                            |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `fix`           | `false`          | 並べ替えた内容をファイルに書き戻します。`false` のときは、変更が必要なファイルを警告で知らせるだけです。                                                      |
-| `include`       | 対応する拡張子          | 処理するファイル（文字列のグロブまたは正規表現）。                                                                                     |
-| `exclude`       | `/node_modules/` | 処理しないファイル。                                                                                                    |
-| `formatOptions` | `{}`             | 全ファイルに適用するオプション。[`format()`](/annealer/ja/api/javascript.md) と同じ `profile`、`classOrder`、`stylesheetOrder` です。 |
-| `overrides`     | `[]`             | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。                                                           |
+| オプション | 既定値 | 説明 |
+| - | - | - |
+| `fix` | `false` | 並べ替えた内容をファイルに書き戻します。`false` のときは、変更が必要なファイルを警告で知らせるだけです。 |
+| `include` | 対応する拡張子 | 処理するファイル（文字列のグロブまたは正規表現）。 |
+| `exclude` | `/node_modules/` | 処理しないファイル。 |
+| `formatOptions` | `{}` | 全ファイルに適用するオプション。[`format()`](/annealer/ja/api/javascript.md) と同じ `profile`、`classOrder`、`stylesheetOrder` です。 |
+| `overrides` | `[]` | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。 |
 
 `formatOptions` には [`format()` のオプション](/annealer/ja/api/javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
 
@@ -1340,19 +1340,19 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 
 ## トップレベル
 
-| キー              | 型             | 必須 | 説明                                                                |
-| --------------- | ------------- | -- | ----------------------------------------------------------------- |
-| `schemaVersion` | `1`           | ○  | プロファイル形式のバージョン                                                    |
-| `name`          | 文字列           | ○  | プロファイル名                                                           |
-| `description`   | 文字列           |    | 人間向けの概要                                                           |
-| `version`       | 整数 \| 文字列     |    | このプロファイルのルールのバージョン。`plugin` の固定に使います。[バージョンの固定](#version-pins)を参照 |
-| `extends`       | 文字列 \| 文字列\[] |    | 土台にするプロファイル。[`extends`](#extends) を参照                             |
-| `plugin`        | 文字列 \| 文字列\[] |    | 土台にするプロファイルを提供するパッケージ。[`plugin`](#plugin) を参照                     |
-| `normalize`     | オブジェクト        |    | 属性名の書き換え                                                          |
-| `layout`        | オブジェクト        |    | 開始タグのレイアウト規則                                                      |
-| `groups`        | 配列            | ○¹ | 出力順に並べた属性グループ                                                     |
-| `stylesheet`    | オブジェクト        |    | スタイルシートの整形。省略するとスタイルシートには手を加えません。                                 |
-| `classOrder`    | 文字列 \| オブジェクト |    | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。                            |
+| キー | 型 | 必須 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | ○ | プロファイル形式のバージョン |
+| `name` | 文字列 | ○ | プロファイル名 |
+| `description` | 文字列 | | 人間向けの概要 |
+| `version` | 整数 \| 文字列 | | このプロファイルのルールのバージョン。`plugin` の固定に使います。[バージョンの固定](#version-pins)を参照 |
+| `extends` | 文字列 \| 文字列\[] | | 土台にするプロファイル。[`extends`](#extends) を参照 |
+| `plugin` | 文字列 \| 文字列\[] | | 土台にするプロファイルを提供するパッケージ。[`plugin`](#plugin) を参照 |
+| `normalize` | オブジェクト | | 属性名の書き換え |
+| `layout` | オブジェクト | | 開始タグのレイアウト規則 |
+| `groups` | 配列 | ○¹ | 出力順に並べた属性グループ |
+| `stylesheet` | オブジェクト | | スタイルシートの整形。省略するとスタイルシートには手を加えません。 |
+| `classOrder` | 文字列 \| オブジェクト | | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。 |
 
 ¹ `extends` か `plugin` があるときは省略できます。マージ後のプロファイルには必要です。
 
@@ -1438,39 +1438,39 @@ version: 1
 
 分類の前に適用する書き換えです。
 
-| キー                        | 型   | 既定      | 説明                                                                |
-| ------------------------- | --- | ------- | ----------------------------------------------------------------- |
-| `directiveShorthand`      | 真偽値 | `false` | `v-bind:foo` → `:foo`、`v-on:click` → `@click`                     |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `directiveShorthand` | 真偽値 | `false` | `v-bind:foo` → `:foo`、`v-on:click` → `@click` |
 | `hyphenateComponentProps` | 真偽値 | `false` | コンポーネントタグ上の camelCase の属性名 → kebab-case。SVG/MathML のネイティブ要素は除きます。 |
 
 ## `layout`
 
 詳しくは[レイアウト](/annealer/ja/guide/features/layout.md)を参照してください。
 
-| キー                               | 型                                 | 既定                       | 説明                                           |
-| -------------------------------- | --------------------------------- | ------------------------ | -------------------------------------------- |
-| `closingBracketNewline`          | 真偽値                               | `false`                  | 複数行の開始タグの閉じ括弧を独立した行に置く                       |
-| `oneAttributePerLine`            | 真偽値                               | `false`                  | 複数行の開始タグで 1 行に 1 属性                          |
-| `selfClosing.void`               | `always` \| `never` \| `preserve` | `preserve`               | 空要素: `<br />` または `<br>`                     |
-| `selfClosing.normal`             | `always` \| `never` \| `preserve` | `preserve`               | 空の非空要素（`<div />`）。Vue テンプレートのみ               |
-| `selfClosing.component`          | `always` \| `never` \| `preserve` | `preserve`               | 空のコンポーネント（`<MyComp />`）。Vue テンプレートのみ         |
-| `contentNewline`                 | オブジェクト                            | 無効                       | 複数行の要素のコンテンツを独立した行に置く。`{}` で既定値のまま有効         |
-| `contentNewline.ignore`          | 文字列の配列                            | `pre`、`textarea`、インライン要素 | 中身も含めて手を加えない要素。要素名は大文字小文字を区別せず、コンポーネント名は完全一致 |
-| `contentNewline.allowEmptyLines` | 真偽値                               | `false`                  | コンテンツの前後の空行を残す                               |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `closingBracketNewline` | 真偽値 | `false` | 複数行の開始タグの閉じ括弧を独立した行に置く |
+| `oneAttributePerLine` | 真偽値 | `false` | 複数行の開始タグで 1 行に 1 属性 |
+| `selfClosing.void` | `always` \| `never` \| `preserve` | `preserve` | 空要素: `<br />` または `<br>` |
+| `selfClosing.normal` | `always` \| `never` \| `preserve` | `preserve` | 空の非空要素（`<div />`）。Vue テンプレートのみ |
+| `selfClosing.component` | `always` \| `never` \| `preserve` | `preserve` | 空のコンポーネント（`<MyComp />`）。Vue テンプレートのみ |
+| `contentNewline` | オブジェクト | 無効 | 複数行の要素のコンテンツを独立した行に置く。`{}` で既定値のまま有効 |
+| `contentNewline.ignore` | 文字列の配列 | `pre`、`textarea`、インライン要素 | 中身も含めて手を加えない要素。要素名は大文字小文字を区別せず、コンポーネント名は完全一致 |
+| `contentNewline.allowEmptyLines` | 真偽値 | `false` | コンテンツの前後の空行を残す |
 
 ## `groups`
 
 グループは出力順に並べます。フォールバックのグループはちょうど 1 つで、グループ名は一意でなければなりません。
 
-| キー           | 型                                      | 既定       | 説明                                                            |
-| ------------ | -------------------------------------- | -------- | ------------------------------------------------------------- |
-| `name`       | 文字列                                    | –        | 一意なグループ名。必須                                                   |
-| `match`      | 文字列の配列                                 | –        | パターン: 完全一致の名前、または `*` で終わるプレフィックス。`fallback: true` 以外では必須     |
-| `sort`       | `source` \| `alphabetical` \| `listed` | `source` | グループ内の順序: 書かれた順、キー順、`match` の順                                |
-| `fallback`   | 真偽値                                    | `false`  | どのパターンにも一致しない属性を受け取る                                          |
-| `spreadSafe` | 真偽値                                    | `false`  | このグループの属性は `v-bind="object"` のスプレッドをまたいで移動できる。コンパイル時ディレクティブ専用 |
-| `before`     | 文字列                                    | –        | このグループの直前に置く。[`extends`](#extends) を参照                        |
-| `after`      | 文字列                                    | –        | このグループの直後に置く。[`extends`](#extends) を参照                        |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `name` | 文字列 | – | 一意なグループ名。必須 |
+| `match` | 文字列の配列 | – | パターン: 完全一致の名前、または `*` で終わるプレフィックス。`fallback: true` 以外では必須 |
+| `sort` | `source` \| `alphabetical` \| `listed` | `source` | グループ内の順序: 書かれた順、キー順、`match` の順 |
+| `fallback` | 真偽値 | `false` | どのパターンにも一致しない属性を受け取る |
+| `spreadSafe` | 真偽値 | `false` | このグループの属性は `v-bind="object"` のスプレッドをまたいで移動できる。コンパイル時ディレクティブ専用 |
+| `before` | 文字列 | – | このグループの直前に置く。[`extends`](#extends) を参照 |
+| `after` | 文字列 | – | このグループの直後に置く。[`extends`](#extends) を参照 |
 
 パターンは**正規化して小文字にしたキー**と照合します。`foo`/`:foo`/`v-bind:foo` は `foo`、`@click` は `v-on:click`、`#name` は `v-slot:name` になり、修飾子は除去されます。完全一致はどのプレフィックスよりも優先され、長いプレフィックスは短いものより優先されます。[属性順](/annealer/ja/guide/concepts/attribute-order.md)を参照してください。
 
@@ -1478,10 +1478,10 @@ version: 1
 
 詳しくは[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md)を参照してください。
 
-| キー               | 型             | 既定        | 説明                                                                                                                                                       |
-| ---------------- | ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
-| `styleAttribute` | 真偽値           | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                 |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `order` | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `styleAttribute` | 真偽値 | `false` | 静的な `style` 属性内の宣言も並べ替える |
 
 `stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
@@ -1497,19 +1497,19 @@ classOrder: tailwind
 
 クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) です。
 
-| キー                    | 型                | 既定      | 説明                                                                        |
-| --------------------- | ---------------- | ------- | ------------------------------------------------------------------------- |
-| `schemaVersion`       | `1`              | –       | 必須。形式のバージョン                                                               |
-| `name`                | 文字列              | –       | 必須。クラス順の名前                                                                |
-| `description`         | 文字列              | –       | 人間向けの概要                                                                   |
-| `unknown`             | `start` \| `end` | `start` | どのルールにも一致しないクラスの置き場所（元の順を保つ）                                              |
-| `removeDuplicates`    | 真偽値              | `false` | 重複したクラスを、最初のものを残して削除する                                                    |
-| `important`           | 文字列              | –       | 照合の前にユーティリティの先頭か末尾から取り除く印（`!`）                                            |
-| `arbitraryProperties` | 真偽値              | `false` | `[property:value]` 形式のクラスを、`property` を設定するクラスとして扱う                       |
-| `variants`            | オブジェクト           | –       | `separator`（例: `:`）と `order`（バリアントのパターンを順位の低い順に）。リストの項目は同じ順位になる           |
-| `propertyOrder`       | 文字列の配列           | –       | 必須。CSS プロパティの出力順                                                          |
-| `values`              | パターンのリストのマップ     | –       | パターン内の `{name}` 用の値セット。`number` は組み込み                                     |
-| `rules`               | 配列               | –       | 必須。`match`（パターン）、`properties`（`propertyOrder` のもの）、任意の `count`（異なる場合の宣言数） |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 必須。形式のバージョン |
+| `name` | 文字列 | – | 必須。クラス順の名前 |
+| `description` | 文字列 | – | 人間向けの概要 |
+| `unknown` | `start` \| `end` | `start` | どのルールにも一致しないクラスの置き場所（元の順を保つ） |
+| `removeDuplicates` | 真偽値 | `false` | 重複したクラスを、最初のものを残して削除する |
+| `important` | 文字列 | – | 照合の前にユーティリティの先頭か末尾から取り除く印（`!`） |
+| `arbitraryProperties` | 真偽値 | `false` | `[property:value]` 形式のクラスを、`property` を設定するクラスとして扱う |
+| `variants` | オブジェクト | – | `separator`（例: `:`）と `order`（バリアントのパターンを順位の低い順に）。リストの項目は同じ順位になる |
+| `propertyOrder` | 文字列の配列 | – | 必須。CSS プロパティの出力順 |
+| `values` | パターンのリストのマップ | – | パターン内の `{name}` 用の値セット。`number` は組み込み |
+| `rules` | 配列 | – | 必須。`match`（パターン）、`properties`（`propertyOrder` のもの）、任意の `count`（異なる場合の宣言数） |
 
 どのパターンにも一致しないバリアントを持つクラスは未知のクラスです。ルールに書けるのは `propertyOrder` にあるプロパティだけで、それ以外はエラーになります。
 

@@ -56,13 +56,13 @@ annealer is not a rival to `vue/attributes-order`. It inherits its design and ex
 
 Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorders Vue/HTML attributes by meaning:
 
-| Tool                                | Status                                                                                                                                                                                                   |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tool | Status |
+| - | - |
 | Biome (`useSortedAttributes`, HTML) | Fixed, undocumented category split; doesn't place non-directive attributes such as `id` the way the Vue Style Guide does; shares infrastructure with a known regression (duplicated/dropped attributes). |
-| rslint                              | No plans to support Vue (maintainer decision).                                                                                                                                                           |
-| oxlint                              | Vue rules are about correctness only; no attribute-order rule.                                                                                                                                           |
-| oxfmt                               | Can't reach template markup by design.                                                                                                                                                                   |
-| markup_fmt                          | Formats Vue/Svelte/Astro templates, but has no option to reorder attributes.                                                                                                                             |
+| rslint | No plans to support Vue (maintainer decision). |
+| oxlint | Vue rules are about correctness only; no attribute-order rule. |
+| oxfmt | Can't reach template markup by design. |
+| markup_fmt | Formats Vue/Svelte/Astro templates, but has no option to reorder attributes. |
 
 **What annealer adds is the semantic grouping of attributes, and of stylesheet declarations by property, keeping the source order wherever reordering could change the meaning.**
 

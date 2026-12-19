@@ -58,13 +58,13 @@ annealer({
 });
 ```
 
-| Option          | Default              | Description                                                                                                             |
-| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `fix`           | `false`              | Write the reordered source back to the file. When `false`, files that would change are only reported as warnings.       |
-| `include`       | Supported extensions | Files to process (string globs or regular expressions).                                                                 |
-| `exclude`       | `/node_modules/`     | Files to skip.                                                                                                          |
-| `formatOptions` | `{}`                 | Options for every file: `profile`, `classOrder` and `stylesheetOrder`, as in [`format()`](/annealer/api/javascript.md). |
-| `overrides`     | `[]`                 | Format options for some files only. See [Overrides](#overrides).                                                        |
+| Option | Default | Description |
+| - | - | - |
+| `fix` | `false` | Write the reordered source back to the file. When `false`, files that would change are only reported as warnings. |
+| `include` | Supported extensions | Files to process (string globs or regular expressions). |
+| `exclude` | `/node_modules/` | Files to skip. |
+| `formatOptions` | `{}` | Options for every file: `profile`, `classOrder` and `stylesheetOrder`, as in [`format()`](/annealer/api/javascript.md). |
+| `overrides` | `[]` | Format options for some files only. See [Overrides](#overrides). |
 
 `formatOptions` takes the [`format()` options](/annealer/api/javascript.md) except `language`, which comes from each file's extension. Vue and HTML files contain `<style>` blocks and `style` attributes, so `stylesheetOrder` applies to them too, not only to standalone stylesheets.
 

@@ -50,15 +50,15 @@ groups:
   # background, font, text, other (fallback), effects, motion
 ```
 
-| Key                | Type                                                  | Default                          | Description                                                                                                                               |
-| ------------------ | ----------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion`    | `1`                                                   | –                                | Format version. Required.                                                                                                                 |
-| `name`             | string                                                | –                                | Name. Required.                                                                                                                           |
-| `description`      | string                                                | –                                | Human-readable description.                                                                                                               |
-| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | Where vendor-prefixed declarations go. See [below](#vendor-prefixes-vendorprefix-start).                                                  |
-| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | What ends a run of declarations ordered as a unit. By default a blank line does; `non-declaration` orders across blank lines, which stay. |
-| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | – (off)                          | Sort within each group, in one of malva's orders. Off by default: declarations keep their source order within a group.                    |
-| `groups`           | group\[]                                              | –                                | Property groups in output order: `name`, `match`, `fallback`. Exactly one fallback group. Required.                                       |
+| Key | Type | Default | Description |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | Format version. Required. |
+| `name` | string | – | Name. Required. |
+| `description` | string | – | Human-readable description. |
+| `vendorPrefix` | `alongside` \| `start` | `alongside` | Where vendor-prefixed declarations go. See [below](#vendor-prefixes-vendorprefix-start). |
+| `runBoundary` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | What ends a run of declarations ordered as a unit. By default a blank line does; `non-declaration` orders across blank lines, which stay. |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical` | – (off) | Sort within each group, in one of malva's orders. Off by default: declarations keep their source order within a group. |
+| `groups` | group\[] | – | Property groups in output order: `name`, `match`, `fallback`. Exactly one fallback group. Required. |
 
 Patterns are matched against the **lowercased property name without its vendor prefix**: an exact name or a `prefix*`. An exact name beats any prefix, and a longer prefix beats a shorter one. Unmatched properties go to the fallback group.
 

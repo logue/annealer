@@ -50,15 +50,15 @@ groups:
   # background, font, text, other (fallback), effects, motion
 ```
 
-| 键                  | 类型                                                    | 默认值                              | 说明                                                        |
-| ------------------ | ----------------------------------------------------- | -------------------------------- | --------------------------------------------------------- |
-| `schemaVersion`    | `1`                                                   | –                                | 格式版本。必填。                                                  |
-| `name`             | string                                                | –                                | 名称。必填。                                                    |
-| `description`      | string                                                | –                                | 说明。                                                       |
-| `vendorPrefix`     | `alongside` \| `start`                                | `alongside`                      | 厂商前缀声明的位置。见[下文](#vendor-prefixes-vendorprefix-start)。     |
-| `runBoundary`      | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 什么会结束一段一起排列的声明。默认空行也会；`non-declaration` 跨空行排列，空行保持原位。     |
-| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical`            | –（关闭）                            | 按 malva 的顺序对组内排序。默认关闭：组内声明保持源代码顺序。                        |
-| `groups`           | 分组数组                                                  | –                                | 按输出顺序排列的属性分组（`name`、`match`、`fallback`）。恰好一个 fallback。必填。 |
+| 键 | 类型 | 默认值 | 说明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 格式版本。必填。 |
+| `name` | string | – | 名称。必填。 |
+| `description` | string | – | 说明。 |
+| `vendorPrefix` | `alongside` \| `start` | `alongside` | 厂商前缀声明的位置。见[下文](#vendor-prefixes-vendorprefix-start)。 |
+| `runBoundary` | `non-declaration` \| `non-declaration-and-empty-line` | `non-declaration-and-empty-line` | 什么会结束一段一起排列的声明。默认空行也会；`non-declaration` 跨空行排列，空行保持原位。 |
+| `declarationOrder` | `smacss` \| `concentric` \| `alphabetical` | –（关闭） | 按 malva 的顺序对组内排序。默认关闭：组内声明保持源代码顺序。 |
+| `groups` | 分组数组 | – | 按输出顺序排列的属性分组（`name`、`match`、`fallback`）。恰好一个 fallback。必填。 |
 
 模式与 **转为小写并去掉厂商前缀的属性名** 匹配：精确名称或 `prefix*`。精确名称优先于任何前缀，较长的前缀优先于较短的前缀。未匹配的属性归入 fallback 分组。
 

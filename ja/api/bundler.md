@@ -64,13 +64,13 @@ annealer({
 });
 ```
 
-| オプション           | 既定値              | 説明                                                                                                            |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `fix`           | `false`          | 並べ替えた内容をファイルに書き戻します。`false` のときは、変更が必要なファイルを警告で知らせるだけです。                                                      |
-| `include`       | 対応する拡張子          | 処理するファイル（文字列のグロブまたは正規表現）。                                                                                     |
-| `exclude`       | `/node_modules/` | 処理しないファイル。                                                                                                    |
-| `formatOptions` | `{}`             | 全ファイルに適用するオプション。[`format()`](/annealer/ja/api/javascript.md) と同じ `profile`、`classOrder`、`stylesheetOrder` です。 |
-| `overrides`     | `[]`             | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。                                                           |
+| オプション | 既定値 | 説明 |
+| - | - | - |
+| `fix` | `false` | 並べ替えた内容をファイルに書き戻します。`false` のときは、変更が必要なファイルを警告で知らせるだけです。 |
+| `include` | 対応する拡張子 | 処理するファイル（文字列のグロブまたは正規表現）。 |
+| `exclude` | `/node_modules/` | 処理しないファイル。 |
+| `formatOptions` | `{}` | 全ファイルに適用するオプション。[`format()`](/annealer/ja/api/javascript.md) と同じ `profile`、`classOrder`、`stylesheetOrder` です。 |
+| `overrides` | `[]` | 一部のファイルだけに適用するオプション。[オーバーライド](#overrides)を参照してください。 |
 
 `formatOptions` には [`format()` のオプション](/annealer/ja/api/javascript.md)のうち `language` 以外を指定します。`language` はファイルごとに拡張子から決まります。Vue と HTML のファイルには `<style>` ブロックや `style` 属性があるので、`stylesheetOrder` は単体のスタイルシートだけでなくこれらにも適用されます。
 

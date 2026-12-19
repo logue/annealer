@@ -106,10 +106,10 @@ Output with the `html` profile:
 
 Two profiles are built in:
 
-| Profile | Used for                                   | Summary                                                    |
-| ------- | ------------------------------------------ | ---------------------------------------------------------- |
-| `html`  | `.html`, `.css`, `.scss`, `.sass`, `.less` | Semantic order for plain HTML.                             |
-| `vue`   | `.vue`                                     | `vue/attributes-order` tiers plus annealer's sub-ordering. |
+| Profile | Used for | Summary |
+| - | - | - |
+| `html` | `.html`, `.css`, `.scss`, `.sass`, `.less` | Semantic order for plain HTML. |
+| `vue` | `.vue` | `vue/attributes-order` tiers plus annealer's sub-ordering. |
 
 To customize, start from a built-in profile (`builtinProfile('vue')` in JavaScript, or `crates/annealer/profiles/*.yaml`) and pass your YAML with `--profile` or the `profile` option. See [Profile reference](/annealer/api/profile.md).
 

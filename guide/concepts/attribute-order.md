@@ -14,11 +14,11 @@ Raw-text elements, comments, `{{ }}` interpolations, SFC `<script>` blocks, cust
 
 Each attribute is classified by its **normalized key**:
 
-| Written as                  | Key                |
-| --------------------------- | ------------------ |
-| `foo`, `:foo`, `v-bind:foo` | `foo`              |
-| `@click`, `v-on:click`      | `v-on:click`       |
-| `#item`, `v-slot:item`      | `v-slot:item`      |
+| Written as | Key |
+| - | - |
+| `foo`, `:foo`, `v-bind:foo` | `foo` |
+| `@click`, `v-on:click` | `v-on:click` |
+| `#item`, `v-slot:item` | `v-slot:item` |
 | `@click.stop`, `:foo.camel` | modifiers stripped |
 
 A profile is a list of **groups** in output order. Each group has `match` patterns: an exact name, or a prefix ending in `*`. An attribute goes to the group whose pattern fits it **most specifically**: an exact name beats any prefix, and a longer prefix beats a shorter one. Attributes that match nothing go to the single **fallback** group.
@@ -31,22 +31,22 @@ Inside a group, the order is set by `sort`:
 
 ## HTML profile
 
-| #  | Group            | Attributes                                                                                                                                                    | Sort         |
-| -- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1  | global           | `id`                                                                                                                                                          |              |
-| 2  | class            | `class`                                                                                                                                                       |              |
-| 3  | supplementary    | `alt`, `title`, `placeholder`                                                                                                                                 | listed       |
-| 4  | semantic         | `type`, `href`, `src`, `srcset`                                                                                                                               | listed       |
-| 5  | key-value        | `name`, `value`, `content`                                                                                                                                    | listed       |
-| 6  | dimensions       | `width`, `height`                                                                                                                                             | listed       |
-| 7  | other (fallback) | state attributes such as `disabled`, `checked`, `readonly`                                                                                                    | source       |
-| 8  | aria-role        | `role`                                                                                                                                                        |              |
-| 9  | aria-name        | `aria-label`, `aria-labelledby`                                                                                                                               | listed       |
-| 10 | aria-description | `aria-describedby`, `aria-description`, `aria-details`                                                                                                        | listed       |
-| 11 | aria-property    | other `aria-*`                                                                                                                                                | source       |
-| 12 | aria-state       | `aria-busy`, `aria-checked`, `aria-current`, `aria-disabled`, `aria-expanded`, `aria-grabbed`, `aria-hidden`, `aria-invalid`, `aria-pressed`, `aria-selected` | source       |
-| 13 | data             | `data-*`                                                                                                                                                      | alphabetical |
-| 14 | events           | `on*`                                                                                                                                                         | source       |
+| # | Group | Attributes | Sort |
+| - | - | - | - |
+| 1 | global | `id` | |
+| 2 | class | `class` | |
+| 3 | supplementary | `alt`, `title`, `placeholder` | listed |
+| 4 | semantic | `type`, `href`, `src`, `srcset` | listed |
+| 5 | key-value | `name`, `value`, `content` | listed |
+| 6 | dimensions | `width`, `height` | listed |
+| 7 | other (fallback) | state attributes such as `disabled`, `checked`, `readonly` | source |
+| 8 | aria-role | `role` | |
+| 9 | aria-name | `aria-label`, `aria-labelledby` | listed |
+| 10 | aria-description | `aria-describedby`, `aria-description`, `aria-details` | listed |
+| 11 | aria-property | other `aria-*` | source |
+| 12 | aria-state | `aria-busy`, `aria-checked`, `aria-current`, `aria-disabled`, `aria-expanded`, `aria-grabbed`, `aria-hidden`, `aria-invalid`, `aria-pressed`, `aria-selected` | source |
+| 13 | data | `data-*` | alphabetical |
+| 14 | events | `on*` | source |
 
 Why this order:
 
@@ -59,19 +59,19 @@ Why this order:
 
 The Vue profile follows the default order of eslint-plugin-vue's `vue/attributes-order`, so its output always satisfies that rule:
 
-| #  | Tier             | Attributes                                                   |
-| -- | ---------------- | ------------------------------------------------------------ |
-| 1  | Definition       | `is`, `v-is`                                                 |
-| 2  | List rendering   | `v-for`                                                      |
-| 3  | Conditionals     | `v-if`, `v-else-if`, `v-else`, `v-show`, `v-cloak`           |
-| 4  | Render modifiers | `v-pre`, `v-once`                                            |
-| 5  | Global           | `id`                                                         |
-| 6  | Unique / slot    | `ref`, `key`, `slot`, `v-slot*`                              |
-| 7  | Two-way binding  | `v-model*`                                                   |
-| 8a | Other directives | other `v-*`                                                  |
+| # | Tier | Attributes |
+| - | - | - |
+| 1 | Definition | `is`, `v-is` |
+| 2 | List rendering | `v-for` |
+| 3 | Conditionals | `v-if`, `v-else-if`, `v-else`, `v-show`, `v-cloak` |
+| 4 | Render modifiers | `v-pre`, `v-once` |
+| 5 | Global | `id` |
+| 6 | Unique / slot | `ref`, `key`, `slot`, `v-slot*` |
+| 7 | Two-way binding | `v-model*` |
+| 8a | Other directives | other `v-*` |
 | 8b | Other attributes | the HTML profile's groups from `class` to `data` (see above) |
-| 9  | Events           | `v-on*` (`@…`)                                               |
-| 10 | Content          | `v-html`, `v-text`                                           |
+| 9 | Events | `v-on*` (`@…`) |
+| 10 | Content | `v-html`, `v-text` |
 
 Tier 8 is split into other directives first, then other attributes. This matches `OTHER_DIRECTIVES` → `OTHER_ATTR` in `vue/attributes-order`. The HTML sub-ordering applies inside the other-attributes tier.
 

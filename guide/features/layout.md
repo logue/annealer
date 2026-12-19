@@ -34,11 +34,11 @@ This is needed because reordering could otherwise put two attributes on one line
 
 Equivalent to `vue/html-self-closing`. Set per element kind, each to `always`, `never` or `preserve`:
 
-| Kind        | Example      | Built-in `html` | Built-in `vue` |
-| ----------- | ------------ | --------------- | -------------- |
-| `void`      | `<br />`     | `always`        | `always`       |
-| `normal`    | `<div />`    | –               | `always`       |
-| `component` | `<MyComp />` | –               | `always`       |
+| Kind | Example | Built-in `html` | Built-in `vue` |
+| - | - | - | - |
+| `void` | `<br />` | `always` | `always` |
+| `normal` | `<div />` | – | `always` |
+| `component` | `<MyComp />` | – | `always` |
 
 - `normal` and `component` apply in Vue templates only. In plain HTML, `<div />` is an unclosed start tag.
 - Whitespace-only content counts as empty, except in `pre` and `textarea`.

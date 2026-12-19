@@ -14,12 +14,12 @@ Formats each file and prints the result. Reads stdin when no argument is given. 
 
 Each argument is a file, a directory or a glob pattern, as with Prettier and oxfmt:
 
-| Argument           | Meaning                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `index.html`       | That file, as given.                                                                     |
-| `src`, `.`         | Every supported file in the directory, recursively.                                      |
-| `"src/**/*.vue"`   | Supported files matching the glob. `*` stays within a directory; `**` spans directories. |
-| `"!src/legacy/**"` | Excludes matching files from the other arguments.                                        |
+| Argument | Meaning |
+| - | - |
+| `index.html` | That file, as given. |
+| `src`, `.` | Every supported file in the directory, recursively. |
+| `"src/**/*.vue"` | Supported files matching the glob. `*` stays within a directory; `**` spans directories. |
+| `"!src/legacy/**"` | Excludes matching files from the other arguments. |
 
 `anyl` expands globs itself, so they work in any shell and in package.json scripts. Quote them, so the shell doesn't expand them first.
 
@@ -29,37 +29,37 @@ An argument that matches no file is an error (exit `2`), unless `--no-error-on-u
 
 ## Options
 
-| Option                            | Description                                                                                                                                                                                                                |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-w`, `--write`                   | Overwrite files in place. Can't be combined with `--check`.                                                                                                                                                                |
-| `-c`, `--check`                   | Print the paths of files that would change, and exit with status 1 if any would.                                                                                                                                           |
-| `-p`, `--profile <PROFILE>`       | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language. The packages the profile names in `plugin` are looked up from the file's directory. |
-| `--class-order <CLASS_ORDER>`     | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`.                                        |
-| `--stylesheet-order <ORDER>`      | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`.       |
-| `-l`, `--language <LANGUAGE>`     | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`.                                                                                                                                           |
-| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file.                                                                                                                                                                               |
-| `-h`, `--help`                    | Show help.                                                                                                                                                                                                                 |
-| `-V`, `--version`                 | Show the version.                                                                                                                                                                                                          |
+| Option | Description |
+| - | - |
+| `-w`, `--write` | Overwrite files in place. Can't be combined with `--check`. |
+| `-c`, `--check` | Print the paths of files that would change, and exit with status 1 if any would. |
+| `-p`, `--profile <PROFILE>` | A built-in profile name (`html`, `vue`) or the path to a profile YAML file. Defaults to the built-in profile for each file's language. The packages the profile names in `plugin` are looked up from the file's directory. |
+| `--class-order <CLASS_ORDER>` | Order the classes of static `class` attributes: a built-in class order name (`tailwind`, `bootstrap`) or the path to a class order YAML file. Overrides the profile's `classOrder`. |
+| `--stylesheet-order <ORDER>` | Order of stylesheet declarations (standalone stylesheets, `<style>`, `style`): a built-in stylesheet order name (`default`) or the path to a stylesheet order YAML file. Overrides the profile's `stylesheet.order`. |
+| `-l`, `--language <LANGUAGE>` | Language of stdin input: `html` (default), `vue`, `css`, `scss`, `sass`, `less`. |
+| `--no-error-on-unmatched-pattern` | Don't fail when an argument matches no file. |
+| `-h`, `--help` | Show help. |
+| `-V`, `--version` | Show the version. |
 
 ## Languages
 
 The language of a file is taken from its extension:
 
-| Extension                         | Language   | Default profile                   |
-| --------------------------------- | ---------- | --------------------------------- |
-| `.html`, `.htm`                   | `html`     | `html`                            |
-| `.vue`                            | `vue`      | `vue`                             |
+| Extension | Language | Default profile |
+| - | - | - |
+| `.html`, `.htm` | `html` | `html` |
+| `.vue` | `vue` | `vue` |
 | `.css`, `.scss`, `.sass`, `.less` | stylesheet | `html` (its `stylesheet` section) |
 
 Other extensions are reported as unsupported.
 
 ## Exit codes
 
-| Code | Meaning                                                                                                                                               |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | Success. With `--check`: no file would change.                                                                                                        |
-| `1`  | With `--check`: at least one file would change.                                                                                                       |
-| `2`  | Error: unreadable file, unsupported file type, invalid profile, invalid input, an unknown `annealer-*` directive or an argument that matches no file. |
+| Code | Meaning |
+| - | - |
+| `0` | Success. With `--check`: no file would change. |
+| `1` | With `--check`: at least one file would change. |
+| `2` | Error: unreadable file, unsupported file type, invalid profile, invalid input, an unknown `annealer-*` directive or an argument that matches no file. |
 
 When several files are given, annealer formats all of them, reports each error, and exits with `2` if any failed.
 

@@ -106,10 +106,10 @@ export default defineConfig({
 
 内置两个配置文件：
 
-| 配置文件   | 用于                                     | 概要                                          |
-| ------ | -------------------------------------- | ------------------------------------------- |
-| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 面向纯 HTML 的语义顺序。                             |
-| `vue`  | `.vue`                                 | `vue/attributes-order` 的层级加上 annealer 的子排序。 |
+| 配置文件 | 用于 | 概要 |
+| - | - | - |
+| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 面向纯 HTML 的语义顺序。 |
+| `vue` | `.vue` | `vue/attributes-order` 的层级加上 annealer 的子排序。 |
 
 如需自定义，可以从内置配置文件开始（JavaScript 中使用 `builtinProfile('vue')`，或参考 `crates/annealer/profiles/*.yaml`），然后通过 `--profile` 或 `profile` 选项传入 YAML。参见[配置文件参考](/annealer/zh/api/profile.md)。
 

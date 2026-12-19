@@ -42,19 +42,19 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 
 ## トップレベル
 
-| キー              | 型             | 必須 | 説明                                                                |
-| --------------- | ------------- | -- | ----------------------------------------------------------------- |
-| `schemaVersion` | `1`           | ○  | プロファイル形式のバージョン                                                    |
-| `name`          | 文字列           | ○  | プロファイル名                                                           |
-| `description`   | 文字列           |    | 人間向けの概要                                                           |
-| `version`       | 整数 \| 文字列     |    | このプロファイルのルールのバージョン。`plugin` の固定に使います。[バージョンの固定](#version-pins)を参照 |
-| `extends`       | 文字列 \| 文字列\[] |    | 土台にするプロファイル。[`extends`](#extends) を参照                             |
-| `plugin`        | 文字列 \| 文字列\[] |    | 土台にするプロファイルを提供するパッケージ。[`plugin`](#plugin) を参照                     |
-| `normalize`     | オブジェクト        |    | 属性名の書き換え                                                          |
-| `layout`        | オブジェクト        |    | 開始タグのレイアウト規則                                                      |
-| `groups`        | 配列            | ○¹ | 出力順に並べた属性グループ                                                     |
-| `stylesheet`    | オブジェクト        |    | スタイルシートの整形。省略するとスタイルシートには手を加えません。                                 |
-| `classOrder`    | 文字列 \| オブジェクト |    | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。                            |
+| キー | 型 | 必須 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | ○ | プロファイル形式のバージョン |
+| `name` | 文字列 | ○ | プロファイル名 |
+| `description` | 文字列 | | 人間向けの概要 |
+| `version` | 整数 \| 文字列 | | このプロファイルのルールのバージョン。`plugin` の固定に使います。[バージョンの固定](#version-pins)を参照 |
+| `extends` | 文字列 \| 文字列\[] | | 土台にするプロファイル。[`extends`](#extends) を参照 |
+| `plugin` | 文字列 \| 文字列\[] | | 土台にするプロファイルを提供するパッケージ。[`plugin`](#plugin) を参照 |
+| `normalize` | オブジェクト | | 属性名の書き換え |
+| `layout` | オブジェクト | | 開始タグのレイアウト規則 |
+| `groups` | 配列 | ○¹ | 出力順に並べた属性グループ |
+| `stylesheet` | オブジェクト | | スタイルシートの整形。省略するとスタイルシートには手を加えません。 |
+| `classOrder` | 文字列 \| オブジェクト | | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。 |
 
 ¹ `extends` か `plugin` があるときは省略できます。マージ後のプロファイルには必要です。
 
@@ -140,39 +140,39 @@ version: 1
 
 分類の前に適用する書き換えです。
 
-| キー                        | 型   | 既定      | 説明                                                                |
-| ------------------------- | --- | ------- | ----------------------------------------------------------------- |
-| `directiveShorthand`      | 真偽値 | `false` | `v-bind:foo` → `:foo`、`v-on:click` → `@click`                     |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `directiveShorthand` | 真偽値 | `false` | `v-bind:foo` → `:foo`、`v-on:click` → `@click` |
 | `hyphenateComponentProps` | 真偽値 | `false` | コンポーネントタグ上の camelCase の属性名 → kebab-case。SVG/MathML のネイティブ要素は除きます。 |
 
 ## `layout`
 
 詳しくは[レイアウト](/annealer/ja/guide/features/layout.md)を参照してください。
 
-| キー                               | 型                                 | 既定                       | 説明                                           |
-| -------------------------------- | --------------------------------- | ------------------------ | -------------------------------------------- |
-| `closingBracketNewline`          | 真偽値                               | `false`                  | 複数行の開始タグの閉じ括弧を独立した行に置く                       |
-| `oneAttributePerLine`            | 真偽値                               | `false`                  | 複数行の開始タグで 1 行に 1 属性                          |
-| `selfClosing.void`               | `always` \| `never` \| `preserve` | `preserve`               | 空要素: `<br />` または `<br>`                     |
-| `selfClosing.normal`             | `always` \| `never` \| `preserve` | `preserve`               | 空の非空要素（`<div />`）。Vue テンプレートのみ               |
-| `selfClosing.component`          | `always` \| `never` \| `preserve` | `preserve`               | 空のコンポーネント（`<MyComp />`）。Vue テンプレートのみ         |
-| `contentNewline`                 | オブジェクト                            | 無効                       | 複数行の要素のコンテンツを独立した行に置く。`{}` で既定値のまま有効         |
-| `contentNewline.ignore`          | 文字列の配列                            | `pre`、`textarea`、インライン要素 | 中身も含めて手を加えない要素。要素名は大文字小文字を区別せず、コンポーネント名は完全一致 |
-| `contentNewline.allowEmptyLines` | 真偽値                               | `false`                  | コンテンツの前後の空行を残す                               |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `closingBracketNewline` | 真偽値 | `false` | 複数行の開始タグの閉じ括弧を独立した行に置く |
+| `oneAttributePerLine` | 真偽値 | `false` | 複数行の開始タグで 1 行に 1 属性 |
+| `selfClosing.void` | `always` \| `never` \| `preserve` | `preserve` | 空要素: `<br />` または `<br>` |
+| `selfClosing.normal` | `always` \| `never` \| `preserve` | `preserve` | 空の非空要素（`<div />`）。Vue テンプレートのみ |
+| `selfClosing.component` | `always` \| `never` \| `preserve` | `preserve` | 空のコンポーネント（`<MyComp />`）。Vue テンプレートのみ |
+| `contentNewline` | オブジェクト | 無効 | 複数行の要素のコンテンツを独立した行に置く。`{}` で既定値のまま有効 |
+| `contentNewline.ignore` | 文字列の配列 | `pre`、`textarea`、インライン要素 | 中身も含めて手を加えない要素。要素名は大文字小文字を区別せず、コンポーネント名は完全一致 |
+| `contentNewline.allowEmptyLines` | 真偽値 | `false` | コンテンツの前後の空行を残す |
 
 ## `groups`
 
 グループは出力順に並べます。フォールバックのグループはちょうど 1 つで、グループ名は一意でなければなりません。
 
-| キー           | 型                                      | 既定       | 説明                                                            |
-| ------------ | -------------------------------------- | -------- | ------------------------------------------------------------- |
-| `name`       | 文字列                                    | –        | 一意なグループ名。必須                                                   |
-| `match`      | 文字列の配列                                 | –        | パターン: 完全一致の名前、または `*` で終わるプレフィックス。`fallback: true` 以外では必須     |
-| `sort`       | `source` \| `alphabetical` \| `listed` | `source` | グループ内の順序: 書かれた順、キー順、`match` の順                                |
-| `fallback`   | 真偽値                                    | `false`  | どのパターンにも一致しない属性を受け取る                                          |
-| `spreadSafe` | 真偽値                                    | `false`  | このグループの属性は `v-bind="object"` のスプレッドをまたいで移動できる。コンパイル時ディレクティブ専用 |
-| `before`     | 文字列                                    | –        | このグループの直前に置く。[`extends`](#extends) を参照                        |
-| `after`      | 文字列                                    | –        | このグループの直後に置く。[`extends`](#extends) を参照                        |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `name` | 文字列 | – | 一意なグループ名。必須 |
+| `match` | 文字列の配列 | – | パターン: 完全一致の名前、または `*` で終わるプレフィックス。`fallback: true` 以外では必須 |
+| `sort` | `source` \| `alphabetical` \| `listed` | `source` | グループ内の順序: 書かれた順、キー順、`match` の順 |
+| `fallback` | 真偽値 | `false` | どのパターンにも一致しない属性を受け取る |
+| `spreadSafe` | 真偽値 | `false` | このグループの属性は `v-bind="object"` のスプレッドをまたいで移動できる。コンパイル時ディレクティブ専用 |
+| `before` | 文字列 | – | このグループの直前に置く。[`extends`](#extends) を参照 |
+| `after` | 文字列 | – | このグループの直後に置く。[`extends`](#extends) を参照 |
 
 パターンは**正規化して小文字にしたキー**と照合します。`foo`/`:foo`/`v-bind:foo` は `foo`、`@click` は `v-on:click`、`#name` は `v-slot:name` になり、修飾子は除去されます。完全一致はどのプレフィックスよりも優先され、長いプレフィックスは短いものより優先されます。[属性順](/annealer/ja/guide/concepts/attribute-order.md)を参照してください。
 
@@ -180,10 +180,10 @@ version: 1
 
 詳しくは[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md)を参照してください。
 
-| キー               | 型             | 既定        | 説明                                                                                                                                                       |
-| ---------------- | ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
-| `styleAttribute` | 真偽値           | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                 |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `order` | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `styleAttribute` | 真偽値 | `false` | 静的な `style` 属性内の宣言も並べ替える |
 
 `stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
 
@@ -199,18 +199,18 @@ classOrder: tailwind
 
 クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) です。
 
-| キー                    | 型                | 既定      | 説明                                                                        |
-| --------------------- | ---------------- | ------- | ------------------------------------------------------------------------- |
-| `schemaVersion`       | `1`              | –       | 必須。形式のバージョン                                                               |
-| `name`                | 文字列              | –       | 必須。クラス順の名前                                                                |
-| `description`         | 文字列              | –       | 人間向けの概要                                                                   |
-| `unknown`             | `start` \| `end` | `start` | どのルールにも一致しないクラスの置き場所（元の順を保つ）                                              |
-| `removeDuplicates`    | 真偽値              | `false` | 重複したクラスを、最初のものを残して削除する                                                    |
-| `important`           | 文字列              | –       | 照合の前にユーティリティの先頭か末尾から取り除く印（`!`）                                            |
-| `arbitraryProperties` | 真偽値              | `false` | `[property:value]` 形式のクラスを、`property` を設定するクラスとして扱う                       |
-| `variants`            | オブジェクト           | –       | `separator`（例: `:`）と `order`（バリアントのパターンを順位の低い順に）。リストの項目は同じ順位になる           |
-| `propertyOrder`       | 文字列の配列           | –       | 必須。CSS プロパティの出力順                                                          |
-| `values`              | パターンのリストのマップ     | –       | パターン内の `{name}` 用の値セット。`number` は組み込み                                     |
-| `rules`               | 配列               | –       | 必須。`match`（パターン）、`properties`（`propertyOrder` のもの）、任意の `count`（異なる場合の宣言数） |
+| キー | 型 | 既定 | 説明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 必須。形式のバージョン |
+| `name` | 文字列 | – | 必須。クラス順の名前 |
+| `description` | 文字列 | – | 人間向けの概要 |
+| `unknown` | `start` \| `end` | `start` | どのルールにも一致しないクラスの置き場所（元の順を保つ） |
+| `removeDuplicates` | 真偽値 | `false` | 重複したクラスを、最初のものを残して削除する |
+| `important` | 文字列 | – | 照合の前にユーティリティの先頭か末尾から取り除く印（`!`） |
+| `arbitraryProperties` | 真偽値 | `false` | `[property:value]` 形式のクラスを、`property` を設定するクラスとして扱う |
+| `variants` | オブジェクト | – | `separator`（例: `:`）と `order`（バリアントのパターンを順位の低い順に）。リストの項目は同じ順位になる |
+| `propertyOrder` | 文字列の配列 | – | 必須。CSS プロパティの出力順 |
+| `values` | パターンのリストのマップ | – | パターン内の `{name}` 用の値セット。`number` は組み込み |
+| `rules` | 配列 | – | 必須。`match`（パターン）、`properties`（`propertyOrder` のもの）、任意の `count`（異なる場合の宣言数） |
 
 どのパターンにも一致しないバリアントを持つクラスは未知のクラスです。ルールに書けるのは `propertyOrder` にあるプロパティだけで、それ以外はエラーになります。

@@ -34,11 +34,11 @@
 
 `vue/html-self-closing` 相当です。要素の種類ごとに `always`、`never`、`preserve` のいずれかを指定します。
 
-| 種類          | 例            | 組み込み `html` | 組み込み `vue` |
-| ----------- | ------------ | ----------- | ---------- |
-| `void`      | `<br />`     | `always`    | `always`   |
-| `normal`    | `<div />`    | –           | `always`   |
-| `component` | `<MyComp />` | –           | `always`   |
+| 種類 | 例 | 組み込み `html` | 組み込み `vue` |
+| - | - | - | - |
+| `void` | `<br />` | `always` | `always` |
+| `normal` | `<div />` | – | `always` |
+| `component` | `<MyComp />` | – | `always` |
 
 - `normal` と `component` は Vue テンプレートでのみ適用します。素の HTML では `<div />` は閉じられていない開始タグになるためです。
 - 空白だけのコンテンツは空とみなします。ただし `pre` と `textarea` は除きます。

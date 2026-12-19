@@ -106,10 +106,10 @@ export default defineConfig({
 
 組み込みプロファイルは 2 つです。
 
-| プロファイル | 用途                                     | 概要                                              |
-| ------ | -------------------------------------- | ----------------------------------------------- |
-| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 素の HTML 向けの意味に基づく順序                             |
-| `vue`  | `.vue`                                 | `vue/attributes-order` の階層に annealer の細分化を加えたもの |
+| プロファイル | 用途 | 概要 |
+| - | - | - |
+| `html` | `.html`、`.css`、`.scss`、`.sass`、`.less` | 素の HTML 向けの意味に基づく順序 |
+| `vue` | `.vue` | `vue/attributes-order` の階層に annealer の細分化を加えたもの |
 
 カスタマイズするときは、組み込みプロファイル（JavaScript では `builtinProfile('vue')`、または `crates/annealer/profiles/*.yaml`）をもとに YAML を書き、`--profile` または `profile` オプションで渡します。[プロファイルリファレンス](/annealer/ja/api/profile.md)を参照してください。
 

@@ -14,12 +14,12 @@ annealer 不构建 DOM 或 XML 树。它找出每个起始标签（`<tagname` �
 
 每个属性都按其**规范化键**进行分类：
 
-| 书写形式                        | 键             |
-| --------------------------- | ------------- |
-| `foo`, `:foo`, `v-bind:foo` | `foo`         |
-| `@click`, `v-on:click`      | `v-on:click`  |
-| `#item`, `v-slot:item`      | `v-slot:item` |
-| `@click.stop`, `:foo.camel` | 去除修饰符         |
+| 书写形式 | 键 |
+| - | - |
+| `foo`, `:foo`, `v-bind:foo` | `foo` |
+| `@click`, `v-on:click` | `v-on:click` |
+| `#item`, `v-slot:item` | `v-slot:item` |
+| `@click.stop`, `:foo.camel` | 去除修饰符 |
 
 配置文件是按输出顺序排列的**分组**列表。每个分组都有 `match` 模式：精确名称，或以 `*` 结尾的前缀。属性会进入模式与其**最具体地**匹配的分组：精确名称优先于任何前缀，较长的前缀优先于较短的前缀。未匹配任何模式的属性进入唯一的 **fallback** 分组。
 
@@ -31,22 +31,22 @@ annealer 不构建 DOM 或 XML 树。它找出每个起始标签（`<tagname` �
 
 ## HTML 配置文件 \{#html-profile}
 
-| #  | 分组               | 属性                                                                                                                                                            | 排序           |
-| -- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1  | global           | `id`                                                                                                                                                          |              |
-| 2  | class            | `class`                                                                                                                                                       |              |
-| 3  | supplementary    | `alt`, `title`, `placeholder`                                                                                                                                 | listed       |
-| 4  | semantic         | `type`, `href`, `src`, `srcset`                                                                                                                               | listed       |
-| 5  | key-value        | `name`, `value`, `content`                                                                                                                                    | listed       |
-| 6  | dimensions       | `width`, `height`                                                                                                                                             | listed       |
-| 7  | other (fallback) | `disabled`、`checked`、`readonly` 等状态属性                                                                                                                         | source       |
-| 8  | aria-role        | `role`                                                                                                                                                        |              |
-| 9  | aria-name        | `aria-label`, `aria-labelledby`                                                                                                                               | listed       |
-| 10 | aria-description | `aria-describedby`, `aria-description`, `aria-details`                                                                                                        | listed       |
-| 11 | aria-property    | 其他 `aria-*`                                                                                                                                                   | source       |
-| 12 | aria-state       | `aria-busy`, `aria-checked`, `aria-current`, `aria-disabled`, `aria-expanded`, `aria-grabbed`, `aria-hidden`, `aria-invalid`, `aria-pressed`, `aria-selected` | source       |
-| 13 | data             | `data-*`                                                                                                                                                      | alphabetical |
-| 14 | events           | `on*`                                                                                                                                                         | source       |
+| # | 分组 | 属性 | 排序 |
+| - | - | - | - |
+| 1 | global | `id` | |
+| 2 | class | `class` | |
+| 3 | supplementary | `alt`, `title`, `placeholder` | listed |
+| 4 | semantic | `type`, `href`, `src`, `srcset` | listed |
+| 5 | key-value | `name`, `value`, `content` | listed |
+| 6 | dimensions | `width`, `height` | listed |
+| 7 | other (fallback) | `disabled`、`checked`、`readonly` 等状态属性 | source |
+| 8 | aria-role | `role` | |
+| 9 | aria-name | `aria-label`, `aria-labelledby` | listed |
+| 10 | aria-description | `aria-describedby`, `aria-description`, `aria-details` | listed |
+| 11 | aria-property | 其他 `aria-*` | source |
+| 12 | aria-state | `aria-busy`, `aria-checked`, `aria-current`, `aria-disabled`, `aria-expanded`, `aria-grabbed`, `aria-hidden`, `aria-invalid`, `aria-pressed`, `aria-selected` | source |
+| 13 | data | `data-*` | alphabetical |
+| 14 | events | `on*` | source |
 
 为什么是这个顺序：
 
@@ -59,19 +59,19 @@ annealer 不构建 DOM 或 XML 树。它找出每个起始标签（`<tagname` �
 
 Vue 配置文件遵循 eslint-plugin-vue 的 `vue/attributes-order` 的默认顺序，因此其输出始终满足该规则：
 
-| #  | 层级      | 属性                                                 |
-| -- | ------- | -------------------------------------------------- |
-| 1  | 定义      | `is`, `v-is`                                       |
-| 2  | 列表渲染    | `v-for`                                            |
-| 3  | 条件      | `v-if`, `v-else-if`, `v-else`, `v-show`, `v-cloak` |
-| 4  | 渲染修饰    | `v-pre`, `v-once`                                  |
-| 5  | 全局      | `id`                                               |
-| 6  | 唯一 / 插槽 | `ref`, `key`, `slot`, `v-slot*`                    |
-| 7  | 双向绑定    | `v-model*`                                         |
-| 8a | 其他指令    | 其他 `v-*`                                           |
-| 8b | 其他属性    | HTML 配置文件中从 `class` 到 `data` 的分组（见上文）              |
-| 9  | 事件      | `v-on*`（`@…`）                                      |
-| 10 | 内容      | `v-html`, `v-text`                                 |
+| # | 层级 | 属性 |
+| - | - | - |
+| 1 | 定义 | `is`, `v-is` |
+| 2 | 列表渲染 | `v-for` |
+| 3 | 条件 | `v-if`, `v-else-if`, `v-else`, `v-show`, `v-cloak` |
+| 4 | 渲染修饰 | `v-pre`, `v-once` |
+| 5 | 全局 | `id` |
+| 6 | 唯一 / 插槽 | `ref`, `key`, `slot`, `v-slot*` |
+| 7 | 双向绑定 | `v-model*` |
+| 8a | 其他指令 | 其他 `v-*` |
+| 8b | 其他属性 | HTML 配置文件中从 `class` 到 `data` 的分组（见上文） |
+| 9 | 事件 | `v-on*`（`@…`） |
+| 10 | 内容 | `v-html`, `v-text` |
 
 第 8 层被拆分为先其他指令、后其他属性。这与 `vue/attributes-order` 中的 `OTHER_DIRECTIVES` → `OTHER_ATTR` 一致。HTML 的子排序在其他属性层级内部应用。
 

@@ -58,13 +58,13 @@ annealer({
 });
 ```
 
-| 选项              | 默认值              | 说明                                                                                                       |
-| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `fix`           | `false`          | 把排序后的内容写回文件。为 `false` 时，只以警告报告需要修改的文件。                                                                   |
-| `include`       | 支持的扩展名           | 要处理的文件（字符串 glob 或正则表达式）。                                                                                 |
-| `exclude`       | `/node_modules/` | 要跳过的文件。                                                                                                  |
-| `formatOptions` | `{}`             | 应用于所有文件的选项：`profile`、`classOrder` 和 `stylesheetOrder`，与 [`format()`](/annealer/zh/api/javascript.md) 相同。 |
-| `overrides`     | `[]`             | 只应用于部分文件的选项。参见[覆盖配置](#overrides)。                                                                        |
+| 选项 | 默认值 | 说明 |
+| - | - | - |
+| `fix` | `false` | 把排序后的内容写回文件。为 `false` 时，只以警告报告需要修改的文件。 |
+| `include` | 支持的扩展名 | 要处理的文件（字符串 glob 或正则表达式）。 |
+| `exclude` | `/node_modules/` | 要跳过的文件。 |
+| `formatOptions` | `{}` | 应用于所有文件的选项：`profile`、`classOrder` 和 `stylesheetOrder`，与 [`format()`](/annealer/zh/api/javascript.md) 相同。 |
+| `overrides` | `[]` | 只应用于部分文件的选项。参见[覆盖配置](#overrides)。 |
 
 `formatOptions` 接受 [`format()` 选项](/annealer/zh/api/javascript.md)中除 `language` 以外的选项，`language` 由每个文件的扩展名决定。Vue 和 HTML 文件包含 `<style>` 块和 `style` 属性，因此 `stylesheetOrder` 不仅适用于独立的样式表，也适用于它们。
 

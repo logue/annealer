@@ -42,19 +42,19 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 
 ## 顶层 \{#top-level}
 
-| 键               | 类型                  | 必需 | 说明                                                  |
-| --------------- | ------------------- | -- | --------------------------------------------------- |
-| `schemaVersion` | `1`                 | 是  | 配置文件格式版本。                                           |
-| `name`          | string              | 是  | 配置文件名称。                                             |
-| `description`   | string              |    | 供人阅读的简介。                                            |
-| `version`       | integer \| string   |    | 该配置文件规则的版本，用于 `plugin` 的固定。参见[版本固定](#version-pins)。 |
-| `extends`       | string \| string\[] |    | 作为基础的配置文件。参见 [`extends`](#extends)。                 |
-| `plugin`        | string \| string\[] |    | 提供基础配置文件的包。参见 [`plugin`](#plugin)。                  |
-| `normalize`     | object              |    | 属性名改写。                                              |
-| `layout`        | object              |    | 起始标签的布局规则。                                          |
-| `groups`        | array               | 是¹ | 按输出顺序排列的属性分组。                                       |
-| `stylesheet`    | object              |    | 样式表格式化。省略时样式表保持不变。                                  |
-| `classOrder`    | string \| object    |    | 静态 `class` 属性的类顺序。省略时类保持原有顺序。                       |
+| 键 | 类型 | 必需 | 说明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | 是 | 配置文件格式版本。 |
+| `name` | string | 是 | 配置文件名称。 |
+| `description` | string | | 供人阅读的简介。 |
+| `version` | integer \| string | | 该配置文件规则的版本，用于 `plugin` 的固定。参见[版本固定](#version-pins)。 |
+| `extends` | string \| string\[] | | 作为基础的配置文件。参见 [`extends`](#extends)。 |
+| `plugin` | string \| string\[] | | 提供基础配置文件的包。参见 [`plugin`](#plugin)。 |
+| `normalize` | object | | 属性名改写。 |
+| `layout` | object | | 起始标签的布局规则。 |
+| `groups` | array | 是¹ | 按输出顺序排列的属性分组。 |
+| `stylesheet` | object | | 样式表格式化。省略时样式表保持不变。 |
+| `classOrder` | string \| object | | 静态 `class` 属性的类顺序。省略时类保持原有顺序。 |
 
 ¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
 
@@ -140,39 +140,39 @@ version: 1
 
 在分类之前应用的改写。
 
-| 键                         | 类型      | 默认      | 说明                                                    |
-| ------------------------- | ------- | ------- | ----------------------------------------------------- |
-| `directiveShorthand`      | boolean | `false` | `v-bind:foo` → `:foo`，`v-on:click` → `@click`。        |
+| 键 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `directiveShorthand` | boolean | `false` | `v-bind:foo` → `:foo`，`v-on:click` → `@click`。 |
 | `hyphenateComponentProps` | boolean | `false` | 组件标签上的 camelCase 属性名 → kebab-case。原生 SVG/MathML 元素除外。 |
 
 ## `layout`
 
 详情参见[布局](/annealer/zh/guide/features/layout.md)。
 
-| 键                                | 类型                                | 默认                    | 说明                                     |
-| -------------------------------- | --------------------------------- | --------------------- | -------------------------------------- |
-| `closingBracketNewline`          | boolean                           | `false`               | 将多行起始标签的结束括号放在单独一行。                    |
-| `oneAttributePerLine`            | boolean                           | `false`               | 多行起始标签中每行一个属性。                         |
-| `selfClosing.void`               | `always` \| `never` \| `preserve` | `preserve`            | 空元素：`<br />` 或 `<br>`。                 |
-| `selfClosing.normal`             | `always` \| `never` \| `preserve` | `preserve`            | 内容为空的非空元素（`<div />`）。仅限 Vue 模板。        |
-| `selfClosing.component`          | `always` \| `never` \| `preserve` | `preserve`            | 内容为空的组件（`<MyComp />`）。仅限 Vue 模板。       |
-| `contentNewline`                 | object                            | 关闭                    | 让多行元素的内容独占一行。`{}` 表示以默认值开启。            |
-| `contentNewline.ignore`          | string\[]                         | `pre`、`textarea`、行内元素 | 不处理的元素（连同其内部全部内容）。元素名不区分大小写匹配；组件名精确匹配。 |
-| `contentNewline.allowEmptyLines` | boolean                           | `false`               | 保留内容前后的空行。                             |
+| 键 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `closingBracketNewline` | boolean | `false` | 将多行起始标签的结束括号放在单独一行。 |
+| `oneAttributePerLine` | boolean | `false` | 多行起始标签中每行一个属性。 |
+| `selfClosing.void` | `always` \| `never` \| `preserve` | `preserve` | 空元素：`<br />` 或 `<br>`。 |
+| `selfClosing.normal` | `always` \| `never` \| `preserve` | `preserve` | 内容为空的非空元素（`<div />`）。仅限 Vue 模板。 |
+| `selfClosing.component` | `always` \| `never` \| `preserve` | `preserve` | 内容为空的组件（`<MyComp />`）。仅限 Vue 模板。 |
+| `contentNewline` | object | 关闭 | 让多行元素的内容独占一行。`{}` 表示以默认值开启。 |
+| `contentNewline.ignore` | string\[] | `pre`、`textarea`、行内元素 | 不处理的元素（连同其内部全部内容）。元素名不区分大小写匹配；组件名精确匹配。 |
+| `contentNewline.allowEmptyLines` | boolean | `false` | 保留内容前后的空行。 |
 
 ## `groups`
 
 分组按输出顺序列出。必须恰好有一个分组是 fallback，且分组名必须唯一。
 
-| 键            | 类型                                     | 默认       | 说明                                             |
-| ------------ | -------------------------------------- | -------- | ---------------------------------------------- |
-| `name`       | string                                 | –        | 唯一的分组名。必需。                                     |
-| `match`      | string\[]                              | –        | 模式：精确名称，或以 `*` 结尾的前缀。除非 `fallback: true`，否则必需。 |
-| `sort`       | `source` \| `alphabetical` \| `listed` | `source` | 分组内的顺序：按书写顺序、按键名，或按 `match` 中的顺序。              |
-| `fallback`   | boolean                                | `false`  | 接收所有未匹配任何模式的属性。                                |
-| `spreadSafe` | boolean                                | `false`  | 此分组中的属性可以跨越 `v-bind="object"` 展开移动。仅用于编译期指令。   |
-| `before`     | string                                 | –        | 将分组放在该分组之前。参见 [`extends`](#extends)。           |
-| `after`      | string                                 | –        | 将分组放在该分组之后。参见 [`extends`](#extends)。           |
+| 键 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `name` | string | – | 唯一的分组名。必需。 |
+| `match` | string\[] | – | 模式：精确名称，或以 `*` 结尾的前缀。除非 `fallback: true`，否则必需。 |
+| `sort` | `source` \| `alphabetical` \| `listed` | `source` | 分组内的顺序：按书写顺序、按键名，或按 `match` 中的顺序。 |
+| `fallback` | boolean | `false` | 接收所有未匹配任何模式的属性。 |
+| `spreadSafe` | boolean | `false` | 此分组中的属性可以跨越 `v-bind="object"` 展开移动。仅用于编译期指令。 |
+| `before` | string | – | 将分组放在该分组之前。参见 [`extends`](#extends)。 |
+| `after` | string | – | 将分组放在该分组之后。参见 [`extends`](#extends)。 |
 
 模式会与**规范化并转为小写后的键**匹配：`foo` 对应 `foo`/`:foo`/`v-bind:foo`，`@click` 对应 `v-on:click`，`#name` 对应 `v-slot:name`，修饰符会被去除。精确名称优先于任何前缀，较长的前缀优先于较短的前缀。参见[属性顺序](/annealer/zh/guide/concepts/attribute-order.md)。
 
@@ -180,10 +180,10 @@ version: 1
 
 详情参见[样式表](/annealer/zh/guide/concepts/stylesheets.md)。
 
-| 键                | 类型               | 默认        | 说明                                                                                                                               |
-| ---------------- | ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
-| `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                          |
+| 键 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `order` | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
+| `styleAttribute` | boolean | `false` | 同时对静态 `style` 属性中的声明排序。 |
 
 没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件不使用此部分，而是直接使用样式表顺序。
 
@@ -199,18 +199,18 @@ classOrder: tailwind
 
 类顺序配置文件是一个独立的 YAML 文件，通过 `--class-order` 或 `classOrder` 传入，也可以内联写在配置文件的 `classOrder` 下。其 JSON Schema 为 `crates/annealer/schema/class-order.schema.json`；内置的类顺序为 [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders)。
 
-| 键                     | 类型                  | 默认      | 说明                                                                      |
-| --------------------- | ------------------- | ------- | ----------------------------------------------------------------------- |
-| `schemaVersion`       | `1`                 | –       | 必需。格式版本。                                                                |
-| `name`                | string              | –       | 必需。类顺序名称。                                                               |
-| `description`         | string              | –       | 供人阅读的简介。                                                                |
-| `unknown`             | `start` \| `end`    | `start` | 未匹配任何规则的类放在哪里（保持源顺序）。                                                   |
-| `removeDuplicates`    | boolean             | `false` | 删除重复的类，保留第一个。                                                           |
-| `important`           | string              | –       | 匹配前从工具类开头或结尾去除的标记（`!`）。                                                 |
-| `arbitraryProperties` | boolean             | `false` | `[property:value]` 形式的类设置 `property`。                                   |
-| `variants`            | object              | –       | `separator`（如 `:`）和 `order`：按等级排列的变体模式，等级低的在前。一个列表项中的模式具有相同等级。          |
-| `propertyOrder`       | string\[]           | –       | 必需。按输出顺序排列的 CSS 属性。                                                     |
-| `values`              | map of pattern list | –       | 模式中 `{name}` 的取值集合。`number` 为内置。                                        |
-| `rules`               | array               | –       | 必需。`match`（模式）、`properties`（取自 `propertyOrder`）以及可选的 `count`（声明数量，若不同）。 |
+| 键 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `schemaVersion` | `1` | – | 必需。格式版本。 |
+| `name` | string | – | 必需。类顺序名称。 |
+| `description` | string | – | 供人阅读的简介。 |
+| `unknown` | `start` \| `end` | `start` | 未匹配任何规则的类放在哪里（保持源顺序）。 |
+| `removeDuplicates` | boolean | `false` | 删除重复的类，保留第一个。 |
+| `important` | string | – | 匹配前从工具类开头或结尾去除的标记（`!`）。 |
+| `arbitraryProperties` | boolean | `false` | `[property:value]` 形式的类设置 `property`。 |
+| `variants` | object | – | `separator`（如 `:`）和 `order`：按等级排列的变体模式，等级低的在前。一个列表项中的模式具有相同等级。 |
+| `propertyOrder` | string\[] | – | 必需。按输出顺序排列的 CSS 属性。 |
+| `values` | map of pattern list | – | 模式中 `{name}` 的取值集合。`number` 为内置。 |
+| `rules` | array | – | 必需。`match`（模式）、`properties`（取自 `propertyOrder`）以及可选的 `count`（声明数量，若不同）。 |
 
 带有未匹配任何模式的变体的类视为未知类。规则只能引用 `propertyOrder` 中列出的属性，否则会报错。
