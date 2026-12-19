@@ -6,12 +6,12 @@
 <script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["en",{"ja":"/annealer/ja/guide/concepts/attribute-order","zh":"/annealer/zh/guide/concepts/attribute-order"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.54c7e78d6f.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-f38348175cf7.d9da62ffdb.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-f38348175cf7.cb622191d9.js" as="script">
 <script defer src="/annealer/static/js/styles.02ff853dc3.js"></script>
 <script defer src="/annealer/static/js/lib-react.6dc0e351dc.js"></script>
 <script defer src="/annealer/static/js/lib-router.2301b42340.js"></script>
 <script defer src="/annealer/static/js/0.51b6c1eca1.js"></script>
-<script defer src="/annealer/static/js/index.e106a13f09.js"></script>
+<script defer src="/annealer/static/js/index.7b6273d19f.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.0">
 <meta name="author" content="Logue">
@@ -32,6 +32,7 @@
 <p>annealer does not build a DOM or XML tree. It finds each start tag (<code>&lt;tagname</code> … <code>&gt;</code> or <code>/&gt;</code>) and splits the attribute list into name/value pairs, keeping only the quote style.</p>
 <p>This works the same way for plain HTML and for Vue&#x27;s non-XML syntax (<code>@click</code>, <code>#default</code>, <code>v-bind:[dynamic]</code>). It also avoids side effects of DOM- or XML-based parsing, such as collapsing whitespace or lowercasing tag and attribute names.</p>
 <p>Raw-text elements, comments, <code>{{ }}</code> interpolations, SFC <code>&lt;script&gt;</code> blocks, custom blocks and <code>&lt;template lang=&quot;…&quot;&gt;</code> with a non-HTML language are skipped.</p>
+<p>The HTML and Vue rules do not apply to XML embedded in HTML, from its start tag to its end tag, including any HTML, classes and styles inside it: <code>&lt;svg&gt;</code>, <code>&lt;math&gt;</code>, elements with a namespace prefix such as <code>&lt;rdf:RDF&gt;</code>, and elements whose <code>xmlns</code> is not the XHTML namespace. The only rule there is that namespace declarations come first in each start tag, <code>xmlns</code> before <code>xmlns:*</code>; everything else is left as written. If the end tag is missing, the rest of the document is treated as XML.</p>
 <h2 class="rp-toc-include" id="classification"><a href="#classification" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Classification</h2>
 <p>Each attribute is classified by its <strong>normalized key</strong>:</p>
 <div class="rp-table-scroll-container rp-scrollbar"><table><thead><tr><th>Written as</th><th>Key</th></tr></thead><tbody><tr><td><code>foo</code>, <code>:foo</code>, <code>v-bind:foo</code></td><td><code>foo</code></td></tr><tr><td><code>@click</code>, <code>v-on:click</code></td><td><code>v-on:click</code></td></tr><tr><td><code>#item</code>, <code>v-slot:item</code></td><td><code>v-slot:item</code></td></tr><tr><td><code>@click.stop</code>, <code>:foo.camel</code></td><td>modifiers stripped</td></tr></tbody></table></div>

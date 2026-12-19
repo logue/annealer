@@ -295,6 +295,8 @@ This works the same way for plain HTML and for Vue's non-XML syntax (`@click`, `
 
 Raw-text elements, comments, `{{ }}` interpolations, SFC `<script>` blocks, custom blocks and `<template lang="…">` with a non-HTML language are skipped.
 
+The HTML and Vue rules do not apply to XML embedded in HTML, from its start tag to its end tag, including any HTML, classes and styles inside it: `<svg>`, `<math>`, elements with a namespace prefix such as `<rdf:RDF>`, and elements whose `xmlns` is not the XHTML namespace. The only rule there is that namespace declarations come first in each start tag, `xmlns` before `xmlns:*`; everything else is left as written. If the end tag is missing, the rest of the document is treated as XML.
+
 ## Classification
 
 Each attribute is classified by its **normalized key**:

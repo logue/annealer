@@ -6,12 +6,12 @@
 <script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["zh",{"en":"/annealer/guide/concepts/attribute-order","ja":"/annealer/ja/guide/concepts/attribute-order"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.54c7e78d6f.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-d770266e8d79.3065c00928.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-d770266e8d79.4dc603532c.js" as="script">
 <script defer src="/annealer/static/js/styles.02ff853dc3.js"></script>
 <script defer src="/annealer/static/js/lib-react.6dc0e351dc.js"></script>
 <script defer src="/annealer/static/js/lib-router.2301b42340.js"></script>
 <script defer src="/annealer/static/js/0.51b6c1eca1.js"></script>
-<script defer src="/annealer/static/js/index.e106a13f09.js"></script>
+<script defer src="/annealer/static/js/index.7b6273d19f.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.0">
 <meta name="author" content="Logue">
@@ -32,6 +32,7 @@
 <p>annealer 不构建 DOM 或 XML 树。它找出每个起始标签（<code>&lt;tagname</code> … <code>&gt;</code> 或 <code>/&gt;</code>），并将属性列表拆分为名称/值对，只保留引号风格。</p>
 <p>这种方式对纯 HTML 和 Vue 的非 XML 语法（<code>@click</code>、<code>#default</code>、<code>v-bind:[dynamic]</code>）同样适用。它还能避免基于 DOM 或 XML 的解析带来的副作用，例如合并空白或将标签名和属性名转为小写。</p>
 <p>原始文本元素、注释、<code>{{ }}</code> 插值、SFC 的 <code>&lt;script&gt;</code> 块、自定义块以及使用非 HTML 语言的 <code>&lt;template lang=&quot;…&quot;&gt;</code> 会被跳过。</p>
+<p>嵌入 HTML 的 XML 从起始标签到结束标签都不适用 HTML 和 Vue 的规则，包括其中的 HTML、类和样式。适用对象为 <code>&lt;svg&gt;</code>、<code>&lt;math&gt;</code>、带命名空间前缀的元素（如 <code>&lt;rdf:RDF&gt;</code>），以及 <code>xmlns</code> 不是 XHTML 命名空间的元素。这里唯一的规则是：每个起始标签中命名空间声明排在最前（先 <code>xmlns</code>，后 <code>xmlns:*</code>），其余内容保持原样。如果缺少结束标签，文档的其余部分都按 XML 处理。</p>
 <h2 class="rp-toc-include" id="classification"><a href="#classification" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>分类</h2>
 <p>每个属性都按其<strong>规范化键</strong>进行分类：</p>
 <div class="rp-table-scroll-container rp-scrollbar"><table><thead><tr><th>书写形式</th><th>键</th></tr></thead><tbody><tr><td><code>foo</code>, <code>:foo</code>, <code>v-bind:foo</code></td><td><code>foo</code></td></tr><tr><td><code>@click</code>, <code>v-on:click</code></td><td><code>v-on:click</code></td></tr><tr><td><code>#item</code>, <code>v-slot:item</code></td><td><code>v-slot:item</code></td></tr><tr><td><code>@click.stop</code>, <code>:foo.camel</code></td><td>去除修饰符</td></tr></tbody></table></div>
