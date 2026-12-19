@@ -34,20 +34,13 @@ allowBuilds:
   '@parcel/watcher': true
 
 catalog:
-  rstack: ^0.10.1
-
-overrides:
-  minimatch: '>=11.0.4'
+  rstack: ^0.10.2
 
 # If you use rust, comment out bellow:
 cargo:
   enabled: true
 
 # Agent skills
-skills:
-  dirs:
-    - .agents/skills
-
 permissions:
   '@rspress/core':
     skills:

@@ -65,17 +65,17 @@
   },
   "dependencies": {
     "commander": "^15.1.0",
-    "ignore": "^7.0.17"
+    "ignore": "^7.0.18"
   },
   "devDependencies": {
-    "@rsbuild/plugin-type-check": "^1.6.1",
-    "@rsdoctor/cli": "^2.0.4",
-    "@rsdoctor/core": "^2.0.4",
+    "@rsbuild/plugin-type-check": "^2.0.0",
+    "@rsdoctor/cli": "^2.0.5",
+    "@rsdoctor/core": "^2.0.5",
     "@rsdoctor/rspack-plugin": "^1.6.5",
     "@tsconfig/node-lts": "^26.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
     "rstack": "catalog:",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

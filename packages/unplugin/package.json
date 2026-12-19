@@ -93,19 +93,19 @@
     "test": "rs test"
   },
   "dependencies": {
-    "@rollup/pluginutils": "^5.6.0",
-    "unplugin": "^3.7.0"
+    "@rollup/pluginutils": "^5.6.1",
+    "unplugin": "^3.8.0"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.9",
-    "@rsbuild/plugin-type-check": "^1.6.1",
+    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/plugin-type-check": "^2.0.0",
     "@rspack/core": "^2.3.7",
     "@tsconfig/node-lts": "^26.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "annealer": "workspace:*",
     "rstack": "catalog:",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   },
   "peerDependencies": {
     "@rsbuild/core": ">=1",
