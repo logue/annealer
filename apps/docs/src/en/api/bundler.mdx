@@ -3,6 +3,8 @@ title: Bundler plugin
 description: Check or fix attribute and declaration order while Vite or Rsbuild loads your sources, with @annealer/unplugin.
 ---
 
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # Bundler plugin
 
 `@annealer/unplugin` runs annealer inside your bundler. As Vite or Rsbuild loads an HTML, Vue or stylesheet file, the plugin checks its order and warns when the file would change. With `fix`, it writes the reordered source back to the file instead.
@@ -15,9 +17,7 @@ Vite and Rsbuild are the supported bundlers. The package also has entries for Rs
 
 ## Install
 
-```bash
-pnpm add -D @annealer/unplugin
-```
+<PackageManagerTabs command="install -D @annealer/unplugin" />
 
 ## Vite
 
@@ -111,4 +111,4 @@ Warnings go through the bundler (`[plugin unplugin-annealer] …` in Vite). HTML
 
 ## With formatters
 
-With `fix`, the plugin writes annealer's result while the bundler runs, after your editor or formatter has saved the file. Format-on-save and the plugin can then take turns rewriting the same file, and the formatter's output may need another pass. If that gets in the way, leave `fix` off in the bundler and use [`anyl --write`](./cli.md) in a script that runs before the formatter. See [Using with formatters and linters](../guide/start/getting-started.md#using-with-formatters-and-linters).
+With `fix`, the plugin writes annealer's result while the bundler runs, after your editor or formatter has saved the file. Format-on-save and the plugin can then take turns rewriting the same file, and the formatter's output may need another pass. If that gets in the way, leave `fix` off in the bundler and use [`anyl --write`](./cli.md) in a script that runs before the formatter. See [Using with formatters and linters](../guide/start/getting-started.mdx#using-with-formatters-and-linters).

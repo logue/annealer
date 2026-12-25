@@ -1,7 +1,9 @@
 ---
 title: バンドラープラグイン
-description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。
+description: '@annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。'
 ---
+
+import { PackageManagerTabs } from '@rspress/core/theme';
 
 # バンドラープラグイン
 
@@ -15,9 +17,7 @@ description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込�
 
 ## インストール
 
-```bash
-pnpm add -D @annealer/unplugin
-```
+<PackageManagerTabs command="install -D @annealer/unplugin" />
 
 ## Vite
 
@@ -81,7 +81,7 @@ annealer({
 });
 ```
 
-### オーバーライド {#overrides}
+### オーバーライド \{#overrides}
 
 ディレクトリやファイルの種類によって設定を変えたいときは `overrides` を使います。各エントリには次を指定します。
 
@@ -111,4 +111,4 @@ annealer({
 
 ## フォーマッターとの併用
 
-`fix` を有効にすると、エディターやフォーマッターがファイルを保存したあと、バンドラーの実行中にプラグインが annealer の結果を書き込みます。そのため、保存時の自動整形とプラグインが同じファイルを交互に書き換えたり、フォーマッターをもう一度かける必要が出たりすることがあります。困る場合は、バンドラーでは `fix` を無効にし、フォーマッターより前に実行するスクリプトで [`anyl --write`](./cli.md) を使ってください。[フォーマッター・リンターとの併用](../guide/start/getting-started.md#with-formatters-and-linters)を参照してください。
+`fix` を有効にすると、エディターやフォーマッターがファイルを保存したあと、バンドラーの実行中にプラグインが annealer の結果を書き込みます。そのため、保存時の自動整形とプラグインが同じファイルを交互に書き換えたり、フォーマッターをもう一度かける必要が出たりすることがあります。困る場合は、バンドラーでは `fix` を無効にし、フォーマッターより前に実行するスクリプトで [`anyl --write`](./cli.md) を使ってください。[フォーマッター・リンターとの併用](../guide/start/getting-started.mdx#with-formatters-and-linters)を参照してください。

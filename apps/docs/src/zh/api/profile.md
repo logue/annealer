@@ -111,7 +111,7 @@ plugin:
 
 这些包在 `extends` 之后按列出的顺序合并，因此**最后列出的优先**，配置文件自身覆盖所有项。合并方式与 [`extends`](#extends) 相同。
 
-- **查找。** 从配置文件所在目录，或最近的包含它的父目录中查找 `node_modules/<package>/annealer.yaml`。由另一个包的配置文件指定的包，会先从那个包开始查找。[打包工具插件](./bundler.md)从项目根目录开始查找。
+- **查找。** 从配置文件所在目录，或最近的包含它的父目录中查找 `node_modules/<package>/annealer.yaml`。由另一个包的配置文件指定的包，会先从那个包开始查找。[打包工具插件](./bundler.mdx)从项目根目录开始查找。
 - **每个配置文件只合并一次。** 多个层共享的基础（例如项目和每个包中的 `extends: vue`）在首次出现的位置合并，之后跳过，因此不会撤销其间应用的内容。
 - **没有 `annealer.yaml` 的包会报错。**
 - **JavaScript API** 没有文件系统：向 `format()` 传入返回 YAML 文本的 [`resolvePlugin`](./javascript.md) 函数。

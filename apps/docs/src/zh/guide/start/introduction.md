@@ -88,5 +88,5 @@ annealer 并不是 `vue/attributes-order` 的竞争对手。它继承并扩展�
 
 ## 下一步 {#next-steps}
 
-- [快速开始](./getting-started.md)：通过 CLI 或 JavaScript 运行 annealer。
+- [快速开始](./getting-started.mdx)：通过 CLI 或 JavaScript 运行 annealer。
 - [属性顺序](../concepts/attribute-order.md)：了解属性如何被分类和排序。

@@ -111,7 +111,7 @@ plugin:
 
 The packages are merged after `extends`, in the order listed, so **the last one listed wins**, and the profile itself overrides them all. They merge the same way as [`extends`](#extends).
 
-- **Lookup.** `node_modules/<package>/annealer.yaml`, in the directory of the profile file or the nearest parent directory that has it. A package named by another package's profile is looked up from that package first. The [bundler plugin](./bundler.md) starts from the project root.
+- **Lookup.** `node_modules/<package>/annealer.yaml`, in the directory of the profile file or the nearest parent directory that has it. A package named by another package's profile is looked up from that package first. The [bundler plugin](./bundler.mdx) starts from the project root.
 - **Each profile is merged once.** A base that several layers share, such as `extends: vue` in the project and in each package, is merged where it first appears and skipped after that, so it doesn't undo what came in between.
 - **A package without `annealer.yaml` is an error.**
 - **The JavaScript API** has no file system: give `format()` a [`resolvePlugin`](./javascript.md) function that returns the YAML text.

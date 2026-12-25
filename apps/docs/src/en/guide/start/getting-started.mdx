@@ -2,6 +2,8 @@
 description: Run annealer from the anyl CLI or from JavaScript, and choose a built-in or custom profile.
 ---
 
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # Getting started
 
 annealer has four entry points that share the same Rust core:
@@ -15,8 +17,9 @@ annealer has four entry points that share the same Rust core:
 
 The npm package includes `anyl` as a Node.js command:
 
+<PackageManagerTabs command="install -D annealer" />
+
 ```bash
-pnpm add -D annealer
 pnpm exec anyl --help
 ```
 
@@ -62,7 +65,7 @@ export default defineConfig({
 });
 ```
 
-Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](../../api/bundler.md).
+Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](../../api/bundler.mdx).
 
 ## Example
 
@@ -133,9 +136,7 @@ We recommend chaining the steps with `run-s` from [npm-run-all2](https://github.
 - It doesn't depend on the shell that runs the script, so it behaves the same on every OS.
 - Each step is a script of its own, so it can also run alone (`pnpm run format:annealer`).
 
-```bash
-pnpm add -D npm-run-all2
-```
+<PackageManagerTabs command="install -D npm-run-all2" />
 
 With oxfmt and oxlint:
 

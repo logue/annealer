@@ -2,6 +2,8 @@
 description: anyl CLI または JavaScript から annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
 ---
 
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # 使い方
 
 annealer には、同じ Rust コアを使う 4 つの入口があります。
@@ -15,8 +17,9 @@ annealer には、同じ Rust コアを使う 4 つの入口があります。
 
 npm パッケージには、Node.js 版の `anyl` が含まれています。
 
+<PackageManagerTabs command="install -D annealer" />
+
 ```bash
-pnpm add -D annealer
 pnpm exec anyl --help
 ```
 
@@ -51,7 +54,7 @@ format(source, { language: 'html', profile: yamlText });
 
 `format()` は同期関数です。WebAssembly バイナリはパッケージに埋め込まれているため、ローダーやバンドラーの設定は不要です。[JavaScript API](../../api/javascript.md) を参照してください。
 
-## バンドラープラグイン {#bundler-plugin}
+## バンドラープラグイン \{#bundler-plugin}
 
 ```ts
 // vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
@@ -62,7 +65,7 @@ export default defineConfig({
 });
 ```
 
-`fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](../../api/bundler.md)を参照してください。
+`fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](../../api/bundler.mdx)を参照してください。
 
 ## 例
 
@@ -115,7 +118,7 @@ export default defineConfig({
 
 カスタマイズするときは、組み込みプロファイル（JavaScript では `builtinProfile('vue')`、または `crates/annealer/profiles/*.yaml`）をもとに YAML を書き、`--profile` または `profile` オプションで渡します。[プロファイルリファレンス](../../api/profile.md)を参照してください。
 
-## フォーマッター・リンターとの併用 {#with-formatters-and-linters}
+## フォーマッター・リンターとの併用 \{#with-formatters-and-linters}
 
 annealer は、フォーマッターやリンター（oxfmt、Prettier、oxlint、Rslint など）より**前に**実行してください。
 
@@ -125,7 +128,7 @@ annealer は、フォーマッターやリンター（oxfmt、Prettier、oxlint�
 
 逆の順で実行すると、整形済みのコードを annealer が変更する（属性の移動、タグの分割）ため、結果が整形済みでなくなり、チェックが失敗し続けます。
 
-### `run-s` でつなぐ {#chain-with-run-s}
+### `run-s` でつなぐ \{#chain-with-run-s}
 
 各段階は `&&` ではなく、[npm-run-all2](https://github.com/bcomnes/npm-run-all2) の `run-s` でつなぐことを推奨します。
 
@@ -133,9 +136,7 @@ annealer は、フォーマッターやリンター（oxfmt、Prettier、oxlint�
 - スクリプトを実行するシェルに依存しないので、どの OS でも同じように動きます。
 - 各段階が独立したスクリプトになるので、単独でも実行できます（`pnpm run format:annealer`）。
 
-```bash
-pnpm add -D npm-run-all2
-```
+<PackageManagerTabs command="install -D npm-run-all2" />
 
 oxfmt と oxlint の場合:
 
