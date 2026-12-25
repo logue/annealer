@@ -3,7 +3,7 @@ title: Bundler plugin
 description: Check or fix attribute and declaration order while Vite or Rsbuild loads your sources, with @annealer/unplugin.
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # Bundler plugin
 
@@ -19,27 +19,46 @@ Vite and Rsbuild are the supported bundlers. The package also has entries for Rs
 
 <PackageManagerTabs command="install -D @annealer/unplugin" />
 
-## Vite
+## Setup
+
+<Tabs>
+<Tab label="Vite">
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+</Tab>
+<Tab label="Rstack">
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// Applications (Rsbuild)
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// Libraries (Rslib)
+define.lib({
+  // The default target, node, ignores stylesheets.
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+</Tabs>
+
+If you use Rsbuild or Rslib without Rstack CLI, add the same `@annealer/unplugin/rsbuild` plugin to `plugins` in `rsbuild.config.ts` or `rslib.config.ts`.
 
 ## What is processed
 

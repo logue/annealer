@@ -2,7 +2,7 @@
 description: anyl CLI または JavaScript から annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # 使い方
 
@@ -56,14 +56,42 @@ format(source, { language: 'html', profile: yamlText });
 
 ## バンドラープラグイン \{#bundler-plugin}
 
-```ts
-// vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
+<Tabs>
+<Tab label="Vite">
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+<Tab label="Rstack">
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// アプリケーション（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// ライブラリ（Rslib）
+define.lib({
+  // 既定の node ではスタイルシートが処理されません。
+  output: { target: 'web' },
+  plugins: [annealer({ fix: true })]
+});
+```
+
+</Tab>
+</Tabs>
 
 `fix` を指定しない場合は、変更が必要なファイルを警告で知らせるだけです。[バンドラープラグイン](../../api/bundler.mdx)を参照してください。
 

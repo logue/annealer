@@ -2,7 +2,7 @@
 description: Run annealer from the anyl CLI or from JavaScript, and choose a built-in or custom profile.
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # Getting started
 
@@ -56,14 +56,42 @@ format(source, { language: 'html', profile: yamlText });
 
 ## Bundler plugin
 
-```ts
-// vite.config.ts (Rsbuild: '@annealer/unplugin/rsbuild')
+<Tabs>
+<Tab label="Vite">
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+<Tab label="Rstack">
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// Applications (Rsbuild)
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// Libraries (Rslib)
+define.lib({
+  // The default target, node, ignores stylesheets.
+  output: { target: 'web' },
+  plugins: [annealer({ fix: true })]
+});
+```
+
+</Tab>
+</Tabs>
 
 Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](../../api/bundler.mdx).
 

@@ -3,7 +3,7 @@ title: 打包工具插件
 description: 使用 @annealer/unplugin，在 Vite 或 Rsbuild 加载源码时检查或修复属性与声明的顺序。
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # 打包工具插件
 
@@ -19,27 +19,46 @@ import { PackageManagerTabs } from '@rspress/core/theme';
 
 <PackageManagerTabs command="install -D @annealer/unplugin" />
 
-## Vite
+## 配置 \{#setup}
+
+<Tabs>
+<Tab label="Vite">
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+</Tab>
+<Tab label="Rstack">
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// 应用（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// 库（Rslib）
+define.lib({
+  // 默认的 node 不处理样式表。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+</Tabs>
+
+如果不使用 Rstack CLI，而是直接使用 Rsbuild 或 Rslib，请把同一个 `@annealer/unplugin/rsbuild` 插件添加到 `rsbuild.config.ts` 或 `rslib.config.ts` 的 `plugins` 中。
 
 ## 处理范围
 

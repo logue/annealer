@@ -3,7 +3,7 @@ title: バンドラープラグイン
 description: '@annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。'
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # バンドラープラグイン
 
@@ -19,27 +19,46 @@ import { PackageManagerTabs } from '@rspress/core/theme';
 
 <PackageManagerTabs command="install -D @annealer/unplugin" />
 
-## Vite
+## 設定 \{#setup}
+
+<Tabs>
+<Tab label="Vite">
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+</Tab>
+<Tab label="Rstack">
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// アプリケーション（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// ライブラリ（Rslib）
+define.lib({
+  // 既定の node ではスタイルシートが処理されません。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+</Tabs>
+
+Rstack CLI を使わずに Rsbuild や Rslib を直接使う場合は、同じ `@annealer/unplugin/rsbuild` のプラグインを `rsbuild.config.ts` や `rslib.config.ts` の `plugins` に追加します。
 
 ## 処理の対象
 

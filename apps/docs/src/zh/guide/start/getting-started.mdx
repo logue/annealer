@@ -2,7 +2,7 @@
 description: 通过 anyl CLI 或 JavaScript 运行 annealer，并选择内置或自定义配置文件。
 ---
 
-import { PackageManagerTabs } from '@rspress/core/theme';
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # 快速开始
 
@@ -56,14 +56,42 @@ format(source, { language: 'html', profile: yamlText });
 
 ## 打包工具插件 \{#bundler-plugin}
 
-```ts
-// vite.config.ts（Rsbuild 使用 '@annealer/unplugin/rsbuild'）
+<Tabs>
+<Tab label="Vite">
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+<Tab label="Rstack">
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// 应用（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// 库（Rslib）
+define.lib({
+  // 默认的 node 不处理样式表。
+  output: { target: 'web' },
+  plugins: [annealer({ fix: true })]
+});
+```
+
+</Tab>
+</Tabs>
 
 不指定 `fix` 时，插件只会对需要修改的文件发出警告。参见[打包工具插件](../../api/bundler.mdx)。
 
