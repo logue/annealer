@@ -11,7 +11,7 @@ homepage = "https://logue.dev/annealer"
 authors = ["Logue <logue@hotmail.co.jp>"]
 keywords = ["html", "vue", "formatter", "attributes", "css"]
 categories = ["development-tools"]
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
