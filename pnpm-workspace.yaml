@@ -33,6 +33,10 @@ allowBuilds:
   '@ibm/plex-serif': false
   '@parcel/watcher': true
 
+overrides:
+  parse5: '>=8.1.1'
+  domutils: '>=4.1.2'
+
 catalog:
   rstack: ^0.10.3
 
