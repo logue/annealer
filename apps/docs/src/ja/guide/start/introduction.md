@@ -88,5 +88,5 @@ Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML
 
 ## 次のステップ
 
-- [使い方](./getting-started.md): CLI または JavaScript から annealer を実行します。
+- [使い方](./getting-started.mdx): CLI または JavaScript から annealer を実行します。
 - [属性順](../concepts/attribute-order.md): 属性の分類と並べ替えの仕組みです。

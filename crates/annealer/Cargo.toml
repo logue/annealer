@@ -11,7 +11,7 @@ homepage = "https://logue.dev/annealer"
 authors = ["Logue <logue@hotmail.co.jp>"]
 keywords = ["html", "vue", "formatter", "attributes", "css"]
 categories = ["development-tools"]
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -41,4 +41,4 @@ path = "src/bin/anyl.rs"
 required-features = ["cli"]
 
 [dev-dependencies]
-jsonschema = "0.66"
+jsonschema = "0.67"

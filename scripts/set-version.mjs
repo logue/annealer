@@ -1,21 +1,25 @@
-// Sets one release version on everything that is published: the npm packages
-// in `packages/*` (private ones are skipped) and the Rust crates in `crates/*`,
-// then refreshes the workspace entries in Cargo.lock and regenerates
-// CHANGELOG.md with auto-changelog (expected to be installed globally).
+// Sets the release version of one package in `packages/*` (default: `annealer`).
 //
-// Usage: pnpm run release:version <version>
+// `annealer` shares its version with the Rust crates in `crates/*`: they are
+// updated too, along with the workspace entries in Cargo.lock and CHANGELOG.md
+// (with auto-changelog, expected to be installed globally).
+// Every other package has its own version, and only its package.json changes.
+//
+// Usage: pnpm run release:version <version> [package]
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const version = process.argv[2];
+const [version, target = 'annealer'] = process.argv.slice(2);
 
 // SemVer 2.0.0, optionally with pre-release and build metadata.
 const SEMVER = /^\d+\.\d+\.\d+(?:-[\da-z-]+(?:\.[\da-z-]+)*)?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/iu;
 if (version === undefined || !SEMVER.test(version)) {
-  console.error('usage: pnpm run release:version <version>   (e.g. 0.3.0, 1.0.0-beta.1)');
+  console.error(
+    'usage: pnpm run release:version <version> [package]   (e.g. 0.3.0, 1.0.0-beta.1 unplugin)'
+  );
   process.exit(1);
 }
 
@@ -25,15 +29,24 @@ const members = (directory, file) =>
     .filter(entry => entry.isDirectory() && existsSync(`${root}${directory}/${entry.name}/${file}`))
     .map(entry => `${directory}/${entry.name}/${file}`);
 
-for (const path of members('packages', 'package.json')) {
-  const manifest = JSON.parse(readFileSync(`${root}${path}`, 'utf8'));
-  if (manifest.private === true) {
-    continue;
-  }
-  const previous = manifest.version;
-  manifest.version = version;
-  writeFileSync(`${root}${path}`, `${JSON.stringify(manifest, undefined, 2)}\n`);
-  console.log(`${path}: ${previous} -> ${version}`);
+const manifestPath = `packages/${target}/package.json`;
+if (!members('packages', 'package.json').includes(manifestPath)) {
+  console.error(`unknown package: ${target} (no ${manifestPath})`);
+  process.exit(1);
+}
+const manifest = JSON.parse(readFileSync(`${root}${manifestPath}`, 'utf8'));
+if (manifest.private === true) {
+  console.error(`${manifest.name} is private and is not released`);
+  process.exit(1);
+}
+const previousVersion = manifest.version;
+manifest.version = version;
+writeFileSync(`${root}${manifestPath}`, `${JSON.stringify(manifest, undefined, 2)}\n`);
+console.log(`${manifestPath}: ${previousVersion} -> ${version}`);
+
+// The crates, Cargo.lock and CHANGELOG.md follow the version of `annealer`.
+if (target !== 'annealer') {
+  process.exit(0);
 }
 
 for (const path of members('crates', 'Cargo.toml')) {

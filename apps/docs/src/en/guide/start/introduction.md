@@ -88,5 +88,5 @@ Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorder
 
 ## Next steps
 
-- [Getting started](./getting-started.md): run annealer from the CLI or from JavaScript.
+- [Getting started](./getting-started.mdx): run annealer from the CLI or from JavaScript.
 - [Attribute order](../concepts/attribute-order.md): how attributes are classified and sorted.

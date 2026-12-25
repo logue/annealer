@@ -2,6 +2,8 @@
 description: Run annealer from the anyl CLI or from JavaScript, and choose a built-in or custom profile.
 ---
 
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
 # Getting started
 
 annealer has four entry points that share the same Rust core:
@@ -15,8 +17,9 @@ annealer has four entry points that share the same Rust core:
 
 The npm package includes `anyl` as a Node.js command:
 
+<PackageManagerTabs command="install -D annealer" />
+
 ```bash
-pnpm add -D annealer
 pnpm exec anyl --help
 ```
 
@@ -53,8 +56,12 @@ format(source, { language: 'html', profile: yamlText });
 
 ## Bundler plugin
 
-```ts
-// vite.config.ts (Rsbuild: '@annealer/unplugin/rsbuild')
+<Tabs>
+<Tab label="Vite">
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
@@ -62,7 +69,31 @@ export default defineConfig({
 });
 ```
 
-Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](../../api/bundler.md).
+</Tab>
+<Tab label="Rstack">
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// Applications (Rsbuild)
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// Libraries (Rslib)
+define.lib({
+  // The default target, node, ignores stylesheets.
+  output: { target: 'web' },
+  plugins: [annealer({ fix: true })]
+});
+```
+
+</Tab>
+</Tabs>
+
+Without `fix`, the plugin only warns about files that would change. See [Bundler plugin](../../api/bundler.mdx).
 
 ## Example
 
@@ -133,9 +164,7 @@ We recommend chaining the steps with `run-s` from [npm-run-all2](https://github.
 - It doesn't depend on the shell that runs the script, so it behaves the same on every OS.
 - Each step is a script of its own, so it can also run alone (`pnpm run format:annealer`).
 
-```bash
-pnpm add -D npm-run-all2
-```
+<PackageManagerTabs command="install -D npm-run-all2" />
 
 With oxfmt and oxlint:
 

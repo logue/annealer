@@ -9,9 +9,9 @@
     "preview": "rs doc preview"
   },
   "devDependencies": {
-    "@c60/rspress": "^0.1.0",
-    "@rsbuild/plugin-sass": "^2.1.0",
-    "@rspress/core": "^2.2.0",
+    "@c60/rspress": "^0.3.0",
+    "@rsbuild/plugin-sass": "^2.1.1",
+    "@rspress/core": "^2.2.1",
     "@tsconfig/node-lts": "^26.0.1",
     "@types/react": "^19.3.4",
     "react": "^19.3.1",

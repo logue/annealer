@@ -38,9 +38,19 @@ define.doc({
   themeConfig: {
     socialLinks: [
       {
+        icon: 'x',
+        mode: 'link',
+        content: 'https://x.com/logue256'
+      },
+      {
         icon: 'github',
         mode: 'link',
         content: packageJson.homepage
+      },
+      {
+        icon: 'npm',
+        mode: 'link',
+        content: `https://www.npmjs.com/package/${packageJson.name}`
       }
     ]
   },

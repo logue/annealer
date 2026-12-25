@@ -73,7 +73,8 @@ reasoning and how it relates to `vue/attributes-order`.
 | [`@annealer/unplugin`](https://www.npmjs.com/package/@annealer/unplugin) | Plugin for Vite, Rsbuild, Rspack, webpack, Rollup, Rolldown.   |
 | [`annealer`](https://crates.io/crates/annealer) (crate)                  | Rust library, and the native `anyl` CLI.                       |
 
-All of them share one core and are released together with the same version.
+All of them share one core. The npm package and the crate `annealer` are released with
+the same version; `@annealer/unplugin` is a thin wrapper with its own version.
 The two `anyl` commands take the same arguments.
 
 ## Install

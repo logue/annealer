@@ -36,7 +36,19 @@ This repository is a pnpm workspace (`packages/*`, `apps/*`) and a Cargo workspa
 - The `anyl` CLI has two implementations: `crates/annealer/src/bin/` and
   `packages/annealer/src/cli.ts`. Keep their behavior in sync.
 - Put bundler integrations in `packages/unplugin`. Other integrations are separate
-  packages under `packages/` that depend on `annealer` with `workspace:*`.
+  packages under `packages/`.
+- Integration packages do not bundle `annealer`. Declare it in both places, as
+  `packages/unplugin/package.json` does:
+  - `peerDependencies`: a normal range (`>=0.3`) for the oldest version that works. Do not
+    sync it with the current `annealer` version; raise it only when the package needs a
+    newer API.
+  - `devDependencies`: `workspace:*`, for development and tests in this repository.
+- Integration packages are thin wrappers with their own version. Release them only when they
+  change, not with every `annealer` release.
+- Never use `workspace:` or `catalog:` in `dependencies`, `peerDependencies` or
+  `optionalDependencies` of a published package. Releases use `npm publish`, which does not
+  replace them (`pnpm publish` does), so users could not install the package. They are fine
+  in `devDependencies` and in private packages (`apps/*`).
 - `PLAN.md` records the design and its rationale; `PROGRESS.md` records what is done.
 
 ### Configuration
@@ -69,8 +81,10 @@ Run these from the repository root. For a single package, use
 - `cargo test` - Run the Rust tests (not included in `pnpm run test`)
 - `cargo fmt` / `cargo clippy` - Format / lint the Rust code (not included in `pnpm run lint`)
 - `pnpm run generate:tailwind` / `generate:bootstrap` - Regenerate the built-in class orders
-- `pnpm run release:version <version>` - Set the version of all published packages and
-  the crate, and update `CHANGELOG.md`
+- `pnpm run release:version <version>` - Set the version of `annealer` (npm package and
+  crate) and update `CHANGELOG.md`. Release tag: `vX.Y.Z`
+- `pnpm run release:version <version> unplugin` - Set the version of `@annealer/unplugin`
+  only. Release tag: `unplugin-vX.Y.Z`
 - `pnpm run analyze` - Build `packages/annealer` with Rsdoctor analysis
 - `pnpm run clean` - Remove JS build artifacts
 - `pnpm run clean:hard` - Remove JS build artifacts and caches

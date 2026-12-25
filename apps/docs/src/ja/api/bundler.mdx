@@ -1,7 +1,9 @@
 ---
 title: バンドラープラグイン
-description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。
+description: '@annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。'
 ---
+
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
 
 # バンドラープラグイン
 
@@ -15,31 +17,48 @@ description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込�
 
 ## インストール
 
-```bash
-pnpm add -D @annealer/unplugin
-```
+<PackageManagerTabs command="install -D @annealer/unplugin" />
 
-## Vite
+## 設定 \{#setup}
+
+<Tabs>
+<Tab label="Vite">
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+</Tab>
+<Tab label="Rstack">
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// アプリケーション（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// ライブラリ（Rslib）
+define.lib({
+  // 既定の node ではスタイルシートが処理されません。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+</Tab>
+</Tabs>
+
+Rstack CLI を使わずに Rsbuild や Rslib を直接使う場合は、同じ `@annealer/unplugin/rsbuild` のプラグインを `rsbuild.config.ts` や `rslib.config.ts` の `plugins` に追加します。
 
 ## 処理の対象
 
@@ -81,7 +100,7 @@ annealer({
 });
 ```
 
-### オーバーライド {#overrides}
+### オーバーライド \{#overrides}
 
 ディレクトリやファイルの種類によって設定を変えたいときは `overrides` を使います。各エントリには次を指定します。
 
@@ -111,4 +130,4 @@ annealer({
 
 ## フォーマッターとの併用
 
-`fix` を有効にすると、エディターやフォーマッターがファイルを保存したあと、バンドラーの実行中にプラグインが annealer の結果を書き込みます。そのため、保存時の自動整形とプラグインが同じファイルを交互に書き換えたり、フォーマッターをもう一度かける必要が出たりすることがあります。困る場合は、バンドラーでは `fix` を無効にし、フォーマッターより前に実行するスクリプトで [`anyl --write`](./cli.md) を使ってください。[フォーマッター・リンターとの併用](../guide/start/getting-started.md#with-formatters-and-linters)を参照してください。
+`fix` を有効にすると、エディターやフォーマッターがファイルを保存したあと、バンドラーの実行中にプラグインが annealer の結果を書き込みます。そのため、保存時の自動整形とプラグインが同じファイルを交互に書き換えたり、フォーマッターをもう一度かける必要が出たりすることがあります。困る場合は、バンドラーでは `fix` を無効にし、フォーマッターより前に実行するスクリプトで [`anyl --write`](./cli.md) を使ってください。[フォーマッター・リンターとの併用](../guide/start/getting-started.mdx#with-formatters-and-linters)を参照してください。

@@ -2,6 +2,8 @@
 description: 通过 anyl CLI 或 JavaScript 运行 annealer，并选择内置或自定义配置文件。
 ---
 
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
+
 # 快速开始
 
 annealer 有四个入口，共用同一个 Rust 核心：
@@ -15,8 +17,9 @@ annealer 有四个入口，共用同一个 Rust 核心：
 
 npm 包包含 Node.js 版的 `anyl`：
 
+<PackageManagerTabs command="install -D annealer" />
+
 ```bash
-pnpm add -D annealer
 pnpm exec anyl --help
 ```
 
@@ -51,10 +54,14 @@ format(source, { language: 'html', profile: yamlText });
 
 `format()` 是同步的。WebAssembly 二进制文件已内嵌在包中，因此无需配置加载器或打包工具。参见 [JavaScript API](../../api/javascript.md)。
 
-## 打包工具插件 {#bundler-plugin}
+## 打包工具插件 \{#bundler-plugin}
 
-```ts
-// vite.config.ts（Rsbuild 使用 '@annealer/unplugin/rsbuild'）
+<Tabs>
+<Tab label="Vite">
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
@@ -62,9 +69,33 @@ export default defineConfig({
 });
 ```
 
-不指定 `fix` 时，插件只会对需要修改的文件发出警告。参见[打包工具插件](../../api/bundler.md)。
+</Tab>
+<Tab label="Rstack">
 
-## 示例 {#example}
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// 应用（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// 库（Rslib）
+define.lib({
+  // 默认的 node 不处理样式表。
+  output: { target: 'web' },
+  plugins: [annealer({ fix: true })]
+});
+```
+
+</Tab>
+</Tabs>
+
+不指定 `fix` 时，插件只会对需要修改的文件发出警告。参见[打包工具插件](../../api/bundler.mdx)。
+
+## 示例 \{#example}
 
 输入：
 
@@ -104,7 +135,7 @@ export default defineConfig({
 - 多行标签每行一个属性，结束括号单独占一行。
 - 空元素 `<input>` 变为 `<input />`。
 
-## 配置文件 {#profiles}
+## 配置文件 \{#profiles}
 
 内置两个配置文件：
 
@@ -115,7 +146,7 @@ export default defineConfig({
 
 如需自定义，可以从内置配置文件开始（JavaScript 中使用 `builtinProfile('vue')`，或参考 `crates/annealer/profiles/*.yaml`），然后通过 `--profile` 或 `profile` 选项传入 YAML。参见[配置文件参考](../../api/profile.md)。
 
-## 与格式化工具和 linter 配合使用 {#with-formatters-and-linters}
+## 与格式化工具和 linter 配合使用 \{#with-formatters-and-linters}
 
 请在格式化工具和 linter（oxfmt、Prettier、oxlint、Rslint 等）**之前**运行 annealer：
 
@@ -125,7 +156,7 @@ export default defineConfig({
 
 若顺序相反，annealer 会修改已格式化的代码（移动属性、拆分标签），结果不再是格式化后的状态，检查会一直失败。
 
-### 用 `run-s` 串联 {#chain-with-run-s}
+### 用 `run-s` 串联 \{#chain-with-run-s}
 
 推荐用 [npm-run-all2](https://github.com/bcomnes/npm-run-all2) 的 `run-s` 而不是 `&&` 串联各步骤：
 
@@ -133,9 +164,7 @@ export default defineConfig({
 - 不依赖运行脚本的 shell，因此在所有操作系统上行为一致。
 - 每个步骤都是独立的脚本，也可以单独运行（`pnpm run format:annealer`）。
 
-```bash
-pnpm add -D npm-run-all2
-```
+<PackageManagerTabs command="install -D npm-run-all2" />
 
 使用 oxfmt 和 oxlint：
 
