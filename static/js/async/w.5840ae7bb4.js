@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunk_annealer_docs=self.rspackChunk_annealer_docs||[]).push([["w"],{uC(e,a,s){s.N(a);var r=s.r("MyD"),t=s.r("Qv"),l=s.r("Nv");let n=class extends r.default{static get eventBeforeChangeSelection(){return"cds-table-change-selection-all"}};var c=n=l.A([t.Q("cds-table-header-row")],n);s.d(a,{},{default:c})}}]);

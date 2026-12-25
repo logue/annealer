@@ -1,11 +1,5 @@
 > For AI agents: the complete documentation index is available at /annealer/ja/llms.txt, the full documentation bundle is available at /annealer/ja/llms-full.txt.
 
-***
-
-title: バンドラープラグイン
-description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。
-------------------------------------------------------------------------------
-
 # バンドラープラグイン
 
 `@annealer/unplugin` は、バンドラーの中で annealer を実行します。Vite や Rsbuild が HTML、Vue、スタイルシートのファイルを読み込むと、プラグインがその順序を検査し、並べ替えが必要なら警告を出します。`fix` を有効にすると、警告の代わりに並べ替えた内容をファイルに書き戻します。
@@ -18,31 +12,67 @@ description: @annealer/unplugin で、Vite や Rsbuild がソースを読み込�
 
 ## インストール
 
-```bash
+
+```sh [npm]
+npm install -D @annealer/unplugin
+```
+
+```sh [yarn]
+yarn add -D @annealer/unplugin
+```
+
+```sh [pnpm]
 pnpm add -D @annealer/unplugin
 ```
 
-## Vite
+```sh [bun]
+bun add -D @annealer/unplugin
+```
+
+```sh [deno]
+deno add -D npm:@annealer/unplugin
+```
+
+```sh [vlt]
+vlt install -D @annealer/unplugin
+```
+
+
+## 設定 \{#setup}
+
+**Vite**
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+**Rstack**
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// アプリケーション（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// ライブラリ（Rslib）
+define.lib({
+  // 既定の node ではスタイルシートが処理されません。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+Rstack CLI を使わずに Rsbuild や Rslib を直接使う場合は、同じ `@annealer/unplugin/rsbuild` のプラグインを `rsbuild.config.ts` や `rslib.config.ts` の `plugins` に追加します。
 
 ## 処理の対象
 

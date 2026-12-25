@@ -12,31 +12,67 @@
 
 ## 安装
 
-```bash
+
+```sh [npm]
+npm install -D @annealer/unplugin
+```
+
+```sh [yarn]
+yarn add -D @annealer/unplugin
+```
+
+```sh [pnpm]
 pnpm add -D @annealer/unplugin
 ```
 
-## Vite
+```sh [bun]
+bun add -D @annealer/unplugin
+```
+
+```sh [deno]
+deno add -D npm:@annealer/unplugin
+```
+
+```sh [vlt]
+vlt install -D @annealer/unplugin
+```
+
+
+## 配置 \{#setup}
+
+**Vite**
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+**Rstack**
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// 应用（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// 库（Rslib）
+define.lib({
+  // 默认的 node 不处理样式表。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+如果不使用 Rstack CLI，而是直接使用 Rsbuild 或 Rslib，请把同一个 `@annealer/unplugin/rsbuild` 插件添加到 `rsbuild.config.ts` 或 `rslib.config.ts` 的 `plugins` 中。
 
 ## 处理范围
 

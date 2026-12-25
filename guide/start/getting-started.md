@@ -13,8 +13,33 @@ annealer has four entry points that share the same Rust core:
 
 The npm package includes `anyl` as a Node.js command:
 
-```bash
+
+```sh [npm]
+npm install -D annealer
+```
+
+```sh [yarn]
+yarn add -D annealer
+```
+
+```sh [pnpm]
 pnpm add -D annealer
+```
+
+```sh [bun]
+bun add -D annealer
+```
+
+```sh [deno]
+deno add -D npm:annealer
+```
+
+```sh [vlt]
+vlt install -D annealer
+```
+
+
+```bash
 pnpm exec anyl --help
 ```
 
@@ -51,11 +76,34 @@ format(source, { language: 'html', profile: yamlText });
 
 ## Bundler plugin
 
-```ts
-// vite.config.ts (Rsbuild: '@annealer/unplugin/rsbuild')
+**Vite**
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+**Rstack**
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// Applications (Rsbuild)
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// Libraries (Rslib)
+define.lib({
+  // The default target, node, ignores stylesheets.
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
@@ -131,9 +179,31 @@ We recommend chaining the steps with `run-s` from [npm-run-all2](https://github.
 - It doesn't depend on the shell that runs the script, so it behaves the same on every OS.
 - Each step is a script of its own, so it can also run alone (`pnpm run format:annealer`).
 
-```bash
+
+```sh [npm]
+npm install -D npm-run-all2
+```
+
+```sh [yarn]
+yarn add -D npm-run-all2
+```
+
+```sh [pnpm]
 pnpm add -D npm-run-all2
 ```
+
+```sh [bun]
+bun add -D npm-run-all2
+```
+
+```sh [deno]
+deno add -D npm:npm-run-all2
+```
+
+```sh [vlt]
+vlt install -D npm-run-all2
+```
+
 
 With oxfmt and oxlint:
 

@@ -12,31 +12,67 @@ Vite and Rsbuild are the supported bundlers. The package also has entries for Rs
 
 ## Install
 
-```bash
+
+```sh [npm]
+npm install -D @annealer/unplugin
+```
+
+```sh [yarn]
+yarn add -D @annealer/unplugin
+```
+
+```sh [pnpm]
 pnpm add -D @annealer/unplugin
 ```
 
-## Vite
+```sh [bun]
+bun add -D @annealer/unplugin
+```
+
+```sh [deno]
+deno add -D npm:@annealer/unplugin
+```
+
+```sh [vlt]
+vlt install -D @annealer/unplugin
+```
+
+
+## Setup
+
+**Vite**
 
 ```ts title="vite.config.ts"
-import annealer from '@annealer/unplugin/vite';
 import { defineConfig } from 'vite';
 
+import annealer from '@annealer/unplugin/vite';
+
 export default defineConfig({
   plugins: [annealer({ fix: true })]
 });
 ```
 
-## Rsbuild
+**Rstack**
 
-```ts title="rsbuild.config.ts"
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
 import annealer from '@annealer/unplugin/rsbuild';
-import { defineConfig } from '@rsbuild/core';
 
-export default defineConfig({
+// Applications (Rsbuild)
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// Libraries (Rslib)
+define.lib({
+  // The default target, node, ignores stylesheets.
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
+
+If you use Rsbuild or Rslib without Rstack CLI, add the same `@annealer/unplugin/rsbuild` plugin to `plugins` in `rsbuild.config.ts` or `rslib.config.ts`.
 
 ## What is processed
 

@@ -13,8 +13,33 @@ annealer 有四个入口，共用同一个 Rust 核心：
 
 npm 包包含 Node.js 版的 `anyl`：
 
-```bash
+
+```sh [npm]
+npm install -D annealer
+```
+
+```sh [yarn]
+yarn add -D annealer
+```
+
+```sh [pnpm]
 pnpm add -D annealer
+```
+
+```sh [bun]
+bun add -D annealer
+```
+
+```sh [deno]
+deno add -D npm:annealer
+```
+
+```sh [vlt]
+vlt install -D annealer
+```
+
+
+```bash
 pnpm exec anyl --help
 ```
 
@@ -51,11 +76,34 @@ format(source, { language: 'html', profile: yamlText });
 
 ## 打包工具插件 \{#bundler-plugin}
 
-```ts
-// vite.config.ts（Rsbuild 使用 '@annealer/unplugin/rsbuild'）
+**Vite**
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+**Rstack**
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// 应用（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// 库（Rslib）
+define.lib({
+  // 默认的 node 不处理样式表。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
@@ -131,9 +179,31 @@ export default defineConfig({
 - 不依赖运行脚本的 shell，因此在所有操作系统上行为一致。
 - 每个步骤都是独立的脚本，也可以单独运行（`pnpm run format:annealer`）。
 
-```bash
+
+```sh [npm]
+npm install -D npm-run-all2
+```
+
+```sh [yarn]
+yarn add -D npm-run-all2
+```
+
+```sh [pnpm]
 pnpm add -D npm-run-all2
 ```
+
+```sh [bun]
+bun add -D npm-run-all2
+```
+
+```sh [deno]
+deno add -D npm:npm-run-all2
+```
+
+```sh [vlt]
+vlt install -D npm-run-all2
+```
+
 
 使用 oxfmt 和 oxlint：
 

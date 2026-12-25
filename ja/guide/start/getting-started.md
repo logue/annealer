@@ -13,8 +13,33 @@ annealer には、同じ Rust コアを使う 4 つの入口があります。
 
 npm パッケージには、Node.js 版の `anyl` が含まれています。
 
-```bash
+
+```sh [npm]
+npm install -D annealer
+```
+
+```sh [yarn]
+yarn add -D annealer
+```
+
+```sh [pnpm]
 pnpm add -D annealer
+```
+
+```sh [bun]
+bun add -D annealer
+```
+
+```sh [deno]
+deno add -D npm:annealer
+```
+
+```sh [vlt]
+vlt install -D annealer
+```
+
+
+```bash
 pnpm exec anyl --help
 ```
 
@@ -51,11 +76,34 @@ format(source, { language: 'html', profile: yamlText });
 
 ## バンドラープラグイン \{#bundler-plugin}
 
-```ts
-// vite.config.ts（Rsbuild では '@annealer/unplugin/rsbuild'）
+**Vite**
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
 import annealer from '@annealer/unplugin/vite';
 
 export default defineConfig({
+  plugins: [annealer({ fix: true })]
+});
+```
+
+**Rstack**
+
+```ts title="rstack.config.ts"
+import { define } from 'rstack';
+
+import annealer from '@annealer/unplugin/rsbuild';
+
+// アプリケーション（Rsbuild）
+define.app({
+  plugins: [annealer({ fix: true })]
+});
+
+// ライブラリ（Rslib）
+define.lib({
+  // 既定の node ではスタイルシートが処理されません。
+  output: { target: 'web' },
   plugins: [annealer({ fix: true })]
 });
 ```
@@ -131,9 +179,31 @@ annealer は、フォーマッターやリンター（oxfmt、Prettier、oxlint�
 - スクリプトを実行するシェルに依存しないので、どの OS でも同じように動きます。
 - 各段階が独立したスクリプトになるので、単独でも実行できます（`pnpm run format:annealer`）。
 
-```bash
+
+```sh [npm]
+npm install -D npm-run-all2
+```
+
+```sh [yarn]
+yarn add -D npm-run-all2
+```
+
+```sh [pnpm]
 pnpm add -D npm-run-all2
 ```
+
+```sh [bun]
+bun add -D npm-run-all2
+```
+
+```sh [deno]
+deno add -D npm:npm-run-all2
+```
+
+```sh [vlt]
+vlt install -D npm-run-all2
+```
+
 
 oxfmt と oxlint の場合:
 
