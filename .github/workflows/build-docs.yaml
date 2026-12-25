@@ -48,6 +48,8 @@ jobs:
           pnpm run build:rspress
 
       - name: Deploy to gh-pages 🚀
+        # Pull requests only check that the site builds.
+        if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
