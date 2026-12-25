@@ -65,8 +65,9 @@ for (const path of members('crates', 'Cargo.toml')) {
 execFileSync('cargo', ['update', '--workspace', '--offline'], { cwd: root, stdio: 'inherit' });
 
 // The root package.json has no version, so pass it explicitly instead of `-p`.
+// Pass the tag name (`vX.Y.Z`): the compare links are built from it.
 try {
-  execFileSync('auto-changelog', ['--latest-version', version, '--commit-limit', 'false'], {
+  execFileSync('auto-changelog', ['--latest-version', `v${version}`, '--commit-limit', 'false'], {
     cwd: root,
     stdio: 'inherit'
   });
