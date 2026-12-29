@@ -9,7 +9,7 @@
     "preview": "rs preview"
   },
   "dependencies": {
-    "@c60/codemirror-theme": "^0.1.0",
+    "@c60/codemirror-theme": "^0.2.0",
     "annealer": "workspace:*"
   },
   "devDependencies": {
@@ -28,6 +28,6 @@
     "@tsconfig/node-lts": "^26.0.1",
     "rstack": "catalog:",
     "typescript": "^7.1.2",
-    "vue-codemirror6": "^1.9.0"
+    "vue-codemirror6": "^1.9.1"
   }
 }
