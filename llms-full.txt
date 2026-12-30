@@ -78,7 +78,8 @@ Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorder
 - Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, grouped by property. Only the order changes; formatting is left to a formatter.
 - Opt-in declaration order inside static `style` attributes.
 - [Disable directives](/annealer/guide/features/disable-directives.md) in markup and stylesheet comments.
-- Planned: [value ordering](/annealer/guide/design/value-ordering.md) for static `class` attributes, and [library profiles](/annealer/guide/design/library-profiles.md).
+- Opt-in [class order](/annealer/guide/features/class-order.md) inside static `class` attributes.
+- Planned: discovery of [library profiles](/annealer/guide/design/library-profiles.md) in a project's dependencies.
 - Svelte is not part of the first release. The profile-based design should allow adding it later without a redesign.
 
 ## Non-goals
@@ -144,10 +145,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-To build the native CLI from the repository instead:
+To install the native CLI from [crates.io](https://crates.io/crates/annealer) instead (needs a Rust toolchain):
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 Then format files:
@@ -518,7 +519,7 @@ a {
 
 The groups live in a **stylesheet order**, a YAML file of its own, separate from the attribute profiles (like [class orders](/annealer/guide/features/class-order.md)). One stylesheet order serves every place stylesheets appear:
 
-- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files use it directly. They don't depend on the `html` or `vue` profile.
+- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files use the order the attribute profile names in `stylesheet.order`. The built-in profiles name `default`, which also applies when a profile has no `stylesheet` section.
 - `<style>` blocks in HTML and Vue (including `lang="scss"`, `"less"` and `"sass"`) and opt-in `style` attributes use the order the attribute profile names in `stylesheet.order`.
 
 annealer ships one built-in stylesheet order, `default` (`crates/annealer/stylesheet-orders/default.yaml`). Pick another one with `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript); it overrides the profile's `stylesheet.order`.
@@ -697,7 +698,7 @@ annealer can reorder the classes inside static `class` attributes. The order com
 It is off by default. Turn it on with a class order name or file:
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -735,7 +736,7 @@ Differences from running Tailwind:
 The `bootstrap` class order is **not an official Bootstrap order**. Bootstrap doesn't define a class order; this one is annealer's own proposal, derived from Bootstrap's CSS. It targets Bootstrap 6, which is itself still an alpha, so both the order and the classes it knows may change in any release without notice.
 :::
 
-The built-in `bootstrap` class order is for Bootstrap 6 (generated from `6.0.0-alpha.1`). Bootstrap has no official class sorter, so the order follows Bootstrap's own cascade:
+The built-in `bootstrap` class order is for Bootstrap 6 (generated from `6.0.0-alpha.2`). Bootstrap has no official class sorter, so the order follows Bootstrap's own cascade:
 
 1. Classes of the `layout`, `content`, `forms`, `components` and `helpers` cascade layers (`row`, `col-6`, `btn`, `card`, `theme-primary`, …), layer by layer. Within a layer, classes go by name, so a base class precedes its modifiers (`btn btn-solid`).
 2. Utilities (`d-flex`, `mt-3`, `text-center`, …), by the CSS property they set, in the order Bootstrap's utilities layer sets them.
@@ -879,7 +880,7 @@ A framework's canonical class order is a design decision of that framework, not 
 
 ### The profile format is a public contract
 
-Third parties are expected to write and ship profiles. Before the proposal, `schemaVersion`, the JSON Schema and the format documentation must be stable. Profiles distributed outside annealer also need a loading path (for example, `extends` resolving a file shipped in a package).
+Third parties are expected to write and ship profiles. Before the proposal, `schemaVersion`, the JSON Schema and the format documentation must be stable. Profiles shipped in a package are loaded by name with [`plugin`](/annealer/api/profile.md#plugin).
 
 ### An approximate, self-contained order
 
@@ -908,7 +909,7 @@ Reordering classes doesn't change CSS semantics. Duplicate classes are kept (rem
 ## Open questions
 
 - Infix breakpoints (Bootstrap's `col-md-6`, `d-lg-none`) are not a separate axis yet. A profile can only rank them through patterns.
-- How attribute profiles compose (for example `extends: vue`). This also serves library-specific attribute rules.
+- The final design of how attribute profiles compose (for example `extends: vue`, which is provisional). This also serves library-specific attribute rules.
 
 
 
@@ -931,7 +932,7 @@ annealer will support rule settings specific to a library (a UI kit, a CSS frame
 - normalization options,
 - class value order (see [Value ordering](/annealer/guide/design/value-ordering.md)).
 
-The mechanisms are kept general and data-driven, so a library profile can extend or override them. This will likely need profile composition (`extends`) and per-tag or per-component overrides.
+The mechanisms are kept general and data-driven, so a library profile can extend or override them. Profile composition ([`extends`](/annealer/api/profile.md#extends)) is implemented provisionally; per-tag or per-component overrides will likely be needed too.
 
 ## Discovery policy
 
@@ -982,7 +983,7 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 - **Profiles are YAML, not code.** HTML, Vue and future profiles are data. Each profile has `schemaVersion`, because the format is as much a public API as the Rust function signature.
 - **Strict validation.** Unknown keys are rejected when the profile is parsed, so typos surface immediately. A JSON Schema (draft-07) is provided for editor support. Two rules that draft-07 can't express (exactly one fallback group, unique group names) are checked only by the loader.
 - **Stylesheet orders are their own profiles**, separate from attribute profiles, so standalone stylesheets and `<style>` blocks in HTML and Vue share one definition.
-- **Only the order changes.** annealer moves declarations as written, group by group, and never sorts within a group, since that could change the result. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
+- **Only the order changes.** annealer moves declarations as written, group by group, and by default doesn't sort within a group, since that could change the result. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
 - **The npm package embeds the WebAssembly binary** as base64 instead of shipping a separate `.wasm` file. The cost is about 33% more bytes before compression. In return, `format()` is synchronous and needs no bundler or loader setup.
 
 ## Decisions made during implementation
@@ -1004,8 +1005,8 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 ## Open items
 
 - Svelte profile.
-- [Value ordering](/annealer/guide/design/value-ordering.md) for static `class` attributes (Tailwind approximation, Bootstrap proposal).
-- [Library profiles](/annealer/guide/design/library-profiles.md), profile composition (`extends`) and per-tag or per-component overrides.
+- The open questions of [value ordering](/annealer/guide/design/value-ordering.md), and the proposal of a class order to Bootstrap.
+- Discovery of [library profiles](/annealer/guide/design/library-profiles.md), the final design of profile composition (`extends`), and per-tag or per-component overrides.
 - Fixtures taken from real projects, in addition to the hand-written ones.
 
 
@@ -1152,7 +1153,7 @@ Reorders attributes (HTML, Vue) or declarations (CSS, SCSS, Sass, Less).
 - `options.language`: the input language. Default: `'html'`.
 - `options.profile`: a built-in profile name (`'html'`, `'vue'`) or the YAML text of a profile. Default: the built-in profile for `language`.
 - `options.classOrder`: a built-in class order name (`'tailwind'`, or the experimental, unofficial `'bootstrap'`) or the YAML text of a class order. Orders the classes of static `class` attributes and overrides the profile's `classOrder`. Default: classes keep their order. See [Class order](/annealer/guide/features/class-order.md).
-- `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: `default` for standalone stylesheets, the profile's `stylesheet.order` in markup. See [Stylesheets](/annealer/guide/concepts/stylesheets.md#stylesheet-orders).
+- `options.stylesheetOrder`: a built-in stylesheet order name (`'default'`) or the YAML text of a stylesheet order. Orders stylesheet declarations (standalone stylesheets, `<style>`, `style`) and overrides the profile's `stylesheet.order`. Default: the profile's `stylesheet.order`; without one, standalone stylesheets use `default`. See [Stylesheets](/annealer/guide/concepts/stylesheets.md#stylesheet-orders).
 - `options.resolvePlugin`: `(name, from?) => string | undefined`. Returns the YAML text of package `name`'s profile for the profile's [`plugin`](/annealer/api/profile.md#plugin) entries, or `undefined` when there is none. `from` is the package whose profile names `name`. Without it, a profile with `plugin` entries is an error.
 - `options.onWarning`: `(message) => void`. Receives problems that don't stop formatting, such as a [`plugin`](/annealer/api/profile.md#version-pins) entry skipped because its version pin doesn't match. Default: `console.warn`.
 
@@ -1260,27 +1261,27 @@ Vite and Rsbuild are the supported bundlers. The package also has entries for Rs
 
 
 ```sh [npm]
-npm install -D @annealer/unplugin
+npm install -D annealer @annealer/unplugin
 ```
 
 ```sh [yarn]
-yarn add -D @annealer/unplugin
+yarn add -D annealer @annealer/unplugin
 ```
 
 ```sh [pnpm]
-pnpm add -D @annealer/unplugin
+pnpm add -D annealer @annealer/unplugin
 ```
 
 ```sh [bun]
-bun add -D @annealer/unplugin
+bun add -D annealer @annealer/unplugin
 ```
 
 ```sh [deno]
-deno add -D npm:@annealer/unplugin
+deno add -D npm:annealer npm:@annealer/unplugin
 ```
 
 ```sh [vlt]
-vlt install -D @annealer/unplugin
+vlt install -D annealer @annealer/unplugin
 ```
 
 
@@ -1453,7 +1454,7 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 | `normalize` | object | | Attribute name rewrites. |
 | `layout` | object | | Start-tag layout rules. |
 | `groups` | array | yes¹ | Attribute groups in output order. |
-| `stylesheet` | object | | Stylesheet formatting. Omit it to leave stylesheets untouched. |
+| `stylesheet` | object | | Stylesheet declaration order. See [`stylesheet`](#stylesheet). |
 | `classOrder` | string \| object | | Class order for static `class` attributes. Omit it to keep classes in their order. |
 
 ¹ Not required with `extends` or `plugin`; the merged profile must have them.
@@ -1582,10 +1583,10 @@ See [Stylesheets](/annealer/guide/concepts/stylesheets.md) for details.
 
 | Key | Type | Default | Description |
 | - | - | - | - |
-| `order` | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](/annealer/guide/concepts/stylesheets.md#stylesheet-orders). |
+| `order` | string \| object | `default` | Stylesheet order for `<style>` blocks, `style` attributes and standalone stylesheets: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](/annealer/guide/concepts/stylesheets.md#stylesheet-orders). |
 | `styleAttribute` | boolean | `false` | Also order declarations in static `style` attributes. |
 
-Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files are always reordered: with `order`, or with the built-in `default` order when there is no `stylesheet` section.
 
 ## `classOrder`
 
@@ -1597,7 +1598,7 @@ classOrder: tailwind
 
 ## Class order profiles
 
-A class order profile is a YAML file of its own, passed with `--class-order` or `classOrder`, or written inline under a profile's `classOrder`. The JSON Schema is `crates/annealer/schema/class-order.schema.json`; the built-in one is [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders).
+A class order profile is a YAML file of its own, passed with `--class-order` or `classOrder`, or written inline under a profile's `classOrder`. The JSON Schema is `crates/annealer/schema/class-order.schema.json`; the built-in ones are in [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders).
 
 | Key | Type | Default | Description |
 | - | - | - | - |

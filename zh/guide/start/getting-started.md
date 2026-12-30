@@ -43,10 +43,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-也可以从仓库构建原生 CLI：
+也可以从 [crates.io](https://crates.io/crates/annealer) 安装原生 CLI（需要 Rust 工具链）：
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 然后格式化文件：
@@ -165,7 +165,7 @@ define.lib({
 
 请在格式化工具和 linter（oxfmt、Prettier、oxlint、Rslint 等）**之前**运行 annealer：
 
-1. **annealer** 对属性、类和声明排序，并可能把开始标签拆成多行。
+1. **annealer** 对属性、类和声明排序，并可能把起始标签拆成多行。
 2. **格式化工具**随后决定排序后代码的最终空白和换行。
 3. **linter** 最后运行，检查（或 `--fix`）格式化后的结果。
 

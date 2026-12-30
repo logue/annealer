@@ -6,12 +6,12 @@
 <script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["zh",{"en":"/annealer/guide/design/library-profiles","ja":"/annealer/ja/guide/design/library-profiles"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.f95daa293e.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-30ca213b5268.f2a1da70f6.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-30ca213b5268.e3cab67e46.js" as="script">
 <script defer src="/annealer/static/js/styles.a5df147de1.js"></script>
 <script defer src="/annealer/static/js/lib-react.517a6e22cb.js"></script>
 <script defer src="/annealer/static/js/lib-router.bfb54ffca2.js"></script>
 <script defer src="/annealer/static/js/2.a46c6721cd.js"></script>
-<script defer src="/annealer/static/js/index.2c561428de.js"></script>
+<script defer src="/annealer/static/js/index.5698b4c0c9.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta name="author" content="Logue">
@@ -37,7 +37,7 @@
 <cds-list-item>规范化选项，</cds-list-item>
 <cds-list-item>类值顺序（参见<a href="/annealer/zh/guide/design/value-ordering" class="rp-link">值排序</a>）。</cds-list-item>
 </cds-unordered-list>
-<p>这些机制保持通用且由数据驱动，因此库配置文件可以扩展或覆盖它们。这很可能需要配置文件组合（<code>extends</code>）以及按标签或按组件的覆盖。</p>
+<p>这些机制保持通用且由数据驱动，因此库配置文件可以扩展或覆盖它们。配置文件组合（<a href="/annealer/zh/api/profile#extends" class="rp-link"><code>extends</code></a>）已暂定实现；很可能还需要按标签或按组件的覆盖。</p>
 <h2 class="rp-toc-include" id="discovery-policy"><a href="#discovery-policy" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>发现策略</h2>
 <h3 class="rp-toc-include" id="detected-by-annealer-yaml-in-the-package"><a href="#detected-by-annealer-yaml-in-the-package" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>通过包内的 <code>annealer.yaml</code> 检测</h3>
 <p>当包的根目录中含有 <code>annealer.yaml</code> 时，该包即提供库配置文件。该文件的存在是唯一的信号。annealer 不使用包名约定，也不根据包的内容进行猜测。</p>

@@ -28,7 +28,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`: 入力の言語。既定は `'html'`。
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
-- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
+- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定ではプロファイルの `stylesheet.order` を使い、それがなければ単体のスタイルシートは `default` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
 - `options.resolvePlugin`: `(name, from?) => string | undefined`。プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージ `name` のプロファイルの YAML テキストを返します。ない場合は `undefined` を返します。`from` は `name` を指定したプロファイルのパッケージです。指定しないと、`plugin` を持つプロファイルはエラーになります。
 - `options.onWarning`: `(message) => void`。整形を止めない問題を受け取ります。たとえば、バージョンの固定が一致しないために読み飛ばした [`plugin`](/annealer/ja/api/profile.md#version-pins) の項目です。既定は `console.warn` です。
 

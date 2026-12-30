@@ -78,7 +78,8 @@ annealer 并不是 `vue/attributes-order` 的竞争对手。它继承并扩展�
 - 按属性分组排列 `<style>` 块和独立文件中的 CSS/SCSS/Sass/Less 声明。仅改变顺序；格式交由格式化工具处理。
 - 可选择对静态 `style` 属性中的声明排序。
 - 标记和样式表注释中的[禁用指令](/annealer/zh/guide/features/disable-directives.md)。
-- 计划中：静态 `class` 属性的[值排序](/annealer/zh/guide/design/value-ordering.md)和[库配置文件](/annealer/zh/guide/design/library-profiles.md)。
+- 可选择对静态 `class` 属性中的类排序（[类顺序](/annealer/zh/guide/features/class-order.md)）。
+- 计划中：在项目依赖中发现[库配置文件](/annealer/zh/guide/design/library-profiles.md)。
 - Svelte 不在首个版本的范围内。基于配置文件的设计应当允许日后在不重新设计的情况下加入。
 
 ## 非目标 \{#non-goals}
@@ -144,10 +145,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-也可以从仓库构建原生 CLI：
+也可以从 [crates.io](https://crates.io/crates/annealer) 安装原生 CLI（需要 Rust 工具链）：
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 然后格式化文件：
@@ -266,7 +267,7 @@ define.lib({
 
 请在格式化工具和 linter（oxfmt、Prettier、oxlint、Rslint 等）**之前**运行 annealer：
 
-1. **annealer** 对属性、类和声明排序，并可能把开始标签拆成多行。
+1. **annealer** 对属性、类和声明排序，并可能把起始标签拆成多行。
 2. **格式化工具**随后决定排序后代码的最终空白和换行。
 3. **linter** 最后运行，检查（或 `--fix`）格式化后的结果。
 
@@ -491,7 +492,7 @@ url: /annealer/zh/guide/concepts/stylesheets.md
 
 样式表声明与属性一样按 **属性分组** 排列：按输出顺序列出 `border`（`border`、`border-*`、`outline` 等）、`font`（`font`、`font-*`、`line-height` 等）等分组。
 
-**默认只分组，不排序。** 与属性分组（HTML、Vue 中组内排序是启用的）的区别是，默认 **组内声明不排序**，保持源代码中的顺序。组内重排可能改变结果（`border-color` 之后的 `border: 0` 会重置颜色，交换后则不会），因此各分组没有 `sort`。如果仍需组内排序，可在样式表顺序中设置 `declarationOrder`（malva 的 `smacss`、`concentric` 或 `alphabetical`）。
+**默认只分组，不排序。** 与属性分组的区别是，默认 **组内声明不排序**，保持源代码中的顺序。组内重排可能改变结果（`border-color` 之后的 `border: 0` 会重置颜色，交换后则不会），因此各分组没有 `sort`。如果仍需组内排序，可在样式表顺序中设置 `declarationOrder`（malva 的 `smacss`、`concentric` 或 `alphabetical`）。
 
 ```css
 /* 之前 */
@@ -518,7 +519,7 @@ a {
 
 分组定义在 **样式表顺序** 中，这是一个独立的 YAML 文件，与属性配置文件分开（与 [类顺序](/annealer/zh/guide/features/class-order.md) 相同）。一个样式表顺序用于所有出现样式表的地方：
 
-- 独立的 `.css`、`.scss`、`.sass`（缩进语法）和 `.less` 文件直接使用它，不依赖 `html` 或 `vue` 配置文件。
+- 独立的 `.css`、`.scss`、`.sass`（缩进语法）和 `.less` 文件使用属性配置文件 `stylesheet.order` 指定的顺序。内置配置文件指定的是 `default`；配置文件没有 `stylesheet` 部分时也使用 `default`。
 - HTML 和 Vue 中的 `<style>` 块（包括 `lang="scss"`、`"less"`、`"sass"`）以及可选的 `style` 属性，使用属性配置文件 `stylesheet.order` 指定的顺序。
 
 annealer 内置一个样式表顺序 `default`（`crates/annealer/stylesheet-orders/default.yaml`）。可通过 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript）选择其他顺序，它优先于配置文件的 `stylesheet.order`。
@@ -697,7 +698,7 @@ annealer 可以对静态 `class` 属性中的类重新排序。顺序来自**类
 该功能默认关闭。通过类顺序名称或文件开启：
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -735,7 +736,7 @@ annealer 并不运行 Tailwind。该顺序是数据，由 `scripts/generate-tail
 `bootstrap` 类顺序**不是 Bootstrap 官方的顺序**。Bootstrap 并未定义类顺序，这是 annealer 根据 Bootstrap 的 CSS 推导出的自有提案。其目标 Bootstrap 6 本身仍处于 alpha 阶段，因此顺序和可识别的类都可能在任何版本中不经通知地变化。
 :::
 
-内置的 `bootstrap` 类顺序适用于 Bootstrap 6（由 `6.0.0-alpha.1` 生成）。Bootstrap 没有官方的类排序工具，因此该顺序遵循 Bootstrap 自身的层叠顺序：
+内置的 `bootstrap` 类顺序适用于 Bootstrap 6（由 `6.0.0-alpha.2` 生成）。Bootstrap 没有官方的类排序工具，因此该顺序遵循 Bootstrap 自身的层叠顺序：
 
 1. 层叠层 `layout`、`content`、`forms`、`components`、`helpers` 中的类（`row`、`col-6`、`btn`、`card`、`theme-primary` 等），按层排列。同一层内按名称排序，因此基础类排在修饰类之前（`btn btn-solid`）。
 2. 工具类（`d-flex`、`mt-3`、`text-center` 等），按其设置的 CSS 属性排序，属性顺序即 Bootstrap 工具类层中的出现顺序。
@@ -811,13 +812,13 @@ url: /annealer/zh/guide/features/disable-directives.md
 ```html
 <!-- annealer-disable -->
 <!-- annealer-enable -->
-<!-- annealer-disable-next-line: [reason] -->
+<!-- annealer-disable-next-line: [原因] -->
 ```
 
 ```css
 /* annealer-disable */
 /* annealer-enable */
-/* annealer-disable-next-line: [reason] */
+/* annealer-disable-next-line: [原因] */
 ```
 
 ## 规则 \{#rules}
@@ -833,9 +834,9 @@ url: /annealer/zh/guide/features/disable-directives.md
 - **未知指令会报错。** 以 `annealer-` 开头但不是已知指令的注释（例如拼写错误 `annealer-disabel`）会使运行失败，而不是被忽略。
 
 ```html
-<!-- annealer-disable-next-line: copied from the vendor's docs -->
-<a href="/" id="vendor-link">Kept as written</a>
-<a href="/" id="home">Reordered</a>
+<!-- annealer-disable-next-line: 复制自供应商文档 -->
+<a href="/" id="vendor-link">保持原样</a>
+<a href="/" id="home">重新排序</a>
 ```
 
 ## 实现说明（样式表） \{#implementation-note-stylesheets}
@@ -879,7 +880,7 @@ url: /annealer/zh/guide/design/value-ordering.md
 
 ### 配置文件格式是公共契约 \{#the-profile-format-is-a-public-contract}
 
-预期会有第三方编写和分发配置文件。在提出提案之前，`schemaVersion`、JSON Schema 和格式文档必须稳定。在 annealer 之外分发的配置文件还需要一个加载途径（例如由 `extends` 解析包中附带的文件）。
+预期会有第三方编写和分发配置文件。在提出提案之前，`schemaVersion`、JSON Schema 和格式文档必须稳定。包中附带的配置文件通过 [`plugin`](/annealer/zh/api/profile.md#plugin) 按名称加载。
 
 ### 近似且自包含的顺序 \{#an-approximate-self-contained-order}
 
@@ -908,7 +909,7 @@ Tailwind 的官方顺序来源于每个项目自己的 Tailwind 构建（v4 的 
 ## 待解决的问题 \{#open-questions}
 
 - 中缀断点（Bootstrap 的 `col-md-6`、`d-lg-none`）尚未成为独立的维度。配置文件只能通过模式对其排名。
-- 属性配置文件如何组合（例如 `extends: vue`）。这同样服务于库专用的属性规则。
+- 属性配置文件组合方式的最终设计（例如 `extends: vue`，目前为暂定）。这同样服务于库专用的属性规则。
 
 
 
@@ -931,7 +932,7 @@ annealer 将支持特定于某个库（UI 组件库、CSS 框架）的规则设�
 - 规范化选项，
 - 类值顺序（参见[值排序](/annealer/zh/guide/design/value-ordering.md)）。
 
-这些机制保持通用且由数据驱动，因此库配置文件可以扩展或覆盖它们。这很可能需要配置文件组合（`extends`）以及按标签或按组件的覆盖。
+这些机制保持通用且由数据驱动，因此库配置文件可以扩展或覆盖它们。配置文件组合（[`extends`](/annealer/zh/api/profile.md#extends)）已暂定实现；很可能还需要按标签或按组件的覆盖。
 
 ## 发现策略 \{#discovery-policy}
 
@@ -982,7 +983,7 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 - **配置文件是 YAML，而不是代码。** HTML、Vue 以及未来的配置文件都是数据。每个配置文件都有 `schemaVersion`，因为该格式与 Rust 函数签名一样，都是公共 API。
 - **严格校验。** 解析配置文件时会拒绝未知键，因此拼写错误会立即暴露。另提供 JSON Schema（draft-07）以支持编辑器。draft-07 无法表达的两条规则（恰好一个 fallback 分组、分组名唯一）仅由加载器检查。
 - **样式表顺序是独立的配置文件**，与属性配置文件分开，使独立样式表与 HTML、Vue 中的 `<style>` 块共享同一定义。
-- **只改变顺序。** annealer 按分组原样移动声明，组内不排序，因为那可能改变结果。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
+- **只改变顺序。** annealer 按分组原样移动声明，默认组内不排序，因为那可能改变结果。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
 - **npm 包内嵌 WebAssembly 二进制**（base64），而不是单独提供 `.wasm` 文件。代价是压缩前体积增加约 33%；换来的是 `format()` 为同步函数，并且无需配置打包工具或加载器。
 
 ## 实现过程中的决策 \{#decisions-made-during-implementation}
@@ -1004,8 +1005,8 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 ## 待办事项 \{#open-items}
 
 - Svelte 配置文件。
-- 静态 `class` 属性的[值排序](/annealer/zh/guide/design/value-ordering.md)（Tailwind 近似顺序、Bootstrap 提案）。
-- [库配置文件](/annealer/zh/guide/design/library-profiles.md)、配置文件组合（`extends`）以及按标签或按组件的覆盖。
+- [值排序](/annealer/zh/guide/design/value-ordering.md)中待解决的问题，以及向 Bootstrap 提出类顺序提案。
+- [库配置文件](/annealer/zh/guide/design/library-profiles.md)的发现、配置文件组合（`extends`）的最终设计，以及按标签或按组件的覆盖。
 - 除手写测试用例外，增加取自真实项目的测试用例。
 
 
@@ -1152,7 +1153,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`：输入的语言。默认：`'html'`。
 - `options.profile`：内置配置文件名（`'html'`、`'vue'`）或配置文件的 YAML 文本。默认：与 `language` 对应的内置配置文件。
 - `options.classOrder`：内置类顺序名（`'tailwind'`，或实验性、非官方的 `'bootstrap'`）或类顺序的 YAML 文本。对静态 `class` 属性中的类排序，并覆盖配置文件中的 `classOrder`。默认：类保持原有顺序。参见[类顺序](/annealer/zh/guide/features/class-order.md)。
-- `options.stylesheetOrder`：内置样式表顺序名（`'default'`）或样式表顺序的 YAML 文本。对样式表声明（独立样式表、`<style>`、`style`）排序，并覆盖配置文件中的 `stylesheet.order`。默认：独立样式表使用 `default`，标记中使用配置文件的 `stylesheet.order`。参见[样式表](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。
+- `options.stylesheetOrder`：内置样式表顺序名（`'default'`）或样式表顺序的 YAML 文本。对样式表声明（独立样式表、`<style>`、`style`）排序，并覆盖配置文件中的 `stylesheet.order`。默认：使用配置文件的 `stylesheet.order`；没有时，独立样式表使用 `default`。参见[样式表](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。
 - `options.resolvePlugin`：`(name, from?) => string | undefined`。为配置文件的 [`plugin`](/annealer/zh/api/profile.md#plugin) 项返回包 `name` 的配置文件 YAML 文本，没有时返回 `undefined`。`from` 是指定 `name` 的配置文件所属的包。未提供时，带有 `plugin` 的配置文件会报错。
 - `options.onWarning`：`(message) => void`。接收不会中止格式化的问题，例如因版本固定不匹配而跳过的 [`plugin`](/annealer/zh/api/profile.md#version-pins) 项。默认：`console.warn`。
 
@@ -1260,27 +1261,27 @@ url: /annealer/zh/api/bundler.md
 
 
 ```sh [npm]
-npm install -D @annealer/unplugin
+npm install -D annealer @annealer/unplugin
 ```
 
 ```sh [yarn]
-yarn add -D @annealer/unplugin
+yarn add -D annealer @annealer/unplugin
 ```
 
 ```sh [pnpm]
-pnpm add -D @annealer/unplugin
+pnpm add -D annealer @annealer/unplugin
 ```
 
 ```sh [bun]
-bun add -D @annealer/unplugin
+bun add -D annealer @annealer/unplugin
 ```
 
 ```sh [deno]
-deno add -D npm:@annealer/unplugin
+deno add -D npm:annealer npm:@annealer/unplugin
 ```
 
 ```sh [vlt]
-vlt install -D @annealer/unplugin
+vlt install -D annealer @annealer/unplugin
 ```
 
 
@@ -1408,7 +1409,7 @@ url: /annealer/zh/api/profile.md
 # yaml-language-server: $schema=https://github.com/logue/annealer/raw/refs/heads/main/crates/annealer/schema/profile.schema.json
 schemaVersion: 1
 name: my-profile
-description: My attribute order.
+description: 我的属性顺序。
 
 normalize:
   directiveShorthand: true
@@ -1453,7 +1454,7 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 | `normalize` | object | | 属性名改写。 |
 | `layout` | object | | 起始标签的布局规则。 |
 | `groups` | array | 是¹ | 按输出顺序排列的属性分组。 |
-| `stylesheet` | object | | 样式表格式化。省略时样式表保持不变。 |
+| `stylesheet` | object | | 样式表声明顺序。参见 [`stylesheet`](#stylesheet)。 |
 | `classOrder` | string \| object | | 静态 `class` 属性的类顺序。省略时类保持原有顺序。 |
 
 ¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
@@ -1582,10 +1583,10 @@ version: 1
 
 | 键 | 类型 | 默认 | 说明 |
 | - | - | - | - |
-| `order` | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
+| `order` | string \| object | `default` | `<style>` 块、`style` 属性和独立样式表使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](/annealer/zh/guide/concepts/stylesheets.md#stylesheet-orders)。 |
 | `styleAttribute` | boolean | `false` | 同时对静态 `style` 属性中的声明排序。 |
 
-没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件不使用此部分，而是直接使用样式表顺序。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件始终会重新排序：使用 `order` 指定的顺序；没有 `stylesheet` 部分时使用内置的 `default`。
 
 ## `classOrder` \{#classorder}
 
@@ -1597,7 +1598,7 @@ classOrder: tailwind
 
 ## 类顺序配置文件 \{#class-order-profiles}
 
-类顺序配置文件是一个独立的 YAML 文件，通过 `--class-order` 或 `classOrder` 传入，也可以内联写在配置文件的 `classOrder` 下。其 JSON Schema 为 `crates/annealer/schema/class-order.schema.json`；内置的类顺序为 [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders)。
+类顺序配置文件是一个独立的 YAML 文件，通过 `--class-order` 或 `classOrder` 传入，也可以内联写在配置文件的 `classOrder` 下。其 JSON Schema 为 `crates/annealer/schema/class-order.schema.json`；内置的类顺序位于 [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders)。
 
 | 键 | 类型 | 默认 | 说明 |
 | - | - | - | - |

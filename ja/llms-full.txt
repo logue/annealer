@@ -78,7 +78,8 @@ Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML
 - `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（プロパティのグループごと。変わるのは順序だけで、整形はフォーマッターに任せる）
 - 静的な `style` 属性内の宣言順（オプトイン）
 - マークアップとスタイルシートのコメントによる[無効化ディレクティブ](/annealer/ja/guide/features/disable-directives.md)
-- 予定: 静的な `class` 属性の[値の並べ替え](/annealer/ja/guide/design/value-ordering.md)と[ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)
+- 静的な `class` 属性内の[クラス順](/annealer/ja/guide/features/class-order.md)（オプトイン）
+- 予定: プロジェクトの依存関係からの[ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)の検出
 - Svelte は最初のリリースには含めません。プロファイルベースの設計なので、後から作り直しなしで追加できる見込みです。
 
 ## 対象外
@@ -144,10 +145,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-ネイティブ版の CLI をリポジトリからビルドすることもできます。
+ネイティブ版の CLI を [crates.io](https://crates.io/crates/annealer) からインストールすることもできます（Rust ツールチェーンが必要です）。
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 ファイルを整形します。
@@ -491,7 +492,7 @@ url: /annealer/ja/guide/concepts/stylesheets.md
 
 スタイルシートの宣言は、属性と同じく **プロパティのグループ** で並べます。`border`（`border`、`border-*`、`outline` など）や `font`（`font`、`font-*`、`line-height` など）といったグループを出力順に並べたものです。
 
-**既定では、グループでまとめるだけでソートはしません。** 属性のグループ（HTML・Vue ではグループ内ソートが有効）との違いは、既定で **グループ内では宣言をソートしない** ことです。宣言は書かれた順序のままです。グループ内で順序を入れ替えると意味が変わることがあるためです（`border-color` の後の `border: 0` は色をリセットしますが、逆にすると変わります）。そのため個々のグループに `sort` はありません。それでもグループ内をソートしたい場合は、スタイルシート順序で `declarationOrder`（malva の `smacss`、`concentric`、`alphabetical`）を指定します。
+**既定では、グループでまとめるだけでソートはしません。** 属性のグループとの違いは、既定で **グループ内では宣言をソートしない** ことです。宣言は書かれた順序のままです。グループ内で順序を入れ替えると意味が変わることがあるためです（`border-color` の後の `border: 0` は色をリセットしますが、逆にすると変わります）。そのため個々のグループに `sort` はありません。それでもグループ内をソートしたい場合は、スタイルシート順序で `declarationOrder`（malva の `smacss`、`concentric`、`alphabetical`）を指定します。
 
 ```css
 /* 変更前 */
@@ -516,9 +517,9 @@ a {
 
 ## スタイルシート順序 \{#stylesheet-orders}
 
-グループは **スタイルシート順序** という独立した YAML ファイルに定義します。属性のプロファイルとは別のファイルです（[クラス順序](/annealer/ja/guide/features/class-order.md) と同じ扱い）。1 つのスタイルシート順序を、スタイルシートが現れるすべての場所で使います。
+グループは **スタイルシート順序** という独立した YAML ファイルに定義します。属性のプロファイルとは別のファイルです（[クラス順](/annealer/ja/guide/features/class-order.md) と同じ扱い）。1 つのスタイルシート順序を、スタイルシートが現れるすべての場所で使います。
 
-- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイルは、スタイルシート順序を直接使います。`html` や `vue` のプロファイルには依存しません。
+- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイルでは、属性プロファイルの `stylesheet.order` に指定された順序を使います。組み込みプロファイルの指定は `default` で、プロファイルに `stylesheet` セクションがない場合も `default` を使います。
 - HTML と Vue の `<style>` ブロック（`lang="scss"`、`"less"`、`"sass"` を含む）と、オプトインの `style` 属性では、属性プロファイルの `stylesheet.order` に指定された順序を使います。
 
 組み込みのスタイルシート順序は `default`（`crates/annealer/stylesheet-orders/default.yaml`）の 1 つです。別の順序は `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）で指定します。これはプロファイルの `stylesheet.order` より優先されます。
@@ -697,7 +698,7 @@ annealer は静的な `class` 属性内のクラスを並べ替えられます�
 既定では無効です。クラス順の名前かファイルを指定すると有効になります。
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -709,7 +710,7 @@ format(source, { language: 'vue', classOrder: 'tailwind' });
 
 ## 組み込み: `tailwind`
 
-組み込みの `tailwind` は、`eslint-plugin-tailwindcss`（`classnames-order`）と `prettier-plugin-tailwindcss` が適用する並び順に従います。どちらもこの順序を Tailwind CSS のコンパイラから得ています。
+組み込みの `tailwind` は、`eslint-plugin-tailwindcss`（`classnames-order`）と `prettier-plugin-tailwindcss` が適用する並び順に従います。どちらもこの順序を Tailwind CSS のコンパイラーから得ています。
 
 <!-- prettier-ignore -->
 
@@ -735,7 +736,7 @@ Tailwind を実行する場合との違い:
 `bootstrap` のクラス順は **Bootstrap 公式の並び順ではありません**。Bootstrap はクラス順を定めておらず、これは Bootstrap の CSS から導いた annealer 独自の提案です。対象の Bootstrap 6 自体もまだアルファ版のため、並び順も認識するクラスも、予告なくどのリリースでも変わる可能性があります。
 :::
 
-組み込みの `bootstrap` は Bootstrap 6 用のクラス順です（`6.0.0-alpha.1` から生成）。Bootstrap には公式のクラス並べ替えツールがないため、Bootstrap 自身のカスケード順に従います。
+組み込みの `bootstrap` は Bootstrap 6 用のクラス順です（`6.0.0-alpha.2` から生成）。Bootstrap には公式のクラス並べ替えツールがないため、Bootstrap 自身のカスケード順に従います。
 
 1. カスケードレイヤー `layout`、`content`、`forms`、`components`、`helpers` のクラス（`row`、`col-6`、`btn`、`card`、`theme-primary` など）をレイヤー順に。同じレイヤー内では名前順なので、基底クラスが修飾クラスより前に来ます（`btn btn-solid`）。
 2. ユーティリティ（`d-flex`、`mt-3`、`text-center` など）を、設定する CSS プロパティの順に。プロパティの順序は Bootstrap のユーティリティレイヤーでの出現順です。
@@ -879,7 +880,7 @@ url: /annealer/ja/guide/design/value-ordering.md
 
 ### プロファイル形式は公開された契約
 
-サードパーティがプロファイルを書いて配布することを想定しているため、提案の前に `schemaVersion`、JSON Schema、形式のドキュメントを安定させる必要があります。annealer の外で配布されるプロファイルには、読み込む手段（たとえばパッケージに含まれるファイルを解決する `extends`）も必要です。
+サードパーティがプロファイルを書いて配布することを想定しているため、提案の前に `schemaVersion`、JSON Schema、形式のドキュメントを安定させる必要があります。パッケージに含まれるプロファイルは、[`plugin`](/annealer/ja/api/profile.md#plugin) に名前を指定して読み込みます。
 
 ### 近似的で自己完結した順序
 
@@ -908,7 +909,7 @@ Tailwind の正式な順序は、各プロジェクトの Tailwind ビルド（v
 ## 未解決の論点
 
 - 中置のブレークポイント（Bootstrap の `col-md-6`、`d-lg-none`）はまだ独立した軸ではありません。プロファイルではパターンでしか順位付けできません。
-- 属性プロファイルをどう組み合わせるか（たとえば `extends: vue`）。これはライブラリ固有の属性ルールにも使えます。
+- 属性プロファイルの組み合わせ方の最終的な仕様（たとえば `extends: vue`。現在は暫定）。これはライブラリ固有の属性ルールにも使えます。
 
 
 
@@ -931,7 +932,7 @@ annealer は、ライブラリ（UI キットや CSS フレームワーク）固
 - 正規化オプション
 - クラスの値の順序（[値の並べ替え](/annealer/ja/guide/design/value-ordering.md)を参照）
 
-ライブラリプロファイルがこれらを拡張・上書きできるよう、仕組みは汎用的でデータ駆動のまま保ちます。プロファイルの合成（`extends`）や、タグ・コンポーネント単位の上書きが必要になる見込みです。
+ライブラリプロファイルがこれらを拡張・上書きできるよう、仕組みは汎用的でデータ駆動のまま保ちます。プロファイルの合成（[`extends`](/annealer/ja/api/profile.md#extends)）は暫定的に実装済みです。タグ・コンポーネント単位の上書きも必要になる見込みです。
 
 ## 検出方針
 
@@ -982,7 +983,7 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 - **プロファイルはコードではなく YAML。** HTML、Vue、今後のプロファイルはすべてデータです。プロファイル形式は Rust の関数シグネチャと同じく公開 API なので、各プロファイルに `schemaVersion` を持たせます。
 - **厳格な検証。** 未知のキーはプロファイルの解析時にエラーになり、タイプミスにすぐ気付けます。エディター支援のために JSON Schema（draft-07）を用意しています。draft-07 で表現できない 2 つの規則（フォールバックグループがちょうど 1 つ、グループ名が一意）はローダーでのみ検査します。
 - **スタイルシート順序は独立したプロファイル。** 属性のプロファイルとは別にすることで、単体のスタイルシートと HTML・Vue の `<style>` ブロックが 1 つの定義を共有します。
-- **変わるのは順序だけ。** annealer は宣言を書かれたとおりのまま、グループ単位で移動します。グループ内では意味が変わりうるため並べ替えません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
+- **変わるのは順序だけ。** annealer は宣言を書かれたとおりのまま、グループ単位で移動します。グループ内の並べ替えは意味を変えうるため、既定では行いません。空白や引用符などの整形は Prettier や Oxfmt などのフォーマッターに任せます。
 - **npm パッケージは WebAssembly バイナリを埋め込みます。** 別の `.wasm` ファイルを同梱せず、base64 で埋め込みます。圧縮前のサイズが約 33% 増える代わりに、`format()` が同期関数になり、バンドラーやローダーの設定も不要になります。
 
 ## 実装中の判断
@@ -1004,8 +1005,8 @@ annealer（npm）   コアの WebAssembly ビルドと TypeScript ラッパー�
 ## 残っている項目
 
 - Svelte プロファイル
-- 静的な `class` 属性の[値の並べ替え](/annealer/ja/guide/design/value-ordering.md)（Tailwind の近似順、Bootstrap への提案）
-- [ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)、プロファイルの合成（`extends`）、タグ・コンポーネント単位の上書き
+- [値の並べ替え](/annealer/ja/guide/design/value-ordering.md)の未解決の論点と、Bootstrap へのクラス順の提案
+- [ライブラリプロファイル](/annealer/ja/guide/design/library-profiles.md)の検出、プロファイルの合成（`extends`）の最終的な仕様、タグ・コンポーネント単位の上書き
 - 手書きのフィクスチャに加えて、実際のプロジェクトから取ったフィクスチャ
 
 
@@ -1152,7 +1153,7 @@ function format(input: string, options?: FormatOptions): string;
 - `options.language`: 入力の言語。既定は `'html'`。
 - `options.profile`: 組み込みプロファイル名（`'html'`、`'vue'`）またはプロファイルの YAML テキスト。既定は `language` に対応する組み込みプロファイル。
 - `options.classOrder`: 組み込みのクラス順の名前（`'tailwind'`、または実験的・非公式の `'bootstrap'`）またはクラス順の YAML テキスト。静的な `class` 属性のクラスを並べ替え、プロファイルの `classOrder` より優先されます。既定ではクラスは元の順のままです。[クラス順](/annealer/ja/guide/features/class-order.md)を参照してください。
-- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定では、単体のスタイルシートは `default`、マークアップ内はプロファイルの `stylesheet.order` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
+- `options.stylesheetOrder`: 組み込みのスタイルシート順序の名前（`'default'`）またはスタイルシート順序の YAML テキスト。スタイルシートの宣言（単体のスタイルシート、`<style>`、`style`）を並べ替え、プロファイルの `stylesheet.order` より優先されます。既定ではプロファイルの `stylesheet.order` を使い、それがなければ単体のスタイルシートは `default` を使います。[スタイルシート](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照してください。
 - `options.resolvePlugin`: `(name, from?) => string | undefined`。プロファイルの [`plugin`](/annealer/ja/api/profile.md#plugin) に記載されたパッケージ `name` のプロファイルの YAML テキストを返します。ない場合は `undefined` を返します。`from` は `name` を指定したプロファイルのパッケージです。指定しないと、`plugin` を持つプロファイルはエラーになります。
 - `options.onWarning`: `(message) => void`。整形を止めない問題を受け取ります。たとえば、バージョンの固定が一致しないために読み飛ばした [`plugin`](/annealer/ja/api/profile.md#version-pins) の項目です。既定は `console.warn` です。
 
@@ -1260,27 +1261,27 @@ url: /annealer/ja/api/bundler.md
 
 
 ```sh [npm]
-npm install -D @annealer/unplugin
+npm install -D annealer @annealer/unplugin
 ```
 
 ```sh [yarn]
-yarn add -D @annealer/unplugin
+yarn add -D annealer @annealer/unplugin
 ```
 
 ```sh [pnpm]
-pnpm add -D @annealer/unplugin
+pnpm add -D annealer @annealer/unplugin
 ```
 
 ```sh [bun]
-bun add -D @annealer/unplugin
+bun add -D annealer @annealer/unplugin
 ```
 
 ```sh [deno]
-deno add -D npm:@annealer/unplugin
+deno add -D npm:annealer npm:@annealer/unplugin
 ```
 
 ```sh [vlt]
-vlt install -D @annealer/unplugin
+vlt install -D annealer @annealer/unplugin
 ```
 
 
@@ -1453,7 +1454,7 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 | `normalize` | オブジェクト | | 属性名の書き換え |
 | `layout` | オブジェクト | | 開始タグのレイアウト規則 |
 | `groups` | 配列 | ○¹ | 出力順に並べた属性グループ |
-| `stylesheet` | オブジェクト | | スタイルシートの整形。省略するとスタイルシートには手を加えません。 |
+| `stylesheet` | オブジェクト | | スタイルシートの宣言順。[`stylesheet`](#stylesheet) を参照 |
 | `classOrder` | 文字列 \| オブジェクト | | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。 |
 
 ¹ `extends` か `plugin` があるときは省略できます。マージ後のプロファイルには必要です。
@@ -1582,10 +1583,10 @@ version: 1
 
 | キー | 型 | 既定 | 説明 |
 | - | - | - | - |
-| `order` | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `order` | 文字列 \| オブジェクト | `default` | `<style>` ブロック、`style` 属性、単体のスタイルシートに使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](/annealer/ja/guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
 | `styleAttribute` | 真偽値 | `false` | 静的な `style` 属性内の宣言も並べ替える |
 
-`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルは常に並べ替えます。`order` の順序を使い、`stylesheet` セクションがなければ組み込みの `default` を使います。
 
 ## `classOrder`
 
@@ -1597,7 +1598,7 @@ classOrder: tailwind
 
 ## クラス順プロファイル \{#class-order-profiles}
 
-クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) です。
+クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) にあります。
 
 | キー | 型 | 既定 | 説明 |
 | - | - | - | - |

@@ -74,7 +74,8 @@ Biome, rslint, oxlint, oxfmt and markup_fmt were evaluated. None of them reorder
 - Declaration order for CSS/SCSS/Sass/Less, in `<style>` blocks and in standalone files, grouped by property. Only the order changes; formatting is left to a formatter.
 - Opt-in declaration order inside static `style` attributes.
 - [Disable directives](/annealer/guide/features/disable-directives.md) in markup and stylesheet comments.
-- Planned: [value ordering](/annealer/guide/design/value-ordering.md) for static `class` attributes, and [library profiles](/annealer/guide/design/library-profiles.md).
+- Opt-in [class order](/annealer/guide/features/class-order.md) inside static `class` attributes.
+- Planned: discovery of [library profiles](/annealer/guide/design/library-profiles.md) in a project's dependencies.
 - Svelte is not part of the first release. The profile-based design should allow adding it later without a redesign.
 
 ## Non-goals

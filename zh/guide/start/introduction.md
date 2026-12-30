@@ -74,7 +74,8 @@ annealer 并不是 `vue/attributes-order` 的竞争对手。它继承并扩展�
 - 按属性分组排列 `<style>` 块和独立文件中的 CSS/SCSS/Sass/Less 声明。仅改变顺序；格式交由格式化工具处理。
 - 可选择对静态 `style` 属性中的声明排序。
 - 标记和样式表注释中的[禁用指令](/annealer/zh/guide/features/disable-directives.md)。
-- 计划中：静态 `class` 属性的[值排序](/annealer/zh/guide/design/value-ordering.md)和[库配置文件](/annealer/zh/guide/design/library-profiles.md)。
+- 可选择对静态 `class` 属性中的类排序（[类顺序](/annealer/zh/guide/features/class-order.md)）。
+- 计划中：在项目依赖中发现[库配置文件](/annealer/zh/guide/design/library-profiles.md)。
 - Svelte 不在首个版本的范围内。基于配置文件的设计应当允许日后在不重新设计的情况下加入。
 
 ## 非目标 \{#non-goals}

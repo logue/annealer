@@ -43,10 +43,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-To build the native CLI from the repository instead:
+To install the native CLI from [crates.io](https://crates.io/crates/annealer) instead (needs a Rust toolchain):
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 Then format files:

@@ -43,10 +43,10 @@ vlt install -D annealer
 pnpm exec anyl --help
 ```
 
-ネイティブ版の CLI をリポジトリからビルドすることもできます。
+ネイティブ版の CLI を [crates.io](https://crates.io/crates/annealer) からインストールすることもできます（Rust ツールチェーンが必要です）。
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 ファイルを整形します。

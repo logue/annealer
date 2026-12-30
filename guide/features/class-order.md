@@ -7,7 +7,7 @@ annealer can reorder the classes inside static `class` attributes. The order com
 It is off by default. Turn it on with a class order name or file:
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -45,7 +45,7 @@ Differences from running Tailwind:
 The `bootstrap` class order is **not an official Bootstrap order**. Bootstrap doesn't define a class order; this one is annealer's own proposal, derived from Bootstrap's CSS. It targets Bootstrap 6, which is itself still an alpha, so both the order and the classes it knows may change in any release without notice.
 :::
 
-The built-in `bootstrap` class order is for Bootstrap 6 (generated from `6.0.0-alpha.1`). Bootstrap has no official class sorter, so the order follows Bootstrap's own cascade:
+The built-in `bootstrap` class order is for Bootstrap 6 (generated from `6.0.0-alpha.2`). Bootstrap has no official class sorter, so the order follows Bootstrap's own cascade:
 
 1. Classes of the `layout`, `content`, `forms`, `components` and `helpers` cascade layers (`row`, `col-6`, `btn`, `card`, `theme-primary`, …), layer by layer. Within a layer, classes go by name, so a base class precedes its modifiers (`btn btn-solid`).
 2. Utilities (`d-flex`, `mt-3`, `text-center`, …), by the CSS property they set, in the order Bootstrap's utilities layer sets them.

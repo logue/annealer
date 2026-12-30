@@ -6,12 +6,12 @@
 <script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["en",{"ja":"/annealer/ja/guide/design/library-profiles","zh":"/annealer/zh/guide/design/library-profiles"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.f95daa293e.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-54a13fa4b432.1b32c50d31.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-54a13fa4b432.a0eb8fcb45.js" as="script">
 <script defer src="/annealer/static/js/styles.a5df147de1.js"></script>
 <script defer src="/annealer/static/js/lib-react.517a6e22cb.js"></script>
 <script defer src="/annealer/static/js/lib-router.bfb54ffca2.js"></script>
 <script defer src="/annealer/static/js/2.a46c6721cd.js"></script>
-<script defer src="/annealer/static/js/index.2c561428de.js"></script>
+<script defer src="/annealer/static/js/index.5698b4c0c9.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta name="author" content="Logue">
@@ -37,7 +37,7 @@ Applying a package&#x27;s profile by name is implemented as <a href="/annealer/a
 <cds-list-item>normalization options,</cds-list-item>
 <cds-list-item>class value order (see <a href="/annealer/guide/design/value-ordering" class="rp-link">Value ordering</a>).</cds-list-item>
 </cds-unordered-list>
-<p>The mechanisms are kept general and data-driven, so a library profile can extend or override them. This will likely need profile composition (<code>extends</code>) and per-tag or per-component overrides.</p>
+<p>The mechanisms are kept general and data-driven, so a library profile can extend or override them. Profile composition (<a href="/annealer/api/profile#extends" class="rp-link"><code>extends</code></a>) is implemented provisionally; per-tag or per-component overrides will likely be needed too.</p>
 <h2 class="rp-toc-include" id="discovery-policy"><a href="#discovery-policy" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Discovery policy</h2>
 <h3 class="rp-toc-include" id="detected-by-annealeryaml-in-the-package"><a href="#detected-by-annealeryaml-in-the-package" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Detected by <code>annealer.yaml</code> in the package</h3>
 <p>A package provides a library profile when its package root contains an <code>annealer.yaml</code>. The presence of that file is the only signal. annealer doesn&#x27;t use package-name conventions and doesn&#x27;t guess from the package contents.</p>

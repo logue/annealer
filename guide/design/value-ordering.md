@@ -29,7 +29,7 @@ A framework's canonical class order is a design decision of that framework, not 
 
 ### The profile format is a public contract
 
-Third parties are expected to write and ship profiles. Before the proposal, `schemaVersion`, the JSON Schema and the format documentation must be stable. Profiles distributed outside annealer also need a loading path (for example, `extends` resolving a file shipped in a package).
+Third parties are expected to write and ship profiles. Before the proposal, `schemaVersion`, the JSON Schema and the format documentation must be stable. Profiles shipped in a package are loaded by name with [`plugin`](/annealer/api/profile.md#plugin).
 
 ### An approximate, self-contained order
 
@@ -58,4 +58,4 @@ Reordering classes doesn't change CSS semantics. Duplicate classes are kept (rem
 ## Open questions
 
 - Infix breakpoints (Bootstrap's `col-md-6`, `d-lg-none`) are not a separate axis yet. A profile can only rank them through patterns.
-- How attribute profiles compose (for example `extends: vue`). This also serves library-specific attribute rules.
+- The final design of how attribute profiles compose (for example `extends: vue`, which is provisional). This also serves library-specific attribute rules.

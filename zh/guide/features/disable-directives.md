@@ -7,13 +7,13 @@
 ```html
 <!-- annealer-disable -->
 <!-- annealer-enable -->
-<!-- annealer-disable-next-line: [reason] -->
+<!-- annealer-disable-next-line: [原因] -->
 ```
 
 ```css
 /* annealer-disable */
 /* annealer-enable */
-/* annealer-disable-next-line: [reason] */
+/* annealer-disable-next-line: [原因] */
 ```
 
 ## 规则 \{#rules}
@@ -29,9 +29,9 @@
 - **未知指令会报错。** 以 `annealer-` 开头但不是已知指令的注释（例如拼写错误 `annealer-disabel`）会使运行失败，而不是被忽略。
 
 ```html
-<!-- annealer-disable-next-line: copied from the vendor's docs -->
-<a href="/" id="vendor-link">Kept as written</a>
-<a href="/" id="home">Reordered</a>
+<!-- annealer-disable-next-line: 复制自供应商文档 -->
+<a href="/" id="vendor-link">保持原样</a>
+<a href="/" id="home">重新排序</a>
 ```
 
 ## 实现说明（样式表） \{#implementation-note-stylesheets}

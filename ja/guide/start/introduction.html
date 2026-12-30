@@ -7,12 +7,12 @@
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.f95daa293e.css" rel="stylesheet">
 <link href="/annealer/c60/cjk-ja.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-bf455e146348.4323135e72.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-bf455e146348.2ce4850608.js" as="script">
 <script defer src="/annealer/static/js/styles.a5df147de1.js"></script>
 <script defer src="/annealer/static/js/lib-react.517a6e22cb.js"></script>
 <script defer src="/annealer/static/js/lib-router.bfb54ffca2.js"></script>
 <script defer src="/annealer/static/js/2.a46c6721cd.js"></script>
-<script defer src="/annealer/static/js/index.2c561428de.js"></script>
+<script defer src="/annealer/static/js/index.5698b4c0c9.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta name="author" content="Logue">
@@ -78,7 +78,8 @@ annealer は開発中です。プロファイル形式は、安定版として�
 <cds-list-item><code>&lt;style&gt;</code> ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（プロパティのグループごと。変わるのは順序だけで、整形はフォーマッターに任せる）</cds-list-item>
 <cds-list-item>静的な <code>style</code> 属性内の宣言順（オプトイン）</cds-list-item>
 <cds-list-item>マークアップとスタイルシートのコメントによる<a href="/annealer/ja/guide/features/disable-directives" class="rp-link">無効化ディレクティブ</a></cds-list-item>
-<cds-list-item>予定: 静的な <code>class</code> 属性の<a href="/annealer/ja/guide/design/value-ordering" class="rp-link">値の並べ替え</a>と<a href="/annealer/ja/guide/design/library-profiles" class="rp-link">ライブラリプロファイル</a></cds-list-item>
+<cds-list-item>静的な <code>class</code> 属性内の<a href="/annealer/ja/guide/features/class-order" class="rp-link">クラス順</a>（オプトイン）</cds-list-item>
+<cds-list-item>予定: プロジェクトの依存関係からの<a href="/annealer/ja/guide/design/library-profiles" class="rp-link">ライブラリプロファイル</a>の検出</cds-list-item>
 <cds-list-item>Svelte は最初のリリースには含めません。プロファイルベースの設計なので、後から作り直しなしで追加できる見込みです。</cds-list-item>
 </cds-unordered-list>
 <h2 class="rp-toc-include" id="対象外"><a href="#対象外" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>対象外</h2>

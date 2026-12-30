@@ -14,27 +14,27 @@ Vite and Rsbuild are the supported bundlers. The package also has entries for Rs
 
 
 ```sh [npm]
-npm install -D @annealer/unplugin
+npm install -D annealer @annealer/unplugin
 ```
 
 ```sh [yarn]
-yarn add -D @annealer/unplugin
+yarn add -D annealer @annealer/unplugin
 ```
 
 ```sh [pnpm]
-pnpm add -D @annealer/unplugin
+pnpm add -D annealer @annealer/unplugin
 ```
 
 ```sh [bun]
-bun add -D @annealer/unplugin
+bun add -D annealer @annealer/unplugin
 ```
 
 ```sh [deno]
-deno add -D npm:@annealer/unplugin
+deno add -D npm:annealer npm:@annealer/unplugin
 ```
 
 ```sh [vlt]
-vlt install -D @annealer/unplugin
+vlt install -D annealer @annealer/unplugin
 ```
 
 

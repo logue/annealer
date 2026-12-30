@@ -6,12 +6,12 @@
 <script>(() => {const n = window.navigator;if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;const { pathname, search, hash } = window.location, p = ["zh",{"en":"/annealer/guide/start/introduction","ja":"/annealer/ja/guide/start/introduction"}];if (!p || !p[0]) return;const L = ["en","ja","zh"], N = s => (s || '').replaceAll('_', '-').toLowerCase();let g;try { g = localStorage.getItem("rspress-locale:/annealer/"); } catch {}if (!L.includes(g)) {g = undefined;const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;}if (g && g !== p[0]) {const u = p[1] && p[1][g.replaceAll('_', '-')];if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);}})();</script>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/annealer/static/css/styles.f95daa293e.css" rel="stylesheet">
-<link rel="preload" href="/annealer/static/js/async/route-1701e25ec7bc.6b08f48d94.js" as="script">
+<link rel="preload" href="/annealer/static/js/async/route-1701e25ec7bc.859c56b55b.js" as="script">
 <script defer src="/annealer/static/js/styles.a5df147de1.js"></script>
 <script defer src="/annealer/static/js/lib-react.517a6e22cb.js"></script>
 <script defer src="/annealer/static/js/lib-router.bfb54ffca2.js"></script>
 <script defer src="/annealer/static/js/2.a46c6721cd.js"></script>
-<script defer src="/annealer/static/js/index.2c561428de.js"></script>
+<script defer src="/annealer/static/js/index.5698b4c0c9.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta name="author" content="Logue">
@@ -77,7 +77,8 @@ annealer 仍在积极开发中。配置文件格式在宣布稳定之前仍可�
 <cds-list-item>按属性分组排列 <code>&lt;style&gt;</code> 块和独立文件中的 CSS/SCSS/Sass/Less 声明。仅改变顺序；格式交由格式化工具处理。</cds-list-item>
 <cds-list-item>可选择对静态 <code>style</code> 属性中的声明排序。</cds-list-item>
 <cds-list-item>标记和样式表注释中的<a href="/annealer/zh/guide/features/disable-directives" class="rp-link">禁用指令</a>。</cds-list-item>
-<cds-list-item>计划中：静态 <code>class</code> 属性的<a href="/annealer/zh/guide/design/value-ordering" class="rp-link">值排序</a>和<a href="/annealer/zh/guide/design/library-profiles" class="rp-link">库配置文件</a>。</cds-list-item>
+<cds-list-item>可选择对静态 <code>class</code> 属性中的类排序（<a href="/annealer/zh/guide/features/class-order" class="rp-link">类顺序</a>）。</cds-list-item>
+<cds-list-item>计划中：在项目依赖中发现<a href="/annealer/zh/guide/design/library-profiles" class="rp-link">库配置文件</a>。</cds-list-item>
 <cds-list-item>Svelte 不在首个版本的范围内。基于配置文件的设计应当允许日后在不重新设计的情况下加入。</cds-list-item>
 </cds-unordered-list>
 <h2 class="rp-toc-include" id="non-goals"><a href="#non-goals" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>非目标</h2>

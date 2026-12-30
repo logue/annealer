@@ -5,7 +5,7 @@
 ## ガイド
 
 - [はじめに](/annealer/ja/guide/start/introduction.md): annealer とは何か、属性順がなぜ重要か、vue/attributes-order との関係、対象範囲と対象外について。
-- [使い方](/annealer/ja/guide/start/getting-started.md): anyl CLI または JavaScript から annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
+- [使い方](/annealer/ja/guide/start/getting-started.md): anyl CLI、JavaScript、バンドラープラグインから annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
 - [属性順](/annealer/ja/guide/concepts/attribute-order.md): annealer が開始タグを字句解析し、属性をグループに分類し、同名属性をまとめ、v-bind スプレッドを尊重し、属性名を正規化する仕組み。
 - [スタイルシート](/annealer/ja/guide/concepts/stylesheets.md): annealer が CSS・SCSS・Sass・Less の宣言をスタイルシート順序のプロパティグループで並べる仕組み、フォーマッターに任せる部分、ベンダープレフィックスの配置、オプトインの style 属性対応。
 - [レイアウト](/annealer/ja/guide/features/layout.md): 複数行の開始タグ、自己終了要素、要素のコンテンツに関するレイアウト規則。eslint-plugin-vue の対応ルールと同等です。
@@ -17,9 +17,9 @@
 
 ## API
 
-- [API 概要](/annealer/ja/api/index.md): annealer の入口である anyl CLI、JavaScript API、YAML プロファイル形式の概要。
+- [API 概要](/annealer/ja/api/index.md): annealer の入口である anyl CLI、JavaScript API、バンドラープラグイン、YAML プロファイル形式の概要。
 - [CLI](/annealer/ja/api/cli.md): コマンドラインツール anyl のオプション、入力言語、終了コード。
-- [JavaScript API](/annealer/ja/api/javascript.md): npm パッケージ annealer の format()、init()、languageFromPath()、builtinProfile()、builtinClassOrder() とエクスポートされる型。
+- [JavaScript API](/annealer/ja/api/javascript.md): npm パッケージ annealer の format()、init()、languageFromPath()、builtinProfile()、builtinClassOrder()、builtinStylesheetOrder() とエクスポートされる型。
 - [バンドラープラグイン](/annealer/ja/api/bundler.md): @annealer/unplugin で、Vite や Rsbuild がソースを読み込むときに属性と宣言の順序を検査・修正する。
 - [プロファイルリファレンス](/annealer/ja/api/profile.md): annealer のプロファイル YAML 形式のリファレンス。すべてのキーの型と既定値。
 
