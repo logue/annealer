@@ -55,7 +55,7 @@ Unknown keys are errors everywhere in a profile, so typos never go unnoticed.
 | `normalize`     | object             |          | Attribute name rewrites.                                                               |
 | `layout`        | object             |          | Start-tag layout rules.                                                                |
 | `groups`        | array              | yes¹     | Attribute groups in output order.                                                      |
-| `stylesheet`    | object             |          | Stylesheet formatting. Omit it to leave stylesheets untouched.                         |
+| `stylesheet`    | object             |          | Stylesheet declaration order. See [`stylesheet`](#stylesheet).                         |
 | `classOrder`    | string \| object   |          | Class order for static `class` attributes. Omit it to keep classes in their order.     |
 
 ¹ Not required with `extends` or `plugin`; the merged profile must have them.
@@ -182,12 +182,12 @@ Patterns are matched against **normalized, lowercased keys**: `foo` for `foo`/`:
 
 See [Stylesheets](../guide/concepts/stylesheets.md) for details.
 
-| Key              | Type             | Default   | Description                                                                                                                                                                                           |
-| ---------------- | ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks and `style` attributes: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](../guide/concepts/stylesheets.md#stylesheet-orders). |
-| `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                 |
+| Key              | Type             | Default   | Description                                                                                                                                                                                                                   |
+| ---------------- | ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | string \| object | `default` | Stylesheet order for `<style>` blocks, `style` attributes and standalone stylesheets: a built-in name (`default`) or an inline stylesheet order. See [Stylesheet orders](../guide/concepts/stylesheets.md#stylesheet-orders). |
+| `styleAttribute` | boolean          | `false`   | Also order declarations in static `style` attributes.                                                                                                                                                                         |
 
-Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files don't use this section: they use a stylesheet order directly.
+Without a `stylesheet` section, `<style>` blocks and `style` attributes are left untouched. If `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript) is given, `<style>` blocks are still reordered. Standalone stylesheet files are always reordered: with `order`, or with the built-in `default` order when there is no `stylesheet` section.
 
 ## `classOrder`
 
@@ -199,7 +199,7 @@ classOrder: tailwind
 
 ## Class order profiles
 
-A class order profile is a YAML file of its own, passed with `--class-order` or `classOrder`, or written inline under a profile's `classOrder`. The JSON Schema is `crates/annealer/schema/class-order.schema.json`; the built-in one is [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders).
+A class order profile is a YAML file of its own, passed with `--class-order` or `classOrder`, or written inline under a profile's `classOrder`. The JSON Schema is `crates/annealer/schema/class-order.schema.json`; the built-in ones are in [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders).
 
 | Key                   | Type                | Default | Description                                                                                                                    |
 | --------------------- | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |

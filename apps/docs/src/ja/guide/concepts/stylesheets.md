@@ -6,7 +6,7 @@ description: annealer が CSS・SCSS・Sass・Less の宣言をスタイルシ�
 
 スタイルシートの宣言は、属性と同じく **プロパティのグループ** で並べます。`border`（`border`、`border-*`、`outline` など）や `font`（`font`、`font-*`、`line-height` など）といったグループを出力順に並べたものです。
 
-**既定では、グループでまとめるだけでソートはしません。** 属性のグループ（HTML・Vue ではグループ内ソートが有効）との違いは、既定で **グループ内では宣言をソートしない** ことです。宣言は書かれた順序のままです。グループ内で順序を入れ替えると意味が変わることがあるためです（`border-color` の後の `border: 0` は色をリセットしますが、逆にすると変わります）。そのため個々のグループに `sort` はありません。それでもグループ内をソートしたい場合は、スタイルシート順序で `declarationOrder`（malva の `smacss`、`concentric`、`alphabetical`）を指定します。
+**既定では、グループでまとめるだけでソートはしません。** 属性のグループとの違いは、既定で **グループ内では宣言をソートしない** ことです。宣言は書かれた順序のままです。グループ内で順序を入れ替えると意味が変わることがあるためです（`border-color` の後の `border: 0` は色をリセットしますが、逆にすると変わります）。そのため個々のグループに `sort` はありません。それでもグループ内をソートしたい場合は、スタイルシート順序で `declarationOrder`（malva の `smacss`、`concentric`、`alphabetical`）を指定します。
 
 ```css
 /* 変更前 */
@@ -31,9 +31,9 @@ a {
 
 ## スタイルシート順序 {#stylesheet-orders}
 
-グループは **スタイルシート順序** という独立した YAML ファイルに定義します。属性のプロファイルとは別のファイルです（[クラス順序](../features/class-order.md) と同じ扱い）。1 つのスタイルシート順序を、スタイルシートが現れるすべての場所で使います。
+グループは **スタイルシート順序** という独立した YAML ファイルに定義します。属性のプロファイルとは別のファイルです（[クラス順](../features/class-order.md) と同じ扱い）。1 つのスタイルシート順序を、スタイルシートが現れるすべての場所で使います。
 
-- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイルは、スタイルシート順序を直接使います。`html` や `vue` のプロファイルには依存しません。
+- 単体の `.css`、`.scss`、`.sass`（インデント構文）、`.less` ファイルでは、属性プロファイルの `stylesheet.order` に指定された順序を使います。組み込みプロファイルの指定は `default` で、プロファイルに `stylesheet` セクションがない場合も `default` を使います。
 - HTML と Vue の `<style>` ブロック（`lang="scss"`、`"less"`、`"sass"` を含む）と、オプトインの `style` 属性では、属性プロファイルの `stylesheet.order` に指定された順序を使います。
 
 組み込みのスタイルシート順序は `default`（`crates/annealer/stylesheet-orders/default.yaml`）の 1 つです。別の順序は `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）で指定します。これはプロファイルの `stylesheet.order` より優先されます。

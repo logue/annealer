@@ -55,7 +55,7 @@ JSON Schema（draft-07）は `crates/annealer/schema/profile.schema.json` にあ
 | `normalize`     | オブジェクト           |      | 属性名の書き換え                                                                                         |
 | `layout`        | オブジェクト           |      | 開始タグのレイアウト規則                                                                                 |
 | `groups`        | 配列                   | ○¹   | 出力順に並べた属性グループ                                                                               |
-| `stylesheet`    | オブジェクト           |      | スタイルシートの整形。省略するとスタイルシートには手を加えません。                                       |
+| `stylesheet`    | オブジェクト           |      | スタイルシートの宣言順。[`stylesheet`](#stylesheet) を参照                                               |
 | `classOrder`    | 文字列 \| オブジェクト |      | 静的な `class` 属性のクラス順。省略するとクラスは元の順のままです。                                      |
 
 ¹ `extends` か `plugin` があるときは省略できます。マージ後のプロファイルには必要です。
@@ -182,12 +182,12 @@ version: 1
 
 詳しくは[スタイルシート](../guide/concepts/stylesheets.md)を参照してください。
 
-| キー             | 型                     | 既定      | 説明                                                                                                                                                                                                       |
-| ---------------- | ---------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロックと `style` 属性に使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](../guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
-| `styleAttribute` | 真偽値                 | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                                                    |
+| キー             | 型                     | 既定      | 説明                                                                                                                                                                                                                            |
+| ---------------- | ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | 文字列 \| オブジェクト | `default` | `<style>` ブロック、`style` 属性、単体のスタイルシートに使うスタイルシート順序。組み込みの名前（`default`）またはインラインのスタイルシート順序。[スタイルシート順序](../guide/concepts/stylesheets.md#stylesheet-orders)を参照 |
+| `styleAttribute` | 真偽値                 | `false`   | 静的な `style` 属性内の宣言も並べ替える                                                                                                                                                                                         |
 
-`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルはこのセクションを使わず、スタイルシート順序を直接使います。
+`stylesheet` セクションがなければ、`<style>` ブロックと `style` 属性には手を加えません。ただし `--stylesheet-order`（CLI）または `stylesheetOrder`（JavaScript）を指定した場合、`<style>` ブロックは並べ替えます。単体のスタイルシートファイルは常に並べ替えます。`order` の順序を使い、`stylesheet` セクションがなければ組み込みの `default` を使います。
 
 ## `classOrder`
 
@@ -199,7 +199,7 @@ classOrder: tailwind
 
 ## クラス順プロファイル {#class-order-profiles}
 
-クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) です。
+クラス順プロファイルは独立した YAML ファイルで、`--class-order` や `classOrder` で渡すか、プロファイルの `classOrder` の下にインラインで書きます。JSON Schema は `crates/annealer/schema/class-order.schema.json`、組み込みのものは [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders) にあります。
 
 | キー                  | 型                       | 既定    | 説明                                                                                                    |
 | --------------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |

@@ -15,7 +15,7 @@ annealer will support rule settings specific to a library (a UI kit, a CSS frame
 - normalization options,
 - class value order (see [Value ordering](./value-ordering.md)).
 
-The mechanisms are kept general and data-driven, so a library profile can extend or override them. This will likely need profile composition (`extends`) and per-tag or per-component overrides.
+The mechanisms are kept general and data-driven, so a library profile can extend or override them. Profile composition ([`extends`](../../api/profile.md#extends)) is implemented provisionally; per-tag or per-component overrides will likely be needed too.
 
 ## Discovery policy
 

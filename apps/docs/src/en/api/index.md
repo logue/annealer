@@ -1,6 +1,6 @@
 ---
 title: API Overview
-description: Entry points to annealer, the anyl CLI, the JavaScript API, and the YAML profile format.
+description: Entry points to annealer, the anyl CLI, the JavaScript API, the bundler plugin, and the YAML profile format.
 ---
 
 # API overview

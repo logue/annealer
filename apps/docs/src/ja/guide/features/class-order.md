@@ -9,7 +9,7 @@ annealer は静的な `class` 属性内のクラスを並べ替えられます�
 既定では無効です。クラス順の名前かファイルを指定すると有効になります。
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -21,7 +21,7 @@ format(source, { language: 'vue', classOrder: 'tailwind' });
 
 ## 組み込み: `tailwind`
 
-組み込みの `tailwind` は、`eslint-plugin-tailwindcss`（`classnames-order`）と `prettier-plugin-tailwindcss` が適用する並び順に従います。どちらもこの順序を Tailwind CSS のコンパイラから得ています。
+組み込みの `tailwind` は、`eslint-plugin-tailwindcss`（`classnames-order`）と `prettier-plugin-tailwindcss` が適用する並び順に従います。どちらもこの順序を Tailwind CSS のコンパイラーから得ています。
 
 <!-- prettier-ignore -->
 ```html
@@ -46,7 +46,7 @@ Tailwind を実行する場合との違い:
 `bootstrap` のクラス順は **Bootstrap 公式の並び順ではありません**。Bootstrap はクラス順を定めておらず、これは Bootstrap の CSS から導いた annealer 独自の提案です。対象の Bootstrap 6 自体もまだアルファ版のため、並び順も認識するクラスも、予告なくどのリリースでも変わる可能性があります。
 :::
 
-組み込みの `bootstrap` は Bootstrap 6 用のクラス順です（`6.0.0-alpha.1` から生成）。Bootstrap には公式のクラス並べ替えツールがないため、Bootstrap 自身のカスケード順に従います。
+組み込みの `bootstrap` は Bootstrap 6 用のクラス順です（`6.0.0-alpha.2` から生成）。Bootstrap には公式のクラス並べ替えツールがないため、Bootstrap 自身のカスケード順に従います。
 
 1. カスケードレイヤー `layout`、`content`、`forms`、`components`、`helpers` のクラス（`row`、`col-6`、`btn`、`card`、`theme-primary` など）をレイヤー順に。同じレイヤー内では名前順なので、基底クラスが修飾クラスより前に来ます（`btn btn-solid`）。
 2. ユーティリティ（`d-flex`、`mt-3`、`text-center` など）を、設定する CSS プロパティの順に。プロパティの順序は Bootstrap のユーティリティレイヤーでの出現順です。

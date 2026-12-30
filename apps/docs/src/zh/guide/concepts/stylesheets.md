@@ -6,7 +6,7 @@ description: annealer 如何用样式表顺序按属性分组排列 CSS、SCSS�
 
 样式表声明与属性一样按 **属性分组** 排列：按输出顺序列出 `border`（`border`、`border-*`、`outline` 等）、`font`（`font`、`font-*`、`line-height` 等）等分组。
 
-**默认只分组，不排序。** 与属性分组（HTML、Vue 中组内排序是启用的）的区别是，默认 **组内声明不排序**，保持源代码中的顺序。组内重排可能改变结果（`border-color` 之后的 `border: 0` 会重置颜色，交换后则不会），因此各分组没有 `sort`。如果仍需组内排序，可在样式表顺序中设置 `declarationOrder`（malva 的 `smacss`、`concentric` 或 `alphabetical`）。
+**默认只分组，不排序。** 与属性分组的区别是，默认 **组内声明不排序**，保持源代码中的顺序。组内重排可能改变结果（`border-color` 之后的 `border: 0` 会重置颜色，交换后则不会），因此各分组没有 `sort`。如果仍需组内排序，可在样式表顺序中设置 `declarationOrder`（malva 的 `smacss`、`concentric` 或 `alphabetical`）。
 
 ```css
 /* 之前 */
@@ -33,7 +33,7 @@ a {
 
 分组定义在 **样式表顺序** 中，这是一个独立的 YAML 文件，与属性配置文件分开（与 [类顺序](../features/class-order.md) 相同）。一个样式表顺序用于所有出现样式表的地方：
 
-- 独立的 `.css`、`.scss`、`.sass`（缩进语法）和 `.less` 文件直接使用它，不依赖 `html` 或 `vue` 配置文件。
+- 独立的 `.css`、`.scss`、`.sass`（缩进语法）和 `.less` 文件使用属性配置文件 `stylesheet.order` 指定的顺序。内置配置文件指定的是 `default`；配置文件没有 `stylesheet` 部分时也使用 `default`。
 - HTML 和 Vue 中的 `<style>` 块（包括 `lang="scss"`、`"less"`、`"sass"`）以及可选的 `style` 属性，使用属性配置文件 `stylesheet.order` 指定的顺序。
 
 annealer 内置一个样式表顺序 `default`（`crates/annealer/stylesheet-orders/default.yaml`）。可通过 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript）选择其他顺序，它优先于配置文件的 `stylesheet.order`。

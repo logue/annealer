@@ -19,7 +19,7 @@ export type FormatOptions = {
    * Order of stylesheet declarations (CSS, SCSS, Sass, Less, `<style>`,
    * `style`): a built-in stylesheet order name (`default`) or the YAML text of
    * a stylesheet order. Overrides the profile's `stylesheet.order`;
-   * standalone stylesheets default to `default`.
+   * without either, standalone stylesheets use `default`.
    */
   stylesheetOrder?: string;
   /**

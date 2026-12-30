@@ -40,4 +40,4 @@ path = "src/bin/anyl.rs"
 required-features = ["cli"]
 
 [dev-dependencies]
-jsonschema = "0.67"
+jsonschema = "0.68"

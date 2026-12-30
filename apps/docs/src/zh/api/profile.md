@@ -10,7 +10,7 @@ description: annealer 配置文件 YAML 格式参考，列出每个键及其类�
 # yaml-language-server: $schema=https://github.com/logue/annealer/raw/refs/heads/main/crates/annealer/schema/profile.schema.json
 schemaVersion: 1
 name: my-profile
-description: My attribute order.
+description: 我的属性顺序。
 
 normalize:
   directiveShorthand: true
@@ -55,7 +55,7 @@ JSON Schema（draft-07）位于 `crates/annealer/schema/profile.schema.json`。�
 | `normalize`     | object             |      | 属性名改写。                                                                |
 | `layout`        | object             |      | 起始标签的布局规则。                                                        |
 | `groups`        | array              | 是¹  | 按输出顺序排列的属性分组。                                                  |
-| `stylesheet`    | object             |      | 样式表格式化。省略时样式表保持不变。                                        |
+| `stylesheet`    | object             |      | 样式表声明顺序。参见 [`stylesheet`](#stylesheet)。                          |
 | `classOrder`    | string \| object   |      | 静态 `class` 属性的类顺序。省略时类保持原有顺序。                           |
 
 ¹ 使用 `extends` 或 `plugin` 时可省略；合并后的配置文件必须具备。
@@ -182,12 +182,12 @@ version: 1
 
 详情参见[样式表](../guide/concepts/stylesheets.md)。
 
-| 键               | 类型             | 默认      | 说明                                                                                                                                                       |
-| ---------------- | ---------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`          | string \| object | `default` | `<style>` 块和 `style` 属性使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](../guide/concepts/stylesheets.md#stylesheet-orders)。 |
-| `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                                      |
+| 键               | 类型             | 默认      | 说明                                                                                                                                                                  |
+| ---------------- | ---------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`          | string \| object | `default` | `<style>` 块、`style` 属性和独立样式表使用的样式表顺序：内置名称（`default`）或内联样式表顺序。参见[样式表顺序](../guide/concepts/stylesheets.md#stylesheet-orders)。 |
+| `styleAttribute` | boolean          | `false`   | 同时对静态 `style` 属性中的声明排序。                                                                                                                                 |
 
-没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件不使用此部分，而是直接使用样式表顺序。
+没有 `stylesheet` 部分时，`<style>` 块和 `style` 属性保持不变。但如果指定了 `--stylesheet-order`（CLI）或 `stylesheetOrder`（JavaScript），仍会对 `<style>` 块重新排序。独立样式表文件始终会重新排序：使用 `order` 指定的顺序；没有 `stylesheet` 部分时使用内置的 `default`。
 
 ## `classOrder` {#classorder}
 
@@ -199,7 +199,7 @@ classOrder: tailwind
 
 ## 类顺序配置文件 {#class-order-profiles}
 
-类顺序配置文件是一个独立的 YAML 文件，通过 `--class-order` 或 `classOrder` 传入，也可以内联写在配置文件的 `classOrder` 下。其 JSON Schema 为 `crates/annealer/schema/class-order.schema.json`；内置的类顺序为 [`crates/annealer/class-orders/tailwind.yaml`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders)。
+类顺序配置文件是一个独立的 YAML 文件，通过 `--class-order` 或 `classOrder` 传入，也可以内联写在配置文件的 `classOrder` 下。其 JSON Schema 为 `crates/annealer/schema/class-order.schema.json`；内置的类顺序位于 [`crates/annealer/class-orders/`](https://github.com/logue/annealer/tree/main/crates/annealer/class-orders)。
 
 | 键                    | 类型                | 默认    | 说明                                                                                                  |
 | --------------------- | ------------------- | ------- | ----------------------------------------------------------------------------------------------------- |

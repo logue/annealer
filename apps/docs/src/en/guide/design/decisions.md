@@ -21,7 +21,7 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 - **Profiles are YAML, not code.** HTML, Vue and future profiles are data. Each profile has `schemaVersion`, because the format is as much a public API as the Rust function signature.
 - **Strict validation.** Unknown keys are rejected when the profile is parsed, so typos surface immediately. A JSON Schema (draft-07) is provided for editor support. Two rules that draft-07 can't express (exactly one fallback group, unique group names) are checked only by the loader.
 - **Stylesheet orders are their own profiles**, separate from attribute profiles, so standalone stylesheets and `<style>` blocks in HTML and Vue share one definition.
-- **Only the order changes.** annealer moves declarations as written, group by group, and never sorts within a group, since that could change the result. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
+- **Only the order changes.** annealer moves declarations as written, group by group, and by default doesn't sort within a group, since that could change the result. Whitespace, quotes and other formatting are left to a formatter such as Prettier or Oxfmt.
 - **The npm package embeds the WebAssembly binary** as base64 instead of shipping a separate `.wasm` file. The cost is about 33% more bytes before compression. In return, `format()` is synchronous and needs no bundler or loader setup.
 
 ## Decisions made during implementation
@@ -43,6 +43,6 @@ annealer (npm)   WebAssembly build of the core with a TypeScript wrapper.
 ## Open items
 
 - Svelte profile.
-- [Value ordering](./value-ordering.md) for static `class` attributes (Tailwind approximation, Bootstrap proposal).
-- [Library profiles](./library-profiles.md), profile composition (`extends`) and per-tag or per-component overrides.
+- The open questions of [value ordering](./value-ordering.md), and the proposal of a class order to Bootstrap.
+- Discovery of [library profiles](./library-profiles.md), the final design of profile composition (`extends`), and per-tag or per-component overrides.
 - Fixtures taken from real projects, in addition to the hand-written ones.

@@ -1,5 +1,5 @@
 ---
-description: Run annealer from the anyl CLI or from JavaScript, and choose a built-in or custom profile.
+description: Run annealer from the anyl CLI, from JavaScript or as a bundler plugin, and choose a built-in or custom profile.
 ---
 
 import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
@@ -23,10 +23,10 @@ The npm package includes `anyl` as a Node.js command:
 pnpm exec anyl --help
 ```
 
-To build the native CLI from the repository instead:
+To install the native CLI from [crates.io](https://crates.io/crates/annealer) instead (needs a Rust toolchain):
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 Then format files:

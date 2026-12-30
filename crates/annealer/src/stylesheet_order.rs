@@ -1,9 +1,9 @@
 //! Declaration ordering for stylesheets (CSS, SCSS, Sass, Less), driven by a
 //! stylesheet order profile (YAML).
 //!
-//! A stylesheet order is independent of the attribute profiles: standalone
-//! stylesheet files use it directly, and the `html` and `vue` profiles refer
-//! to it for `<style>` blocks and `style` attributes.
+//! A stylesheet order is a profile of its own. Attribute profiles refer to one
+//! in `stylesheet.order`, for `<style>` blocks, `style` attributes and
+//! standalone stylesheet files.
 //!
 //! Declarations are moved group by group (`border`, `font`, …), in the order
 //! the groups are listed. By default they are **not sorted within a group**:

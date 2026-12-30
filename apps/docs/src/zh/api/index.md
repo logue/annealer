@@ -1,6 +1,6 @@
 ---
 title: API 概览
-description: annealer 的各个入口：anyl CLI、JavaScript API 和 YAML 配置文件格式。
+description: annealer 的各个入口：anyl CLI、JavaScript API、打包工具插件和 YAML 配置文件格式。
 ---
 
 # API 概览

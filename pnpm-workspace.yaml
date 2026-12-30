@@ -9,30 +9,6 @@ lockfile:
 # Version selection is delegated to package.json constraints.
 minimumReleaseAge: 0
 
-allowBuilds:
-  '@carbon/colors': true
-  '@carbon/feature-flags': false
-  '@carbon/grid': false
-  '@carbon/icon-helpers': true
-  '@carbon/icons': true
-  '@carbon/layout': false
-  '@carbon/motion': false
-  '@carbon/styles': true
-  '@carbon/themes': true
-  '@carbon/type': false
-  '@carbon/utilities': true
-  '@carbon/web-components': true
-  '@ibm/plex': true
-  '@ibm/plex-mono': true
-  '@ibm/plex-sans': true
-  '@ibm/plex-sans-arabic': false
-  '@ibm/plex-sans-devanagari': false
-  '@ibm/plex-sans-hebrew': false
-  '@ibm/plex-sans-thai': false
-  '@ibm/plex-sans-thai-looped': false
-  '@ibm/plex-serif': false
-  '@parcel/watcher': true
-
 overrides:
   parse5: '>=8.1.1'
   domutils: '>=4.1.2'
@@ -44,8 +20,54 @@ catalog:
 cargo:
   enabled: true
 
-# Agent skills
+# Build scripts and agent skills
 permissions:
+  '@carbon/colors':
+    build: false
+  '@carbon/feature-flags':
+    build: false
+  '@carbon/grid':
+    build: false
+  '@carbon/icon-helpers':
+    build: false
+  '@carbon/icons':
+    build: false
+  '@carbon/layout':
+    build: false
+  '@carbon/motion':
+    build: false
+  '@carbon/styles':
+    build: false
+  '@carbon/themes':
+    build: false
+  '@carbon/type':
+    build: false
+  '@carbon/utilities':
+    build: false
+  '@carbon/web-components':
+    build: false
+  '@ibm/plex':
+    build: false
+  '@ibm/plex-mono':
+    build: false
+  '@ibm/plex-sans':
+    build: false
+  '@ibm/plex-sans-arabic':
+    build: false
+  '@ibm/plex-sans-devanagari':
+    build: false
+  '@ibm/plex-sans-hebrew':
+    build: false
+  '@ibm/plex-sans-thai':
+    build: false
+  '@ibm/plex-sans-thai-looped':
+    build: false
+  '@ibm/plex-serif':
+    build: false
+  '@parcel/watcher':
+    build: false
+  '@c60/rspress':
+    skills: true
   '@rspress/core':
     skills:
       [

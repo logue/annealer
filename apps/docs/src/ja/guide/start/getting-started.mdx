@@ -1,5 +1,5 @@
 ---
-description: anyl CLI または JavaScript から annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
+description: anyl CLI、JavaScript、バンドラープラグインから annealer を実行し、組み込みプロファイルまたは独自プロファイルを選ぶ方法。
 ---
 
 import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme';
@@ -23,10 +23,10 @@ npm パッケージには、Node.js 版の `anyl` が含まれています。
 pnpm exec anyl --help
 ```
 
-ネイティブ版の CLI をリポジトリからビルドすることもできます。
+ネイティブ版の CLI を [crates.io](https://crates.io/crates/annealer) からインストールすることもできます（Rust ツールチェーンが必要です）。
 
 ```bash
-cargo install --path crates/annealer
+cargo install annealer --locked
 ```
 
 ファイルを整形します。

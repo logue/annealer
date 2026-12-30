@@ -9,7 +9,7 @@ annealer 可以对静态 `class` 属性中的类重新排序。顺序来自**类
 该功能默认关闭。通过类顺序名称或文件开启：
 
 ```bash
-anyl --class-order tailwind src/**/*.vue
+anyl --class-order tailwind "src/**/*.vue"
 anyl --class-order ./my-classes.yaml index.html
 ```
 
@@ -46,7 +46,7 @@ annealer 并不运行 Tailwind。该顺序是数据，由 `scripts/generate-tail
 `bootstrap` 类顺序**不是 Bootstrap 官方的顺序**。Bootstrap 并未定义类顺序，这是 annealer 根据 Bootstrap 的 CSS 推导出的自有提案。其目标 Bootstrap 6 本身仍处于 alpha 阶段，因此顺序和可识别的类都可能在任何版本中不经通知地变化。
 :::
 
-内置的 `bootstrap` 类顺序适用于 Bootstrap 6（由 `6.0.0-alpha.1` 生成）。Bootstrap 没有官方的类排序工具，因此该顺序遵循 Bootstrap 自身的层叠顺序：
+内置的 `bootstrap` 类顺序适用于 Bootstrap 6（由 `6.0.0-alpha.2` 生成）。Bootstrap 没有官方的类排序工具，因此该顺序遵循 Bootstrap 自身的层叠顺序：
 
 1. 层叠层 `layout`、`content`、`forms`、`components`、`helpers` 中的类（`row`、`col-6`、`btn`、`card`、`theme-primary` 等），按层排列。同一层内按名称排序，因此基础类排在修饰类之前（`btn btn-solid`）。
 2. 工具类（`d-flex`、`mt-3`、`text-center` 等），按其设置的 CSS 属性排序，属性顺序即 Bootstrap 工具类层中的出现顺序。

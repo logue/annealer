@@ -21,7 +21,7 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 - **配置文件是 YAML，而不是代码。** HTML、Vue 以及未来的配置文件都是数据。每个配置文件都有 `schemaVersion`，因为该格式与 Rust 函数签名一样，都是公共 API。
 - **严格校验。** 解析配置文件时会拒绝未知键，因此拼写错误会立即暴露。另提供 JSON Schema（draft-07）以支持编辑器。draft-07 无法表达的两条规则（恰好一个 fallback 分组、分组名唯一）仅由加载器检查。
 - **样式表顺序是独立的配置文件**，与属性配置文件分开，使独立样式表与 HTML、Vue 中的 `<style>` 块共享同一定义。
-- **只改变顺序。** annealer 按分组原样移动声明，组内不排序，因为那可能改变结果。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
+- **只改变顺序。** annealer 按分组原样移动声明，默认组内不排序，因为那可能改变结果。空白、引号和其他格式交由 Prettier 或 Oxfmt 等格式化工具处理。
 - **npm 包内嵌 WebAssembly 二进制**（base64），而不是单独提供 `.wasm` 文件。代价是压缩前体积增加约 33%；换来的是 `format()` 为同步函数，并且无需配置打包工具或加载器。
 
 ## 实现过程中的决策 {#decisions-made-during-implementation}
@@ -43,6 +43,6 @@ annealer (npm)   核心的 WebAssembly 构建，外加 TypeScript 封装。
 ## 待办事项 {#open-items}
 
 - Svelte 配置文件。
-- 静态 `class` 属性的[值排序](./value-ordering.md)（Tailwind 近似顺序、Bootstrap 提案）。
-- [库配置文件](./library-profiles.md)、配置文件组合（`extends`）以及按标签或按组件的覆盖。
+- [值排序](./value-ordering.md)中待解决的问题，以及向 Bootstrap 提出类顺序提案。
+- [库配置文件](./library-profiles.md)的发现、配置文件组合（`extends`）的最终设计，以及按标签或按组件的覆盖。
 - 除手写测试用例外，增加取自真实项目的测试用例。

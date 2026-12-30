@@ -76,7 +76,8 @@ Biome、rslint、oxlint、oxfmt、markup_fmt を検討しましたが、Vue/HTML
 - `<style>` ブロックと単体ファイルにおける CSS/SCSS/Sass/Less の宣言順（プロパティのグループごと。変わるのは順序だけで、整形はフォーマッターに任せる）
 - 静的な `style` 属性内の宣言順（オプトイン）
 - マークアップとスタイルシートのコメントによる[無効化ディレクティブ](../features/disable-directives.md)
-- 予定: 静的な `class` 属性の[値の並べ替え](../design/value-ordering.md)と[ライブラリプロファイル](../design/library-profiles.md)
+- 静的な `class` 属性内の[クラス順](../features/class-order.md)（オプトイン）
+- 予定: プロジェクトの依存関係からの[ライブラリプロファイル](../design/library-profiles.md)の検出
 - Svelte は最初のリリースには含めません。プロファイルベースの設計なので、後から作り直しなしで追加できる見込みです。
 
 ## 対象外

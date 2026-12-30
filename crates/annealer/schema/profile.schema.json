@@ -185,7 +185,7 @@
       "type": "array"
     },
     "stylesheet": {
-      "description": "How `<style>` blocks and static `style` attributes are treated. Only the order of declarations changes. Omit this key to leave them untouched. Standalone stylesheets (`.css`, `.scss`, `.sass`, `.less`) use a stylesheet order directly and don't need this.",
+      "description": "How `<style>` blocks, static `style` attributes and standalone stylesheets (`.css`, `.scss`, `.sass`, `.less`) are treated. Only the order of declarations changes. Omit this key to leave `<style>` blocks and `style` attributes untouched; standalone stylesheets then use the built-in `default` order.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

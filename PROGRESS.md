@@ -253,8 +253,9 @@
       display, flex-grid, sizing, margin, padding, border, background, font,
       text, …) and are **not sorted within a group by default**.
       `declarationOrder` (malva's orders) opts in to sorting within groups.
-- [x] Standalone `.css`/`.scss`/`.sass`/`.less` use the stylesheet order
-      directly; `html`/`vue` refer to it with `stylesheet.order`.
+- [x] `html`/`vue` refer to the stylesheet order with `stylesheet.order`.
+      Standalone `.css`/`.scss`/`.sass`/`.less` use the order of the profile
+      they are formatted with, or `default` when it has none.
 - [x] `--stylesheet-order` (Rust CLI and Node CLI), `stylesheetOrder` (JS),
       `builtinStylesheetOrder()`.
 - [x] SCSS/Sass/Less: variables, `@include`/`@extend`, mixin calls, nested

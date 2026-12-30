@@ -83,8 +83,8 @@ pub struct Config {
     /// profile's `classOrder`; when both are absent, classes keep their order.
     pub class_order: Option<ClassOrder>,
     /// Order of stylesheet declarations. Overrides the profile's
-    /// `stylesheet.order`; standalone stylesheets fall back to the built-in
-    /// `default` order.
+    /// `stylesheet.order`; when both are absent, standalone stylesheets use the
+    /// built-in `default` order.
     pub stylesheet_order: Option<StylesheetOrder>,
 }
 
@@ -128,8 +128,9 @@ pub fn format(input: &str, config: &Config) -> Result<String, FormatError> {
         .as_ref()
         .map(|stylesheet| &stylesheet.order);
     let stylesheet = |lang| {
-        // Standalone stylesheets don't depend on the attribute profile: without
-        // an explicit order they use the built-in `default` one.
+        // An explicit order wins, then the profile's `stylesheet.order`. A
+        // standalone stylesheet is always ordered: when the profile has no
+        // `stylesheet` section, it uses the built-in `default` order.
         let fallback;
         let order = match config.stylesheet_order.as_ref().or(profile_order) {
             Some(order) => order,

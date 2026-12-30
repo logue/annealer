@@ -1,5 +1,9 @@
 # annealer — Plan
 
+This file records the design and its rationale. Items marked **Done** are
+implemented (details in PROGRESS.md); **Partly done** and **Planned** items say
+what is left. Everything still open is listed under "Open items".
+
 ## Background
 
 ### 1. Attribute order is a readability and code-review problem, not a cosmetic one
@@ -114,22 +118,22 @@ according to a swappable, YAML-defined stylesheet order.
 
 ## Scope
 
-- Tag-attribute reordering for HTML and Vue 3 SFC `<template>` blocks, via a
+- **Done.** Tag-attribute reordering for HTML and Vue 3 SFC `<template>` blocks, via a
   lexer-level approach (no DOM/XML tree construction — see Architecture).
-- Attribute normalization the pipeline no longer has elsewhere: `v-bind:` →
+- **Done.** Attribute normalization the pipeline no longer has elsewhere: `v-bind:` →
   `:`, `v-on:` → `@`, camelCase → kebab-case attribute names.
-- Multiline-tag layout rules equivalent to `vue/html-closing-bracket-newline`
+- **Done.** Multiline-tag layout rules equivalent to `vue/html-closing-bracket-newline`
   and `vue/multiline-html-element-content-newline` (closing bracket alone on
   its own line, content on its own line, when a tag's attributes force it to
   wrap), following the corresponding `eslint-plugin-vue` rules rather than
   providing general-purpose indentation.
-- CSS/SCSS/Sass/Less declaration grouping by property (stylesheet order),
+- **Done.** CSS/SCSS/Sass/Less declaration grouping by property (stylesheet order),
   inside `<style>` blocks, static `style` attributes (opt-in) and standalone
   stylesheets.
-- Value ordering (planned, after the MVP): reordering the tokens inside a
-  static `class` attribute (and, opt-in, the declarations inside a static
-  `style` attribute) by a profile-defined order. See "Value ordering".
-- Disable directives (`annealer-disable`, `annealer-enable`,
+- **Done.** Value ordering (opt-in): reordering the tokens inside a static
+  `class` attribute, and the declarations inside a static `style` attribute, by
+  a profile-defined order. See "Value ordering".
+- **Done.** Disable directives (`annealer-disable`, `annealer-enable`,
   `annealer-disable-next-line`) in markup and stylesheet comments. See
   "Disable directives".
 - Svelte support is out of scope for the initial release (low priority; the
@@ -170,22 +174,20 @@ according to a swappable, YAML-defined stylesheet order.
   `.editorconfig` and be applied through an explicit option, rather than being
   imposed by annealer's own defaults.
 
-## Architecture
+## Architecture (done)
 
 ```
-annealer-core   — pure function: format(input: &str, config: &Config)
+annealer (lib)  — pure function: format(input: &str, config: &Config)
                     -> Result<String, FormatError>
                   No file I/O. WASM-compatible by construction.
                   Parses CSS/SCSS/Sass/Less with `raffia`.
 
-annealer-cli    — file I/O, CLI argument parsing, calls annealer-core.
-                  Binary/command name: `anyl`.
+anyl (bin)      — file I/O, CLI argument parsing, calls the library.
 ```
 
-Single crate for the initial MVP; split into a workspace only once multiple
-profiles (HTML, Vue) are implemented and a real need for separation appears
-(avoiding premature abstraction, per prior experience with template
-over-engineering).
+Both live in a single crate, `crates/annealer`. It is split only when a real
+need for separation appears (avoiding premature abstraction, per prior
+experience with template over-engineering).
 
 ### Tokenizer
 
@@ -202,17 +204,19 @@ Category assignment is based on the _normalized_ attribute name — binding
 prefix (`:`) and modifiers (e.g. `.camel`) stripped before classification.
 Same-name clustering (static + bound forms of one attribute) falls out of this
 rule automatically rather than requiring special-case logic: the first
-occurrence position of a normalized name anchors its cluster, and the cluster
-groups static form before bound form.
+occurrence position of a normalized name anchors its cluster. For `class`, the
+static form goes before the bound form; other names keep their source order,
+since reordering them could change behavior.
 
 `v-bind="object"` spread syntax is treated as a cluster boundary: attributes
 are never reordered across a spread, since doing so can change evaluated
-order/behavior.
+order/behavior. The exception is groups marked `spreadSafe` (compile-time
+directives that never merge with the spread object).
 
 ### Configuration
 
 Profiles (HTML, Vue, …) are plain YAML, not code branches inside
-`annealer-core`. Each profile carries a `schemaVersion` field, since the
+the library. Each profile carries a `schemaVersion` field, since the
 config format is as much a public API surface as the Rust function signature
 is.
 
@@ -223,11 +227,12 @@ not part of the attribute profiles, in the same way as class orders:
 
 - Built-ins live in `crates/annealer/stylesheet-orders/` (`default`), with
   their own schema (`schema/stylesheet-order.schema.json`).
-- Standalone stylesheets (`.css`, `.scss`, `.sass`, `.less`) use a stylesheet
-  order directly and never depend on the `html`/`vue` profiles.
-- Attribute profiles only refer to one (`stylesheet.order: default`) for
-  `<style>` blocks and `style` attributes. `--stylesheet-order` (CLI) and
-  `stylesheetOrder` (JS) override it everywhere.
+- Attribute profiles only refer to one (`stylesheet.order: default`). It applies
+  to `<style>` blocks, `style` attributes and standalone stylesheets (`.css`,
+  `.scss`, `.sass`, `.less`) formatted with that profile.
+- Without a `stylesheet` section, `<style>` blocks and `style` attributes are
+  left alone, while standalone stylesheets use the built-in `default` order.
+- `--stylesheet-order` (CLI) and `stylesheetOrder` (JS) override it everywhere.
 - **Groups like attributes, but no sort within a group by default.**
   Declarations move group by group (`border`, `font`, …) and keep their source
   order inside a group, since reordering there (`border` vs `border-color`) can
@@ -240,10 +245,11 @@ not part of the attribute profiles, in the same way as class orders:
   `@extend`, mixin calls, nested rules, nested properties and interpolated
   names stay in place and end the run around them.
 
-### Profile composition (under consideration)
+### Profile composition (partly done)
 
 How profiles build on each other (`extends`) is **not settled**. The current
-`extends` implementation is provisional and may change or be replaced.
+`extends` implementation is provisional and may change or be replaced. Loading
+profiles from packages is done; see "Package profile references".
 
 Direction being considered:
 
@@ -259,32 +265,14 @@ Still open: the file format of each side, how presets are named and selected,
 merge semantics, and how files are resolved (Rust CLI, Node.js CLI, and the
 WebAssembly API, which has no file system of its own).
 
-## Category tables
+## Category tables (done)
 
-### HTML profile (baseline)
+The built-in profiles are the source of truth:
+`crates/annealer/profiles/html.yaml` and `vue.yaml`. The Vue profile is a
+superset of `vue/attributes-order`: it keeps that rule's tiers and applies
+same-name clustering and the HTML sub-ordering inside the other-attributes tier.
 
-1. Global Awareness (`id`)
-2. Class (`class`, clustered with `:class`)
-3. Semantic (`alt`, `href`, `src`, `title`, `type`, …)
-4. ARIA (`role` → name → description → property → state)
-5. Data (`data-*`, alphabetical — no semantic ordering is possible here)
-6. Events (`on*`)
-
-### Vue profile (superset of `vue/attributes-order`)
-
-1. Definition (`is`)
-2. List Rendering (`v-for`)
-3. Conditionals (`v-if`/`v-else-if`/`v-else`/`v-show`/`v-cloak`)
-4. Render Modifiers (`v-pre`/`v-once`)
-5. Global Awareness (`id`)
-6. Unique Attributes (`ref`/`key`) / Slot
-7. Two-Way Binding (`v-model`)
-8. Other Directives / Other Attributes (same-name clustering + ARIA
-   sub-ordering applied within this tier)
-9. Events (`v-on`/`@`)
-10. Content (`v-html`/`v-text`)
-
-## Disable directives
+## Disable directives (done)
 
 Some code must keep its exact form (third-party snippets, deliberate legacy
 order). Comments switch annealer off:
@@ -315,12 +303,8 @@ order). Comments switch annealer off:
   apply inside the stylesheet they appear in.
 - A comment that starts with `annealer-` but is not a known directive (e.g. a
   typo such as `annealer-disabel`) is an error, not silently ignored.
-- CSS implementation note: malva's own ignore comment (`malva-ignore`) can't be
-  reused. It rejects the `: reason` form, and sorting still moves the ignored
-  declaration. annealer marks covered statements with internal markers before
-  calling malva and removes the markers afterwards.
 
-## Value ordering
+## Value ordering (done)
 
 Attribute order is one axis; the order of values inside an attribute is
 another. The demand is not specific to Tailwind: any class-based CSS framework
@@ -342,13 +326,13 @@ rule-based class order, for the same diff-stability reason as attributes.
   provides the mechanism and the profile format; for Bootstrap, the stance is to
   propose the mechanism upstream (Bootstrap 6 is in development) with a draft
   profile, so that Bootstrap itself defines and maintains the order. Tailwind's
-  order is already defined by Tailwind (its engine); annealer can ship a
-  YAML approximation of it.
+  order is already defined by Tailwind (its engine); annealer ships a YAML
+  approximation of it (`tailwind`). An experimental, unofficial `bootstrap`
+  order for Bootstrap 6 is built in as the draft; the proposal is **planned**.
 - **The profile format is a public contract.** Since third parties are meant to
   author and ship profiles, `schemaVersion`, the JSON Schema, and documentation
   of the format must be stable before the proposal. Profiles distributed outside
-  annealer also need a loading path (e.g. `extends` resolving a file shipped in
-  a package).
+  annealer are loaded with `plugin` (done; see "Package profile references").
 - **Approximate, self-contained order.** The official Tailwind order is derived
   from the project's own Tailwind build (v4 `@theme`/custom utilities, v3
   `tailwind.config.js`), which only Tailwind itself can compute. annealer
@@ -358,7 +342,9 @@ rule-based class order, for the same diff-stability reason as attributes.
   Duplicate classes are kept (removing them is a lint concern), and unknown
   classes are never dropped.
 
-### Library profile discovery
+### Library profile discovery (planned)
+
+The policy is decided; the implementation is not done yet.
 
 - **Detected by `annealer.yaml` in the package.** A package provides a library
   profile when its package root contains an `annealer.yaml`. The presence of
@@ -375,11 +361,10 @@ rule-based class order, for the same diff-stability reason as attributes.
   in their config. Installing or updating a dependency must never change
   annealer's output by itself.
 
-### Package profile references
+### Package profile references (done)
 
-Implemented as the `plugin` key (see PROGRESS.md). This
-builds on "Library profile discovery" above: discovery finds candidates, and a
-reference is the explicit step that applies one.
+The `plugin` key. It builds on "Library profile discovery" above: discovery finds
+candidates, and a reference is the explicit step that applies one.
 
 ```yaml
 # annealer.yaml of the project
@@ -392,9 +377,8 @@ plugin:
 ```
 
 - **Source.** A package ships a profile as `node_modules/<package>/annealer.yaml`.
-- **Selection.** The project names the package in the bundler plugin options
-  (Vite, Rsbuild) or in its own root `annealer.yaml`. The named package's
-  `annealer.yaml` is then loaded and overrides what came before it.
+- **Selection.** The project names the package in its own profile. The named
+  package's `annealer.yaml` is then loaded and overrides what came before it.
 - **Version pin.** A reference may end in `@<version>` (`<package>@<version>`).
   The version is the `version` declared in the package's `annealer.yaml`,
   which is separate from the npm package version, so a profile change can be
@@ -405,49 +389,29 @@ plugin:
 - **Order.** References are applied in order and the last one loaded wins.
 
 Still open: naming packages in the bundler plugin options as well, and how this
-relates to the rule YAML split in "Profile composition (under consideration)".
+relates to the rule YAML split in "Profile composition".
 
-### Implementation
+### How it works
 
-Implemented for `class` with a built-in `tailwind` class order (see
-PROGRESS.md and `apps/docs/src/*/guide/features/class-order.md`). Classes are
-ranked by the CSS properties they set, with Tailwind's comparison; the class
-order is its own swappable profile (`class-order.schema.json`). Unknown
-classes go to `start` or `end`; whitespace is kept in place.
+- **`class`**: classes are ranked by the CSS properties they set, with Tailwind's
+  comparison. The class order is its own swappable profile
+  (`class-order.schema.json`), so it combines with any attribute profile without
+  `extends`. Unknown classes go to `start` (default) or `end`; whitespace is kept
+  in place. See `apps/docs/src/*/guide/features/class-order.md`.
+- **`style`** (`stylesheet.styleAttribute`, off by default): declarations are
+  moved as written. Values that don't parse as plain declarations (e.g.
+  server-side template syntax) are left untouched.
 
-### Original sketch
+## Open items
 
-- `class` value: split on whitespace, classify each token with group patterns
-  (same idea as attribute groups), sort by group, then by the group's `sort`
-  mode, keeping source order as the tie-breaker.
-- Variants and breakpoints need their own axis:
-  - Tailwind uses prefixes (`md:`, `hover:`, `dark:`); the sort key is the base
-    class plus the variant order.
-  - Bootstrap uses infixes (`col-md-6`, `d-lg-none`, `mt-sm-3`); the breakpoint
-    is extracted from the middle of the name.
-- Patterns need more than a trailing `*`. For example, in Bootstrap
-  `text-center` (alignment) and `text-primary` (color) share a prefix. The
-  value-pattern syntax will be richer than the attribute patterns.
-- Static `style` attribute (opt-in, default off; implemented as
-  `stylesheet.styleAttribute`): wrap the value as a rule, format with malva
-  (property order and `vendorPrefix`), unwrap, keep it on one line, and force
-  quotes opposite to the attribute's quotes. Values that don't parse as CSS
-  (e.g. server-side template syntax) are left untouched.
-
-## Open questions
-
-- Interaction between `v-model` and a same-named plain attribute (e.g.
-  `value="x" v-model="y"`) — proposed resolution: `v-model` stays in its own
-  tier and is never clustered with same-named plain attributes, since it's a
-  structurally different concept.
-- Exact `malva` version-pinning policy (loose range, consistent with the
-  library dependency philosophy already established for other projects).
-- Whether `strictImportMetaEnv`-equivalent strictness is relevant to
-  `annealer`'s own config validation (surfacing typos in profile YAML at
-  parse time rather than silently ignoring unknown keys).
-- Value ordering: resolved. Unknown classes go to `unknown: start` (default,
-  Tailwind's order) or `end`; whitespace inside a `class` value is preserved.
-  A class order is its own profile, so it combines with any attribute profile
-  without `extends`.
-- Profile composition (`extends`) for library-specific attribute rules —
-  under consideration; see "Profile composition (under consideration)".
+- Profile composition: the final design of `extends` and of the two kinds of rule
+  YAML. See "Profile composition".
+- Naming packages in the bundler plugin options. See "Package profile references".
+- Library profile discovery.
+- Per-tag and per-component overrides for library-specific rules.
+- Proposing the class order mechanism to the Bootstrap project.
+- Infix breakpoints (`col-md-6`, `d-lg-none`) as an axis of their own in class
+  orders; for now they can only be ranked through patterns.
+- Svelte profile.
+- Formatting embedded and standalone XML, and Twig/Blade support (see
+  "Non-goals"; no committed schedule).

@@ -31,7 +31,7 @@ description: 使用库专用的类顺序配置文件对静态 class 属性中的
 
 ### 配置文件格式是公共契约 {#the-profile-format-is-a-public-contract}
 
-预期会有第三方编写和分发配置文件。在提出提案之前，`schemaVersion`、JSON Schema 和格式文档必须稳定。在 annealer 之外分发的配置文件还需要一个加载途径（例如由 `extends` 解析包中附带的文件）。
+预期会有第三方编写和分发配置文件。在提出提案之前，`schemaVersion`、JSON Schema 和格式文档必须稳定。包中附带的配置文件通过 [`plugin`](../../api/profile.md#plugin) 按名称加载。
 
 ### 近似且自包含的顺序 {#an-approximate-self-contained-order}
 
@@ -60,4 +60,4 @@ Tailwind 的官方顺序来源于每个项目自己的 Tailwind 构建（v4 的 
 ## 待解决的问题 {#open-questions}
 
 - 中缀断点（Bootstrap 的 `col-md-6`、`d-lg-none`）尚未成为独立的维度。配置文件只能通过模式对其排名。
-- 属性配置文件如何组合（例如 `extends: vue`）。这同样服务于库专用的属性规则。
+- 属性配置文件组合方式的最终设计（例如 `extends: vue`，目前为暂定）。这同样服务于库专用的属性规则。

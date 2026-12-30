@@ -1,6 +1,6 @@
 ---
 title: API 概要
-description: annealer の入口である anyl CLI、JavaScript API、YAML プロファイル形式の概要。
+description: annealer の入口である anyl CLI、JavaScript API、バンドラープラグイン、YAML プロファイル形式の概要。
 ---
 
 # API 概要

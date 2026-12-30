@@ -1,5 +1,5 @@
 ---
-description: How annealer orders declarations in CSS, SCSS, Sass and Less by property group with a stylesheet order, what it leaves to a formatter, where vendor-prefixed declarations go, and the opt-in style attribute support.
+description: How annealer orders CSS, SCSS, Sass and Less declarations by property group, where vendor prefixes go, and how to include style attributes.
 ---
 
 # Stylesheets
@@ -33,7 +33,7 @@ a {
 
 The groups live in a **stylesheet order**, a YAML file of its own, separate from the attribute profiles (like [class orders](../features/class-order.md)). One stylesheet order serves every place stylesheets appear:
 
-- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files use it directly. They don't depend on the `html` or `vue` profile.
+- Standalone `.css`, `.scss`, `.sass` (indented syntax) and `.less` files use the order the attribute profile names in `stylesheet.order`. The built-in profiles name `default`, which also applies when a profile has no `stylesheet` section.
 - `<style>` blocks in HTML and Vue (including `lang="scss"`, `"less"` and `"sass"`) and opt-in `style` attributes use the order the attribute profile names in `stylesheet.order`.
 
 annealer ships one built-in stylesheet order, `default` (`crates/annealer/stylesheet-orders/default.yaml`). Pick another one with `--stylesheet-order` (CLI) or `stylesheetOrder` (JavaScript); it overrides the profile's `stylesheet.order`.
