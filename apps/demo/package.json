@@ -9,7 +9,7 @@
     "preview": "rs preview"
   },
   "dependencies": {
-    "@c60/codemirror-theme": "^0.2.0",
+    "@c60/codemirror-theme": "^0.2.1",
     "annealer": "workspace:*"
   },
   "devDependencies": {
